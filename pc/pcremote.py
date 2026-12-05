@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PC Remote — bilgisayar tarafı.
+"""TactPad · PC Remote — bilgisayar tarafı.
 
 Telefondan gelen kol verisini alır ve Windows'a gerçek bir oyun kolu (Xbox 360 veya
 DualShock 4) olarak tanıtır (ViGEmBus sürücüsü + vgamepad).
@@ -24,6 +24,7 @@ import subprocess
 import sys
 import time
 import webbrowser
+from collections import deque
 from pathlib import Path
 
 from aiohttp import ClientSession, ClientTimeout, WSMsgType, web
@@ -34,7 +35,7 @@ try:
 except Exception as e:  # pragma: no cover
     RTC_ERR = f"{type(e).__name__}: {e}"
 
-VERSION = "1.1.0"
+VERSION = "2.0.0"
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT.parent / "web"
 CFG_PATH = ROOT / "config.json"
@@ -50,7 +51,7 @@ log = logging.getLogger("pcremote")
 class RingLog(logging.Handler):
     """Son olayları yönetim panelinde göstermek için bellekte tutar."""
 
-    def __init__(self, size: int = 80):
+    def __init__(self, size: int = 300):
         super().__init__(logging.INFO)
         self.items: list[dict] = []
         self.rev = 0
@@ -247,6 +248,12 @@ class Session:
         self.rtt: float | None = None
         self.rumble = (0, 0)
         self.pkts = 0
+        self.hz = None
+        self.rtt_hist: deque = deque(maxlen=60)   # panel grafiği (saniyede bir)
+        self.since = time.monotonic()
+        self.loss = 0.0                           # son saniyedeki kayıp paket yüzdesi
+        self._exp = 0
+        self._got = 0
         self.rate = 0.0
         self._rate_n = 0
         self._rate_t = time.monotonic()
@@ -269,7 +276,8 @@ class Session:
         return {"id": self.cid, "name": self.name, "slot": self.slot,
                 "connected": self.link is not None and time.monotonic() - self.last_rx < 3,
                 "transport": getattr(self.link, "kind", None),
-                "rtt": self.rtt, "rate": round(self.rate), "rumble": list(self.rumble), "pad_ok": bool(self.pad and self.pad.ok),
+                "rtt": self.rtt, "rate": round(self.rate), "hz": self.hz, "loss": round(self.loss, 1),
+                "hist": list(self.rtt_hist), "up": int(time.monotonic() - self.since), "rumble": list(self.rumble), "pad_ok": bool(self.pad and self.pad.ok),
                 "pad_err": (self.pad.error if self.pad and not self.pad.ok else None),
                 "b": b, "lx": lx, "ly": ly, "rx": rx, "ry": ry, "lt": lt, "rt": rt}
 
@@ -306,6 +314,8 @@ class Hub:
         s.name = name
         s.link = link
         s.last_seq = None
+        if s.link is not link or s.detached_at:
+            s.since = time.monotonic()
         s.detached_at = None
         s.last_rx = time.monotonic()
         if s.pad is None or not s.pad.ok:
@@ -362,6 +372,8 @@ class Hub:
                 d = (seq - s.last_seq) & 0xFFFF
                 if d == 0 or d >= 0x8000:   # eski/yinelenen paket (sırasız kanal)
                     return
+                s._exp += d
+                s._got += 1
             s.last_seq = seq
             s.last_rx = time.monotonic()
             s.pkts += 1
@@ -380,6 +392,8 @@ class Hub:
         if t == "rtt" and s:
             try:
                 s.rtt = float(m.get("v"))
+                s.rtt_hist.append(round(s.rtt, 1))
+                s.hz = int(m.get("hz") or 0) or None
             except Exception:
                 pass
         elif t == "bye" and s:
@@ -395,6 +409,8 @@ class Hub:
                 if now - s._rate_t >= 1.0:
                     s.rate = s._rate_n / (now - s._rate_t)
                     s._rate_n, s._rate_t = 0, now
+                    s.loss = 100.0 * (s._exp - s._got) / s._exp if s._exp else 0.0
+                    s._exp = s._got = 0
                 if s.link is None and s.detached_at and now - s.detached_at > KEEP_PAD_S:
                     log.info("Sanal kol kaldırıldı: oyuncu %d", s.slot)
                     self.remove(s)
@@ -770,6 +786,7 @@ class App:
         app.router.add_get("/panel", self.h_panel)
         app.router.add_get("/ws", self.h_ws)
         app.router.add_get("/panel-ws", self.h_panel_ws)
+        app.router.add_static("/assets", ROOT / "assets", show_index=False)
         app.router.add_static("/", WEB, show_index=False)
         runner = web.AppRunner(app, access_log=None)
         await runner.setup()
@@ -798,7 +815,7 @@ def _is_local(req) -> bool:
 
 def banner(app: App, panel: str) -> None:
     line = "=" * 62
-    print(f"\n{line}\n  PC REMOTE v{VERSION}  —  telefonunuz artık bir oyun kolu\n{line}")
+    print(f"\n{line}\n  TACTPAD · PC REMOTE v{VERSION}  —  telefonunuz artık bir oyun kolu\n{line}")
     print(f"  Bağlantı kodu      : {app.cfg['code']}")
     print(f"  Telefonda aç       : {app.web_url()}")
     print(f"  Wi-Fi doğrudan     : {app.lan_url()}")
@@ -853,7 +870,7 @@ def main() -> None:
         asyncio.run(App().run(open_panel))
     except KeyboardInterrupt:
         pass
-    print("PC Remote kapatıldı.")
+    print("TactPad kapatıldı.")
 
 
 if __name__ == "__main__":

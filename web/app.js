@@ -1,11 +1,12 @@
-/* PC Remote — telefon tarafı
+/* TactPad · PC Remote — telefon tarafı
  * Taşıma: WebRTC DataChannel (sırasız, yeniden göndermesiz = en düşük gecikme)
  *         veya aynı ağda doğrudan WebSocket (bilgisayar uygulaması sayfayı sunduğunda).
  * Her paket kolun TAM durumunu taşır; kaybolan paket bir sonrakiyle telafi edilir.
+ * Tüm dokunma hesapları "sahne" koordinatında yapılır; arayüz dikeyde 90° döndürülse de doğru çalışır.
  */
 'use strict';
 (() => {
-const VERSION = '1.1.0';
+const VERSION = '2.0.0';
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
 const qs = new URLSearchParams(location.search);
@@ -15,6 +16,7 @@ const SIG_URL = qs.get('sig') || 'wss://0.peerjs.com/peerjs';
 const SIG_KEY = qs.get('key') || 'peerjs';
 const ICE = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }];
 const LAN = (window.PCR_LAN === true && qs.get('mode') !== 'rtc');
+const THEMES = window.TACTPAD_THEMES || [{ id: 'tactpad', name: 'TactPad Original', tag: '', color: '#05060d' }];
 
 // ---------------- Ayarlar ----------------
 const store = {
@@ -22,21 +24,26 @@ const store = {
   set(k, v) { try { localStorage.setItem('pcr.' + k, JSON.stringify(v)); } catch {} },
 };
 const cfg = {
+  theme: store.get('theme', 'tactpad'),
   style: store.get('style', 'ps'),
   float: store.get('float', true),
   curve: store.get('curve', 'lin'),
   dz: store.get('dz', 8),
   op: store.get('op', 100),
+  anim: store.get('anim', true),
   hgame: store.get('hgame', true),
+  hfx: store.get('hfx', true),
   hprof: store.get('hprof', 'fifa'),
   hgain: store.get('hgain', 100),
   hbtn: store.get('hbtn', true),
   hcon: store.get('hcon', true),
+  hz: store.get('hz', '125'),
 };
 function setCfg(k, v) { cfg[k] = v; store.set(k, v); }
 let clientId = store.get('cid', null);
 if (!clientId) { clientId = rnd(12); store.set('cid', clientId); }
 const ua = navigator.userAgent;
+const IOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
 const devName = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : 'Telefon';
 
 function rnd(n) { const a = 'abcdefghijkmnopqrstuvwxyz23456789'; const b = crypto.getRandomValues(new Uint8Array(n)); let s = ''; for (const x of b) s += a[x % a.length]; return s; }
@@ -51,8 +58,18 @@ const isMobile = /iPhone|iPod|Android|iPad/i.test(ua) || (/Macintosh/.test(ua) &
   (matchMedia('(pointer:coarse)').matches && navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 820);
 const force = qs.get('force') === '1';
 
-function show(id) { for (const s of ['desktop', 'setup', 'pad']) $('#' + s).hidden = s !== id; }
+function applyTheme() {
+  document.body.dataset.th = cfg.theme;
+  const t = THEMES.find((x) => x.id === cfg.theme) || THEMES[0];
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t.color;
+  document.body.classList.toggle('noanim', !cfg.anim);
+}
+applyTheme();
 
+function show(id) {
+  $('#desktop').hidden = id !== 'desktop'; $('#setup').hidden = id !== 'setup'; $('#land').hidden = id !== 'pad';
+  orient();
+}
 function qrSvg(text) {
   try { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 6, margin: 0, scalable: true }); }
   catch { return ''; }
@@ -66,53 +83,97 @@ if (!isMobile && !force) {
 }
 
 // =====================================================================
-// Dokunsal geri bildirim (titreşim)
-// Android: Vibration API. iPhone: Safari titreşim API'si sunmaz; iOS 18+'da
-// "switch" onay kutusunun dokunsal tıkı kullanılır (hafif, kısa tıklar).
+// Her zaman yatay: telefon dik tutulursa kök kapsayıcı 90° döndürülür
 // =====================================================================
+const land = $('#land'), stage = $('#stage'), pad = $('#pad');
+let ROT = false;
+function orient() {
+  const portrait = innerHeight > innerWidth;
+  ROT = portrait && !land.hidden;
+  document.body.classList.toggle('rot', ROT);
+  document.documentElement.style.setProperty('--lw', innerHeight + 'px');
+  document.documentElement.style.setProperty('--lh', innerWidth + 'px');
+}
+// Ekran koordinatını sahne (stage) koordinatına çevir
+function toStage(cx, cy) {
+  const px = ROT ? cy : cx, py = ROT ? innerWidth - cx : cy;
+  return { x: px - stage.offsetLeft, y: py - stage.offsetTop };
+}
+
+// =====================================================================
+// Dokunsal geri bildirim
+// Android: Vibration API.  iPhone: Safari titreşim API'si sunmaz; iOS 18–26.4'te
+// "switch" kutusunun dokunsal tıkı kullanılabilir (yalnızca dokunuş anında).
+// Apple iOS 26.5'te bu yolu kapattı → ekranda titreşim efekti devreye girer.
+// =====================================================================
+function iosVersion() {
+  const v = ua.match(/Version\/(\d+)\.(\d+)/) || ua.match(/OS (\d+)_(\d+)/);
+  return v ? [+v[1], +v[2]] : null;
+}
+const IOSV = IOS ? iosVersion() : null;
+const IOS_BLOCKED = !!(IOSV && (IOSV[0] > 26 || (IOSV[0] === 26 && IOSV[1] >= 5)));
 const Hap = {
   vib: typeof navigator.vibrate === 'function',
-  sw: $('#hap-lbl'),
+  pending: 0,
+  fire() { // iOS: geçici switch kutusunu tıkla (ios-haptics yöntemi)
+    try {
+      const l = document.createElement('label'); l.setAttribute('aria-hidden', 'true'); l.style.display = 'none';
+      const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', '');
+      l.appendChild(i); document.head.appendChild(l); l.click(); l.remove();
+    } catch {}
+  },
   tap(ms = 12) {
     if (this.vib) { try { navigator.vibrate(ms); } catch {} }
-    else { try { this.sw.click(); } catch {} }
+    else if (IOS) this.pending++; // bir sonraki touchstart/touchend (kullanıcı hareketi) içinde çalınır
   },
-  connect() { if (!cfg.hcon) return; if (this.vib) navigator.vibrate([30, 70, 45]); else { this.tap(); setTimeout(() => this.tap(), 120); setTimeout(() => this.tap(), 240); } },
+  flush() { if (this.pending) { this.pending = 0; this.fire(); } },
+  connect() {
+    if (!cfg.hcon) return;
+    if (this.vib) navigator.vibrate([30, 70, 45]);
+    flashFx(0.8, 380);
+  },
 };
+document.addEventListener('touchstart', () => { Hap.flush(); if (Rumble.lvl > 0 && IOS) Hap.fire(); }, { capture: true, passive: true });
+document.addEventListener('touchend', () => { Hap.flush(); if (Rumble.lvl > 0 && IOS) Hap.fire(); }, { capture: true, passive: true });
+
 const PROFILES = {
-  // FIFA / EA FC: şut, müdahale, direk, gol anlarında kısa ve net vuruşlar; zayıf ortam titreşimini yok say
-  fifa: { low: 1.0, high: 0.85, th: 0.10, gain: 1.2, maxMs: 900 },
+  fifa: { low: 1.0, high: 0.85, th: 0.10, gain: 1.2, maxMs: 900 }, // şut/müdahale/gol: kısa, net
   gen: { low: 1.0, high: 0.7, th: 0.05, gain: 1.0, maxMs: 3000 },
   max: { low: 1.0, high: 1.0, th: 0.03, gain: 1.6, maxMs: 3000 },
 };
+function fx(level) {
+  if (level > 0 && cfg.hfx) { pad.style.setProperty('--rmb', level.toFixed(2)); pad.classList.add('rumbling'); }
+  else pad.classList.remove('rumbling');
+}
+let fxT = null;
+function flashFx(level, ms) { if (!cfg.hfx) return; fx(level); clearTimeout(fxT); fxT = setTimeout(() => { if (Rumble.lvl <= 0) fx(0); }, ms); }
 const Rumble = {
-  lvl: 0, since: 0, timer: null, stopT: null,
-  set(l, r) {
-    if (!cfg.hgame) { this.stop(); return; }
+  lvl: 0, stopT: null, timer: null,
+  set(l, r, force) {
+    if (!cfg.hgame && !force) { this.stop(); return; }
     const p = PROFILES[cfg.hprof] || PROFILES.fifa;
-    let i = Math.max(l * p.low, r * p.high) / 255 * p.gain * (cfg.hgain / 100);
-    i = clamp(i, 0, 1);
+    const i = clamp(Math.max(l * p.low, r * p.high) / 255 * p.gain * (cfg.hgain / 100), 0, 1);
     if (i < p.th) { this.stop(); return; }
-    this.lvl = i; this.since = performance.now();
+    this.lvl = i;
     clearTimeout(this.stopT);
     this.stopT = setTimeout(() => this.stop(), p.maxMs); // takılı kalmasın
+    fx(i);
     if (Hap.vib) {
-      // titreşim motoru: güce göre açık/kapalı oranı
       if (i > 0.85) navigator.vibrate(p.maxMs);
       else {
         const on = Math.round(10 + 45 * i), off = Math.max(8, 60 - on), pat = [];
         for (let t = 0; t < p.maxMs; t += on + off) pat.push(on, off);
         navigator.vibrate(pat);
       }
-    } else if (!this.timer) this.loop();
+    } else if (IOS && !IOS_BLOCKED && !this.timer) this.loop();
   },
-  loop() {
+  loop() { // iOS 18–26.4: güce göre sıklaşan tıklar
     if (this.lvl <= 0) { this.timer = null; return; }
-    Hap.tap();
-    this.timer = setTimeout(() => this.loop(), Math.round(150 - 112 * this.lvl)); // güçlü = sık tık
+    Hap.fire();
+    this.timer = setTimeout(() => this.loop(), Math.round(150 - 112 * this.lvl));
   },
   stop() {
-    this.lvl = 0; clearTimeout(this.stopT); clearTimeout(this.timer); this.timer = null;
+    this.lvl = 0; clearTimeout(this.stopT); clearTimeout(this.timer); this.timer = null; fx(0);
     if (Hap.vib) { try { navigator.vibrate(0); } catch {} }
   },
 };
@@ -138,8 +199,15 @@ function buildPacket() {
 }
 let lastSent = 0;
 function flush() { if (link && link.ready) { link.send(buildPacket()); lastSent = performance.now(); } }
-// Boştayken de 40 ms'de bir tam durum gönder: kayıp paket asla takılı tuş bırakmaz.
-setInterval(() => { if (performance.now() - lastSent > 38) flush(); }, 20);
+// Sürekli akış: seçilen hızda tam durum gönderilir. Hem kayıp paketi telafi eder hem de
+// telefonun Wi-Fi radyosunu uyanık tutar (uyuyan radyo gecikmeyi artırır).
+let streamT = null;
+function startStream() {
+  clearInterval(streamT);
+  const period = 1000 / (+cfg.hz || 125);
+  streamT = setInterval(() => { if (performance.now() - lastSent >= period - 1) flush(); }, Math.max(4, period / 2));
+}
+startStream();
 
 // =====================================================================
 // Etiketler
@@ -168,8 +236,7 @@ function applyStyle() {
 // =====================================================================
 // Düzen motoru: her öğenin merkezi (sahnenin oranı) + boyut çarpanı
 // =====================================================================
-const stage = $('#stage');
-const BASE = { // genişlik, yükseklik (u = sahne yüksekliğinin %1'i)
+const BASE = {
   LT: [25, 12.5], LB: [21, 10.5], RB: [21, 10.5], RT: [25, 12.5],
   BACK: [11, 11], TOUCH: [72, 19], START: [11, 11], HOME: [12, 12], MENU: [27, 9.5],
   LS: [10, 10], RS: [10, 10], STICK_L: [38, 38], STICK_R: [32, 32], DPAD: [34, 34], FACE: [48, 48],
@@ -189,12 +256,14 @@ let U = 3.7, SW = 0, SH = 0;
 function L(id) { const d = DEF[id], v = layout[id]; return { x: v ? v.x : d[0], y: v ? v.y : d[1], s: v ? v.s : 1 }; }
 function rectOf(id, p = L(id)) {
   const w = BASE[id][0] * U * p.s, h = BASE[id][1] * U * p.s;
-  const cx = p.x * SW, cy = p.y * SH;
+  // ekran oranı değişse bile öğe sahnenin dışına taşmasın
+  const cx = clamp(p.x * SW, w / 2, Math.max(w / 2, SW - w / 2)), cy = clamp(p.y * SH, h / 2, Math.max(h / 2, SH - h / 2));
   return { l: cx - w / 2, t: cy - h / 2, r: cx + w / 2, b: cy + h / 2, w, h, cx, cy };
 }
 function placeAll() {
-  SW = stage.clientWidth; SH = stage.clientHeight;
-  if (!SW || !SH) return;
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if (!w || !h || w < h) return; // sahne henüz yatay boyutuna gelmedi
+  SW = w; SH = h;
   U = Math.min(SH / 100, SW / 205);
   document.documentElement.style.setProperty('--u', U.toFixed(3) + 'px');
   for (const id of IDS) place(id);
@@ -205,15 +274,17 @@ function place(id) {
   e.style.setProperty('--k', (U * p.s).toFixed(3) + 'px');
   if (id === 'STICK_L' || id === 'STICK_R') placeZone(id === 'STICK_L' ? 'l' : 'r');
 }
+const zones = { l: null, r: null };
 function placeZone(side) {
-  // Görünmez dokunma alanı: analogun ~2.3 katı; diğer tuşlar üstte olduğu için onlara dokunuş öncelikli
   const r = rectOf(side === 'l' ? 'STICK_L' : 'STICK_R'), z = $('#z-' + side);
   const zw = Math.min(r.w * 2.3, SW * 0.45), zh = Math.min(r.h * 2.3, SH);
   const l = clamp(r.cx - zw / 2, 0, SW - zw), t = clamp(r.cy - zh / 2, 0, SH - zh);
+  zones[side] = { l, t, r: l + zw, b: t + zh };
   Object.assign(z.style, { left: l + 'px', top: t + 'px', width: zw + 'px', height: zh + 'px' });
 }
 function overlaps(id, p) {
-  const a = rectOf(id, p), m = 2;
+  const w = BASE[id][0] * U * p.s, h = BASE[id][1] * U * p.s, cx = p.x * SW, cy = p.y * SH, m = 2;
+  const a = { l: cx - w / 2, t: cy - h / 2, r: cx + w / 2, b: cy + h / 2 };
   if (a.l < -1 || a.t < -1 || a.r > SW + 1 || a.b > SH + 1) return 'edge';
   for (const o of IDS) {
     if (o === id) continue;
@@ -223,28 +294,31 @@ function overlaps(id, p) {
   return null;
 }
 function saveLayout() { store.set('layout', layout); }
+// Döndürme / boyut değişiminde yeniden yerleştir (iOS boyutları geç bildirir, birkaç kez dene)
+function relayout() { orient(); placeAll(); for (const t of [60, 200, 450, 900]) setTimeout(() => { orient(); placeAll(); }, t); }
+if ('ResizeObserver' in window) new ResizeObserver(() => placeAll()).observe(stage);
+addEventListener('resize', relayout);
+addEventListener('orientationchange', relayout);
+if (window.visualViewport) visualViewport.addEventListener('resize', relayout);
 
 // =====================================================================
-// Analog çubuklar
+// Analog çubuklar (sahne koordinatında)
 // =====================================================================
 class Stick {
   constructor(side) {
     this.side = side; this.id = side === 'l' ? 'STICK_L' : 'STICK_R';
-    this.zone = $('#z-' + side); this.base = els[this.id]; this.knob = $('#knob-' + side);
+    this.base = els[this.id]; this.knob = $('#knob-' + side);
     this.pid = null; this.ox = 0; this.oy = 0; this.R = 50;
   }
   down(pid, x, y) {
     this.pid = pid;
-    const sr = stage.getBoundingClientRect(), r = rectOf(this.id), zr = this.zone.getBoundingClientRect();
+    const r = rectOf(this.id), z = zones[this.side];
     this.R = r.w * 0.42;
-    let cx = sr.left + r.cx, cy = sr.top + r.cy;
-    if (cfg.float) {
-      const m = r.w * 0.3;
-      cx = clamp(x, zr.left + m, zr.right - m); cy = clamp(y, zr.top + m, zr.bottom - m);
-    }
+    let cx = r.cx, cy = r.cy;
+    if (cfg.float && z) { const m = r.w * 0.3; cx = clamp(x, z.l + m, z.r - m); cy = clamp(y, z.t + m, z.b - m); }
     this.ox = cx; this.oy = cy;
     this.base.classList.add('live');
-    this.base.style.transform = `translate(${cx - sr.left - r.cx}px,${cy - sr.top - r.cy}px)`;
+    this.base.style.transform = `translate(${cx - r.cx}px,${cy - r.cy}px)`;
     this.move(x, y);
   }
   move(x, y) {
@@ -256,8 +330,8 @@ class Stick {
     let vx = 0, vy = 0;
     if (m > dz && d > 0) {
       let s = (m - dz) / (1 - dz);
-      if (cfg.curve === 'soft') s = Math.pow(s, 1.7); // merkezde ince ayar, kenarda tam hız
-      const dd = Math.min(d, R); // dx,dy yukarıda R'ye kırpıldı
+      if (cfg.curve === 'soft') s = Math.pow(s, 1.7);
+      const dd = Math.min(d, R);
       vx = (dx / dd) * s; vy = (dy / dd) * s;
     }
     this.set(Math.round(vx * 32767), Math.round(-vy * 32767));
@@ -281,7 +355,6 @@ const sticks = { l: new Stick('l'), r: new Stick('r') };
 const elsByBit = {};
 $$('[data-bit]').forEach((el) => { (elsByBit[BIT[el.dataset.bit]] ||= []).push(el); });
 const dpadEls = { UP: $('#d-UP'), DOWN: $('#d-DOWN'), LEFT: $('#d-LEFT'), RIGHT: $('#d-RIGHT') };
-const dpad = $('#dpad');
 
 function press(bit) {
   if (counts[bit]++ === 0) {
@@ -298,10 +371,10 @@ function release(bit) {
     flush();
   }
 }
-function dpadBits(x, y) {
-  const r = dpad.getBoundingClientRect();
-  const dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2);
-  if (Math.hypot(dx, dy) < r.width * 0.12) return [];
+function dpadBits(p) {
+  const r = rectOf('DPAD');
+  const dx = p.x - r.cx, dy = p.y - r.cy;
+  if (Math.hypot(dx, dy) < r.w * 0.12) return [];
   const a = Math.atan2(dy, dx) * 180 / Math.PI;
   const sector = Math.round(((a + 360) % 360) / 45) % 8;
   return [['RIGHT'], ['RIGHT', 'DOWN'], ['DOWN'], ['DOWN', 'LEFT'], ['LEFT'], ['LEFT', 'UP'], ['UP'], ['UP', 'RIGHT']][sector].map((k) => BIT[k]);
@@ -311,37 +384,35 @@ function setBits(rec, bits) {
   for (const b of rec.bits) if (!bits.includes(b)) release(b);
   rec.bits = bits;
 }
-function ctlAt(x, y) {
-  let el = document.elementFromPoint(x, y);
+function ctlAt(cx, cy) { // ekran koordinatı (dönüşümü tarayıcı hesaba katar)
+  let el = document.elementFromPoint(cx, cy);
   while (el && el !== stage) { if (el.dataset && el.dataset.ctl) return el; el = el.parentElement; }
   return null;
 }
-function idAt(x, y) {
-  // düzenleme modunda: dokunulan noktadaki düzen öğesi (analog dahil)
-  const sr = stage.getBoundingClientRect(), px = x - sr.left, py = y - sr.top;
-  let best = null;
-  for (const id of IDS) { const r = rectOf(id); if (px >= r.l && px <= r.r && py >= r.t && py <= r.b) { if (!best || r.w * r.h < rectOf(best).w * rectOf(best).h) best = id; } }
+function idAt(p) {
+  let best = null, ba = Infinity;
+  for (const id of IDS) { const r = rectOf(id); if (p.x >= r.l && p.x <= r.r && p.y >= r.t && p.y <= r.b && r.w * r.h < ba) { best = id; ba = r.w * r.h; } }
   return best;
 }
 
 const ptrs = new Map();
-const pad = $('#pad');
 let editing = false;
 
 pad.addEventListener('pointerdown', (e) => {
   e.preventDefault();
-  if (editing) { editDown(e); return; }
+  const p = toStage(e.clientX, e.clientY);
+  if (editing) { editDown(e, p); return; }
   const el = ctlAt(e.clientX, e.clientY);
   if (!el) return;
   const kind = el.dataset.ctl;
   const rec = { kind, el, bits: [] };
   if (kind === 'btn') setBits(rec, [BIT[el.dataset.bit]]);
-  else if (kind === 'dpad') setBits(rec, dpadBits(e.clientX, e.clientY));
-  else if (kind === 'menu') { el.classList.add('on'); }
+  else if (kind === 'dpad') setBits(rec, dpadBits(p));
+  else if (kind === 'menu') el.classList.add('on');
   else if (kind === 'stick') {
     const s = sticks[el.dataset.stick];
     if (s.pid !== null) return;
-    rec.stick = s; s.down(e.pointerId, e.clientX, e.clientY);
+    rec.stick = s; s.down(e.pointerId, p.x, p.y);
   }
   ptrs.set(e.pointerId, rec);
   try { pad.setPointerCapture(e.pointerId); } catch {}
@@ -353,11 +424,12 @@ pad.addEventListener('pointermove', (e) => {
   if (!rec) return;
   e.preventDefault();
   const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
-  const p = evs && evs.length ? evs[evs.length - 1] : e;
-  if (rec.kind === 'stick') rec.stick.move(p.clientX, p.clientY);
-  else if (rec.kind === 'dpad') setBits(rec, dpadBits(p.clientX, p.clientY));
+  const q = evs && evs.length ? evs[evs.length - 1] : e;
+  const p = toStage(q.clientX, q.clientY);
+  if (rec.kind === 'stick') rec.stick.move(p.x, p.y);
+  else if (rec.kind === 'dpad') setBits(rec, dpadBits(p));
   else if (rec.kind === 'btn' && rec.el.dataset.slide) {
-    const el = ctlAt(p.clientX, p.clientY);
+    const el = ctlAt(q.clientX, q.clientY);
     if (el && el !== rec.el && el.dataset.slide === rec.el.dataset.slide) { rec.el = el; setBits(rec, [BIT[el.dataset.bit]]); }
   }
 }, { passive: false });
@@ -410,31 +482,29 @@ function select(id) {
   eb.bar.classList.toggle('low', L(id).y < 0.5);
 }
 function bump(id) { const e = els[id]; e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); Hap.tap(20); }
-function editDown(e) {
-  const id = idAt(e.clientX, e.clientY);
+function editDown(e, p) {
+  const id = idAt(p);
   select(id);
   if (!id) return;
-  const p = L(id), sr = stage.getBoundingClientRect();
-  drag = { pid: e.pointerId, id, dx: p.x * SW - (e.clientX - sr.left), dy: p.y * SH - (e.clientY - sr.top) };
+  const r = rectOf(id);
+  drag = { pid: e.pointerId, id, dx: r.cx - p.x, dy: r.cy - p.y };
   try { pad.setPointerCapture(e.pointerId); } catch {}
 }
 function editMove(e) {
   if (!drag || drag.pid !== e.pointerId) return;
   e.preventDefault();
-  const id = drag.id, sr = stage.getBoundingClientRect(), cur = L(id), r = rectOf(id);
-  let nx = (e.clientX - sr.left + drag.dx), ny = (e.clientY - sr.top + drag.dy);
-  nx = clamp(nx, r.w / 2, SW - r.w / 2) / SW; ny = clamp(ny, r.h / 2, SH - r.h / 2) / SH;
-  // Çakışırsa önce tek eksende kaydırmayı dene (öğe diğerinin kenarı boyunca kayar)
+  const id = drag.id, p = toStage(e.clientX, e.clientY), cur = L(id), r = rectOf(id);
+  let nx = clamp(p.x + drag.dx, r.w / 2, SW - r.w / 2) / SW, ny = clamp(p.y + drag.dy, r.h / 2, SH - r.h / 2) / SH;
+  // Çakışırsa tek eksende kaydırmayı dene (öğe diğerinin kenarı boyunca kayar)
   for (const c of [{ x: nx, y: ny }, { x: nx, y: cur.y }, { x: cur.x, y: ny }]) {
-    const p = { ...cur, ...c };
-    if (!overlaps(id, p)) { layout[id] = p; place(id); return; }
+    const q = { ...cur, ...c };
+    if (!overlaps(id, q)) { layout[id] = q; place(id); return; }
   }
 }
 function editUp(e) { if (drag && drag.pid === e.pointerId) { drag = null; saveLayout(); if (sel) eb.bar.classList.toggle('low', L(sel).y < 0.5); } }
 eb.size.addEventListener('input', () => {
   if (!sel) return;
   const cur = L(sel), s = eb.size.value / 100, p = { ...cur, s };
-  // büyürken kenara taşarsa merkezi içeri çek
   const w = BASE[sel][0] * U * s / 2, h = BASE[sel][1] * U * s / 2;
   p.x = clamp(p.x * SW, w, SW - w) / SW; p.y = clamp(p.y * SH, h, SH - h) / SH;
   const hit = overlaps(sel, p);
@@ -446,18 +516,50 @@ $('#eb-done').addEventListener('click', stopEdit);
 $('#eb-flip').addEventListener('click', () => eb.bar.classList.toggle('low'));
 $('#eb-reset').addEventListener('click', () => { layout = { _v: LAYOUT_VER }; placeAll(); select(null); saveLayout(); });
 
+// ---------------- Düzen slotları (3 adet) ----------------
+function getSlots() { const s = store.get('slots', null); return Array.isArray(s) && s.length === 3 ? s : [null, null, null]; }
+function renderSlots() {
+  const slots = getSlots(), box = $('#slots');
+  box.innerHTML = slots.map((s, i) => {
+    const mini = s ? IDS.map((id) => {
+      const d = DEF[id], v = s.layout[id] || { x: d[0], y: d[1], s: 1 };
+      const w = BASE[id][0] * v.s / 2.05, h = BASE[id][1] * v.s;
+      return `<i style="left:${(v.x * 100 - w / 2).toFixed(1)}%;top:${(v.y * 100 - h / 2).toFixed(1)}%;width:${w.toFixed(1)}%;height:${h.toFixed(1)}%;${/STICK|FACE|HOME|LS|RS/.test(id) ? 'border-radius:50%' : ''}"></i>`;
+    }).join('') : '';
+    const when = s ? new Date(s.t).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Boş';
+    return `<div class="slot ${s ? 'full' : ''}"><div class="sn"><i>${i + 1}</i><div><b>Düzen ${i + 1}</b><small>${when}</small></div></div>
+      <div class="mini">${mini}</div>
+      <div class="sb"><button class="btn-ghost" data-save="${i}">Kaydet</button>${s ? `<button class="btn-primary" data-load="${i}">Kullan</button>` : ''}</div></div>`;
+  }).join('');
+}
+$('#slots').addEventListener('click', (e) => {
+  const sv = e.target.closest('[data-save]'), ld = e.target.closest('[data-load]');
+  const slots = getSlots();
+  if (sv) {
+    const i = +sv.dataset.save;
+    if (slots[i] && !confirm(`Düzen ${i + 1} üzerine kaydedilsin mi?`)) return;
+    slots[i] = { layout: JSON.parse(JSON.stringify(layout)), t: Date.now() };
+    store.set('slots', slots); renderSlots(); Hap.tap();
+  } else if (ld) {
+    const s = slots[+ld.dataset.load]; if (!s) return;
+    layout = JSON.parse(JSON.stringify(s.layout)); layout._v = LAYOUT_VER; saveLayout(); placeAll(); Hap.tap();
+    toastMsg(`Düzen ${+ld.dataset.load + 1} yüklendi`); closeSettings();
+  }
+});
+
 // =====================================================================
 // Bağlantı katmanı
 // =====================================================================
 let link = null, rttAvg = null, lastErr = '', padKind = '';
 const menu = $('#menu'), toast = $('#toast');
+let toastT = null;
+function toastMsg(t, ms = 1600) { toast.textContent = t; toast.hidden = false; toast.classList.add('info'); clearTimeout(toastT); toastT = setTimeout(() => { toast.classList.remove('info'); toast.hidden = !lastErr || (link && link.ready); if (!toast.hidden) toast.textContent = lastErr; }, ms); }
 function setStatus(kind, text, detail) {
   menu.classList.toggle('ok', kind === 'ok'); menu.classList.toggle('bad', kind === 'bad');
   $('#status-txt').textContent = text;
   if (kind === 'bad' && detail) lastErr = detail;
   if (kind === 'ok') lastErr = '';
-  toast.hidden = kind === 'ok' || !lastErr || editing;
-  if (!toast.hidden) toast.textContent = lastErr;
+  if (!toast.classList.contains('info')) { toast.hidden = kind === 'ok' || !lastErr || editing; if (!toast.hidden) toast.textContent = lastErr; }
   refreshSettings();
 }
 
@@ -473,8 +575,8 @@ function onBin(buf) {
   if (v.getUint8(0) === 3 && buf.byteLength >= 12) {
     const rtt = performance.now() - v.getFloat64(4, true);
     rttAvg = rttAvg === null ? rtt : rttAvg * 0.8 + rtt * 0.2;
-    setStatus('ok', Math.max(1, Math.round(rttAvg)) + ' ms');
-    $('#s-rtt').textContent = rtt.toFixed(1) + ' ms (ort. ' + rttAvg.toFixed(1) + ')';
+    setStatus('ok', (rttAvg < 9.95 ? rttAvg.toFixed(1) : Math.round(rttAvg)) + ' ms');
+    $('#s-rtt').textContent = rtt.toFixed(1) + ' ms · ort. ' + rttAvg.toFixed(1) + ' ms';
   }
 }
 const pingBuf = new ArrayBuffer(12), pingV = new DataView(pingBuf);
@@ -484,12 +586,11 @@ setInterval(() => {
   pingV.setUint8(0, 2); pingV.setUint8(1, 0); pingV.setUint16(2, (pingId = (pingId + 1) & 0xffff), true);
   pingV.setFloat64(4, performance.now(), true);
   link.send(pingBuf);
-}, 1000);
-setInterval(() => { if (link && link.ready && rttAvg !== null) link.sendText(JSON.stringify({ t: 'rtt', v: Math.round(rttAvg * 10) / 10 })); }, 2000);
+}, 500);
+setInterval(() => { if (link && link.ready && rttAvg !== null) link.sendText(JSON.stringify({ t: 'rtt', v: Math.round(rttAvg * 10) / 10, hz: +cfg.hz })); }, 1000);
 
 function hello() { return JSON.stringify({ t: 'hello', id: clientId, name: devName, code, v: VERSION }); }
 
-// --- Aynı ağ (bilgisayar sayfayı sunduğunda): WebSocket ---
 class LanLink {
   constructor(cb) {
     this.kind = 'lan'; this.cb = cb; this.ready = false; this.dead = false;
@@ -506,7 +607,6 @@ class LanLink {
   close(manual) { this.manual = manual; this.fail('Kapatıldı'); }
 }
 
-// --- İnternet üzerinden eşleşme + doğrudan P2P: WebRTC ---
 class RtcLink {
   constructor(cb) {
     this.kind = 'rtc'; this.cb = cb; this.ready = false; this.dead = false; this.stage = 'sig';
@@ -538,15 +638,15 @@ class RtcLink {
   async offer() {
     this.stage = 'offer'; setStatus('wait', 'PC aranıyor…');
     const pc = this.pc = new RTCPeerConnection({ iceServers: ICE });
-    const pad = this.dc = pc.createDataChannel('pad', { ordered: false, maxRetransmits: 0 });
+    const dc = this.dc = pc.createDataChannel('pad', { ordered: false, maxRetransmits: 0 });
     const ctl = this.ctl = pc.createDataChannel('ctl', { ordered: true });
-    pad.binaryType = 'arraybuffer';
-    pad.onmessage = (e) => { if (typeof e.data !== 'string') onBin(e.data); };
+    dc.binaryType = 'arraybuffer';
+    dc.onmessage = (e) => { if (typeof e.data !== 'string') onBin(e.data); };
     ctl.onmessage = (e) => onCtl(e.data);
     let opened = 0;
     const op = () => { if (++opened === 2) { clearTimeout(this.timer); ctl.send(hello()); this.ready = true; this.cb.open(); try { this.sigWs.close(); } catch {} } };
-    pad.onopen = op; ctl.onopen = op;
-    pad.onclose = () => this.fail('Bağlantı koptu');
+    dc.onopen = op; ctl.onopen = op;
+    dc.onclose = () => this.fail('Bağlantı koptu');
     pc.onconnectionstatechange = () => {
       const s = pc.connectionState;
       if (s === 'failed') this.fail('Doğrudan bağlantı kurulamadı. Telefon ve bilgisayar aynı Wi-Fi ağında mı?');
@@ -605,11 +705,11 @@ function toSetup(err) {
   $('#setup-err').textContent = err || '';
   $('#code-input').value = code || '';
   const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
-  $('#a2hs').hidden = !!standalone || !/iPhone|iPad/.test(ua);
+  $('#a2hs').hidden = !!standalone || !IOS;
 }
 function toPad() {
   show('pad'); applyStyle();
-  requestAnimationFrame(placeAll);
+  relayout();
   connect();
   wake();
 }
@@ -623,12 +723,44 @@ $('#code-form').addEventListener('submit', (e) => {
 $('#code-input').addEventListener('input', (e) => { e.target.value = normCode(e.target.value); });
 
 const settings = $('#settings');
-function openSettings() { releaseAll(); settings.hidden = false; settings.scrollTop = 0; refreshSettings(); }
+function openSettings(tab) { releaseAll(); settings.hidden = false; if (tab) showTab(tab); renderThemes(); renderSlots(); refreshSettings(); }
 function closeSettings() { settings.hidden = true; }
+function showTab(t) {
+  $$('.st-nav [data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
+  $$('.pane').forEach((p) => p.classList.toggle('on', p.dataset.pane === t));
+  $('.st-body').scrollTop = 0;
+}
+$$('.st-nav [data-tab]').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
+function renderThemes() {
+  $('#themes').innerHTML = THEMES.map((t) => `<button class="th-card ${t.id === cfg.theme ? 'on' : ''}" data-th="${t.id}" data-pick="${t.id}">
+    <span class="chk">✓</span>
+    <div class="th-prev"><div class="d" style="background:var(--deco1,none)"></div><div class="d" style="background:var(--deco2,none)"></div><div class="d" style="background:var(--deco3,none)"></div>
+      <span class="shm" style="left:6px"></span><span class="shm" style="right:6px"></span><span class="tpm">TactPad</span>
+      <span class="mk ring" style="background:var(--ring);border:1px solid var(--ring-bd)"><span class="mk knob" style="background:var(--knob);border:1px solid var(--knob-bd,rgba(255,255,255,.2))"></span></span>
+      <span class="fbm" style="right:30px;top:42px;color:var(--fy)"></span><span class="fbm" style="right:30px;top:72px;color:var(--fa)"></span>
+      <span class="fbm" style="right:46px;top:57px;color:var(--fx)"></span><span class="fbm" style="right:14px;top:57px;color:var(--fbb)"></span>
+    </div>
+    <div class="th-meta"><b>${t.name}</b><small>${t.tag}</small></div></button>`).join('');
+}
+$('#themes').addEventListener('click', (e) => {
+  const c = e.target.closest('[data-pick]'); if (!c) return;
+  setCfg('theme', c.dataset.pick); applyTheme(); renderThemes(); Hap.tap();
+});
+
+function hapStatus() {
+  const box = $('#hap-status');
+  const icon = '<svg viewBox="0 0 24 24"><use href="#i-vib"/></svg>';
+  if (Hap.vib) { box.className = 'hap-status ok'; box.innerHTML = icon + '<div><b>Titreşim motoru hazır</b>Telefonunuz oyundan gelen titreşimi gerçek motorla verir.</div>'; }
+  else if (IOS && IOS_BLOCKED) { box.className = 'hap-status warn'; box.innerHTML = icon + `<div><b>iPhone, web sitelerinin titreşim motorunu kullanmasına izin vermiyor</b>Apple, iOS 26.5 ile web sayfalarının titreşim vermesini tamamen kapattı; açılabilecek bir izin ya da ayar yok. Bu yüzden titreşim anında <b>ekranda titreşim efekti</b> (kol sarsılır, kenarlar parlar) kullanılır. Gerçek motor titreşimi için yerel bir iOS uygulaması gerekir.</div>`; }
+  else if (IOS) { box.className = 'hap-status'; box.innerHTML = icon + '<div><b>Hafif dokunsal tıklar</b>iPhone\'da web sayfaları yalnızca hafif "tık" verebilir ve bunu ancak ekrana dokunduğunuz anda yapabilir. Güçlü titreşimler için ekranda titreşim efekti de açık kalsın. Sessiz modda ve Düşük Güç Modu\'nda tık hissedilmeyebilir.</div>'; }
+  else { box.className = 'hap-status warn'; box.innerHTML = icon + '<div><b>Bu tarayıcı titreşimi desteklemiyor</b>Ekranda titreşim efekti kullanılır.</div>'; }
+}
 function refreshSettings() {
   if (settings.hidden) return;
   const ready = link && link.ready;
-  $('#s-conn').textContent = ready ? 'Bağlı · ' + (link.kind === 'lan' ? 'Wi-Fi doğrudan' : 'WebRTC (P2P)') : (link ? 'Bağlanıyor…' : 'Bağlı değil');
+  $('#s-conn').textContent = ready ? 'Bağlı' : (link ? 'Bağlanıyor…' : 'Bağlı değil');
+  $('#s-path').textContent = ready ? (link.kind === 'lan' ? 'Wi-Fi doğrudan' : 'WebRTC · P2P') : '—';
   if (!ready) $('#s-rtt').textContent = '—';
   $('#s-slot').textContent = padKind || '—';
   $('#s-code').textContent = LAN ? 'Wi-Fi' : (code || '—');
@@ -636,12 +768,10 @@ function refreshSettings() {
   $('#s-ver').textContent = VERSION;
   $$('.seg').forEach((sg) => { const v = String(cfg[sg.dataset.opt] === true ? 1 : cfg[sg.dataset.opt] === false ? 0 : cfg[sg.dataset.opt]); sg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); });
   $('#o-dz').value = cfg.dz; $('#o-dz-v').textContent = '%' + cfg.dz;
-  $('#o-op').value = cfg.op;
+  $('#o-op').value = cfg.op; $('#o-anim').checked = cfg.anim;
   $('#o-hgain').value = cfg.hgain; $('#o-hgain-v').textContent = '%' + cfg.hgain;
-  $('#o-hgame').checked = cfg.hgame; $('#o-hbtn').checked = cfg.hbtn; $('#o-hcon').checked = cfg.hcon;
-  $('#hap-note').textContent = Hap.vib
-    ? 'Telefonunuz titreşim motorunu tam destekliyor.'
-    : 'iPhone notu: Safari web sitelerine titreşim motoru erişimi vermez. iOS 18 ve üzerinde hafif "tık" geri bildirimleri kullanılır; güçlü titreşimde tıklar sıklaşır. Sessiz modda ve Düşük Güç Modu\'nda çalışmayabilir.';
+  $('#o-hgame').checked = cfg.hgame; $('#o-hfx').checked = cfg.hfx; $('#o-hbtn').checked = cfg.hbtn; $('#o-hcon').checked = cfg.hcon;
+  hapStatus();
 }
 $('#st-close').addEventListener('click', closeSettings);
 $$('.seg').forEach((sg) => sg.addEventListener('click', (e) => {
@@ -650,37 +780,40 @@ $$('.seg').forEach((sg) => sg.addEventListener('click', (e) => {
   if (k === 'float') v = v === '1';
   setCfg(k, v);
   if (k === 'style') applyStyle();
+  if (k === 'hz') startStream();
   refreshSettings();
 }));
 $('#o-dz').addEventListener('input', (e) => { setCfg('dz', +e.target.value); refreshSettings(); });
 $('#o-op').addEventListener('input', (e) => { setCfg('op', +e.target.value); applyStyle(); });
+$('#o-anim').addEventListener('change', (e) => { setCfg('anim', e.target.checked); applyTheme(); });
 $('#o-hgain').addEventListener('input', (e) => { setCfg('hgain', +e.target.value); refreshSettings(); });
 $('#o-hgame').addEventListener('change', (e) => { setCfg('hgame', e.target.checked); if (!e.target.checked) Rumble.stop(); });
+$('#o-hfx').addEventListener('change', (e) => { setCfg('hfx', e.target.checked); if (!e.target.checked) fx(0); });
 $('#o-hbtn').addEventListener('change', (e) => setCfg('hbtn', e.target.checked));
 $('#o-hcon').addEventListener('change', (e) => setCfg('hcon', e.target.checked));
 $('#a-htest').addEventListener('click', () => {
-  const prev = cfg.hgame; cfg.hgame = true;
-  Rumble.set(255, 160); setTimeout(() => Rumble.set(90, 60), 500); setTimeout(() => { Rumble.stop(); cfg.hgame = prev; }, 1100);
+  if (IOS && !Hap.vib) Hap.fire(); // tıklama anında: iOS'un izin verdiği tek an
+  closeSettings();
+  Rumble.set(255, 160, true); setTimeout(() => Rumble.set(90, 60, true), 450); setTimeout(() => Rumble.set(230, 230, true), 800); setTimeout(() => Rumble.stop(), 1300);
 });
 $('#a-reconnect').addEventListener('click', () => { closeSettings(); retry = 0; connect(); });
 $('#a-code').addEventListener('click', () => toSetup());
 $('#a-code').hidden = LAN;
 $('#a-edit').addEventListener('click', startEdit);
-$('#a-reset').addEventListener('click', () => { layout = { _v: LAYOUT_VER }; saveLayout(); placeAll(); Hap.tap(); });
+$('#a-reset').addEventListener('click', () => { layout = { _v: LAYOUT_VER }; saveLayout(); placeAll(); Hap.tap(); toastMsg('Varsayılan düzen'); });
 
 // Ekranı açık tut
 let wl = null;
 async function wake() { try { if ('wakeLock' in navigator && !wl) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); } } catch {} }
 
-window.addEventListener('resize', () => requestAnimationFrame(placeAll));
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { releaseAll(); Rumble.stop(); }
-  else if ($('#pad').hidden === false) { wake(); if (!link) { retry = 0; connect(); } }
+  else if (!land.hidden) { wake(); relayout(); if (!link) { retry = 0; connect(); } }
 });
 window.addEventListener('pagehide', () => { releaseAll(); if (link) link.sendText('{"t":"bye"}'); });
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
-window.__pcr = { L, rectOf, overlaps, get layout() { return layout; } }; // test/tanılama
+window.__pcr = { L, rectOf, overlaps, toStage, get layout() { return layout; }, get rot() { return ROT; } };
 if (LAN || code) toPad(); else toSetup();
 })();

@@ -1,10 +1,10 @@
 @echo off
 chcp 65001 >nul
 cd /d "%~dp0"
-title PC Remote - Guncelleme
+title TactPad - Guncelleme
 echo.
-echo  PC Remote en son surume guncelleniyor (ayarlariniz ve kurulumunuz korunur)...
-echo  Once acik olan PC Remote penceresini kapatin.
+echo  TactPad en son surume guncelleniyor (ayarlariniz ve kurulumunuz korunur)...
+echo  Once acik olan TactPad penceresini kapatin.
 echo.
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "$ErrorActionPreference='Stop';" ^

@@ -3,118 +3,157 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PC Remote</title>
+<title>TactPad · PC Remote</title>
 <link rel="icon" href="/icon.svg">
 <style>
-:root{--bg:#06070c;--panel:#0d0f1a;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--fg:#eef1ff;--muted:#8a90a8;--dim:#5b6078;
-  --accent:#5b8cff;--accent2:#a46bff;--ok:#33e39a;--warn:#ffb547;--bad:#ff5470;
-  --p1:#5b8cff;--p2:#ff5c8a;--p3:#33e39a;--p4:#ffb547;color-scheme:dark}
+:root{--bg:#05060b;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.13);--fg:#eef1ff;--muted:#8a90a8;--dim:#555b74;
+  --acc:#5b8cff;--acc2:#a46bff;--ok:#33e39a;--warn:#ffb547;--bad:#ff5470;
+  --p1:#5b8cff;--p2:#ff5c8a;--p3:#33e39a;--p4:#ffb547;color-scheme:dark;
+  --font:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;--disp:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{color:var(--fg);font:14px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;background:var(--bg);overflow:hidden}
+body{color:var(--fg);font:14px/1.5 var(--font);background:var(--bg);overflow:hidden}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;background:
-  radial-gradient(60% 50% at 15% -10%,rgba(91,140,255,.18),transparent 70%),
-  radial-gradient(50% 50% at 100% 0%,rgba(164,107,255,.14),transparent 70%),
-  radial-gradient(60% 60% at 60% 120%,rgba(51,227,154,.06),transparent 70%)}
-.app{position:relative;display:grid;grid-template-rows:auto 1fr;height:100%}
+  radial-gradient(55% 45% at 12% -8%,rgba(91,140,255,.20),transparent 70%),
+  radial-gradient(45% 45% at 100% 0%,rgba(164,107,255,.16),transparent 70%),
+  radial-gradient(50% 50% at 70% 115%,rgba(63,215,255,.08),transparent 70%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;background:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.3px) 0 0/26px 26px;
+  -webkit-mask:radial-gradient(80% 80% at 50% 30%,#000,transparent);mask:radial-gradient(80% 80% at 50% 30%,#000,transparent)}
+button{font:inherit}
+.app{position:relative;z-index:1;display:grid;grid-template-rows:auto 1fr;height:100%}
 /* üst çubuk */
-.top{display:flex;align-items:center;gap:14px;padding:14px 24px;border-bottom:1px solid var(--line);background:rgba(6,7,12,.6);backdrop-filter:blur(18px)}
-.logo{width:36px;height:36px;border-radius:10px;box-shadow:0 6px 20px rgba(91,140,255,.35)}
-.title b{display:block;font-size:16px;letter-spacing:-.01em}
-.title span{font-size:12px;color:var(--muted)}
+.top{display:flex;align-items:center;gap:14px;padding:12px 24px;border-bottom:1px solid var(--line);background:rgba(5,6,11,.55);backdrop-filter:blur(20px)}
+.logo{width:40px;height:40px;border-radius:12px;box-shadow:0 8px 24px rgba(91,140,255,.4)}
+.title b{display:block;font:750 18px/1.1 var(--disp);letter-spacing:-.01em}
+.title b span{background:linear-gradient(90deg,#7fd8ff,#a98bff,#ff8bd8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.title small{font-size:12px;color:var(--muted)}
 .sp{flex:1}
-.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:12.5px;color:var(--muted);white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:99px;border:1px solid var(--line2);background:rgba(255,255,255,.03);font-size:12.5px;color:var(--muted);white-space:nowrap}
 .pill i{width:8px;height:8px;border-radius:50%;background:var(--warn);box-shadow:0 0 10px var(--warn)}
-.pill.ok i{background:var(--ok);box-shadow:0 0 10px var(--ok)} .pill.bad i{background:var(--bad);box-shadow:0 0 10px var(--bad)}
+.pill.ok i{background:var(--ok);box-shadow:0 0 10px var(--ok)} .pill.bad i{background:var(--bad);box-shadow:0 0 10px var(--bad)} .pill.info i{background:var(--acc);box-shadow:0 0 10px var(--acc)}
 .pill b{color:var(--fg);font-weight:600}
-.btn{border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--fg);border-radius:10px;padding:8px 14px;font:inherit;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap;transition:.15s}
-.btn:hover{background:rgba(255,255,255,.09)}
-.btn.pri{border:0;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 6px 20px rgba(91,140,255,.3)}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--fg);border-radius:11px;padding:8px 14px;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap;transition:.15s}
+.btn:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.2)}
+.btn svg{width:16px;height:16px}
+.btn.pri{border:0;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 6px 20px rgba(91,140,255,.3)}
 .btn.danger{color:#ffb3c0;border-color:rgba(255,84,112,.3)}
 .btn.danger:hover{background:rgba(255,84,112,.12)}
-.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
-/* ana yerleşim */
-.main{display:grid;grid-template-columns:350px 1fr;gap:18px;padding:18px 24px;min-height:0}
-.col{display:flex;flex-direction:column;gap:18px;min-height:0}
-.card{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:20px;padding:18px}
-.card h2{display:flex;align-items:center;gap:8px;margin:0 0 14px;font-size:11.5px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-weight:650}
+.btn.sm{padding:6px 11px;font-size:12px;border-radius:9px}
+/* görünümler */
+.view{min-height:0;display:none}
+.view.on{display:grid}
+#v-main{grid-template-columns:360px 1fr;gap:18px;padding:18px 24px}
+.col{display:flex;flex-direction:column;gap:16px;min-height:0;overflow:auto;padding-right:2px}
+.card{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.018));border:1px solid var(--line);border-radius:22px;padding:18px}
+.card h2{display:flex;align-items:center;gap:9px;margin:0 0 14px;font:700 12px var(--font);text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}
+.card h2 svg{width:16px;height:16px;color:var(--acc)}
 .card h2 .sp{flex:1}
-.scroll{overflow:auto}
 /* eşleşme */
 .seg{display:flex;gap:4px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:4px}
-.seg button{flex:1;border:0;background:none;color:var(--muted);padding:8px 6px;border-radius:9px;font:inherit;font-weight:600;font-size:12.5px;cursor:pointer}
-.seg button.on{background:linear-gradient(135deg,rgba(91,140,255,.32),rgba(164,107,255,.22));color:var(--fg)}
+.seg button{flex:1;border:0;background:none;color:var(--muted);padding:8px 6px;border-radius:9px;font-weight:600;font-size:12.5px;cursor:pointer}
+.seg button.on{background:linear-gradient(135deg,rgba(91,140,255,.35),rgba(164,107,255,.25));color:var(--fg)}
 .code{display:flex;justify-content:center;gap:6px;margin:16px 0 14px}
-.code span{width:40px;height:50px;display:grid;place-items:center;border-radius:11px;background:rgba(0,0,0,.4);border:1px solid var(--line2);
-  font:700 26px/1 "Cascadia Code",Consolas,monospace;color:#dfe6ff}
-.qrw{position:relative;width:200px;height:200px;margin:0 auto;padding:12px;background:#fff;border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.code span{width:42px;height:52px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.3));border:1px solid var(--line2);
+  font:750 27px/1 "Cascadia Code",Consolas,monospace;color:#e5ebff;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.qrw{width:196px;height:196px;margin:0 auto;padding:12px;background:#fff;border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.45),0 0 0 6px rgba(91,140,255,.12)}
 .qrw svg{width:100%;height:100%;display:block}
-.url{font:11.5px Consolas,monospace;color:var(--muted);word-break:break-all;text-align:center;margin-top:10px}
-.hint{color:var(--muted);font-size:12.5px;text-align:center;margin:6px 0 0}
+.url{font:11.5px Consolas,monospace;color:var(--muted);word-break:break-all;text-align:center;margin-top:12px}
+.hint{color:var(--muted);font-size:12.5px;text-align:center;margin:4px 0 0}
 .field{margin-top:14px}
-.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+.field>label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
 .field .row{display:flex;gap:8px}
 input{background:rgba(0,0,0,.35);color:var(--fg);border:1px solid var(--line2);border-radius:10px;padding:8px 11px;font:inherit;width:100%;min-width:0}
-input:focus{outline:none;border-color:var(--accent)}
+input:focus{outline:none;border-color:var(--acc)}
 .types{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.type{border:1px solid var(--line2);border-radius:14px;padding:12px;background:rgba(0,0,0,.25);cursor:pointer;text-align:left;color:var(--fg);font:inherit;transition:.15s}
+.type{border:1px solid var(--line2);border-radius:14px;padding:11px 12px;background:rgba(0,0,0,.25);cursor:pointer;text-align:left;color:var(--fg);transition:.15s}
 .type b{display:block;font-size:13.5px}
 .type small{color:var(--muted);font-size:11.5px}
-.type.on{border-color:rgba(91,140,255,.7);background:linear-gradient(135deg,rgba(91,140,255,.18),rgba(164,107,255,.1));box-shadow:0 0 0 3px rgba(91,140,255,.12)}
-/* kollar */
+.type.on{border-color:rgba(91,140,255,.75);background:linear-gradient(135deg,rgba(91,140,255,.2),rgba(164,107,255,.1));box-shadow:0 0 0 3px rgba(91,140,255,.12)}
+/* günlük kartı */
+.logcard{cursor:pointer;transition:.15s}
+.logcard:hover{border-color:rgba(91,140,255,.4);transform:translateY(-1px)}
+.logcard .prev{font:12px/1.6 "Cascadia Code",Consolas,monospace;color:#c8cde0}
+.logcard .prev div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logcard .prev time{color:var(--dim);margin-right:8px}
+.logcard .more{display:flex;align-items:center;gap:6px;color:var(--acc);font-weight:600;font-size:12.5px;margin-top:10px}
+.WARNING{color:var(--warn)} .ERROR{color:var(--bad)}
+/* özet şeridi */
+.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.sm-box{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border:1px solid var(--line)}
+.sm-box .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(91,140,255,.14);color:var(--acc)}
+.sm-box .ic svg{width:20px;height:20px}
+.sm-box b{display:block;font:750 22px/1.1 var(--disp);font-variant-numeric:tabular-nums}
+.sm-box small{color:var(--muted);font-size:12px}
+/* kol kartları */
 .slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.slot{--pc:var(--p1);position:relative;border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:rgba(0,0,0,.28);display:flex;flex-direction:column;gap:8px;min-height:250px;overflow:hidden}
-.slot::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--pc),transparent)}
+.slot{--pc:var(--p1);position:relative;border:1px solid var(--line);border-radius:24px;padding:16px 18px 14px;overflow:hidden;min-height:330px;display:flex;flex-direction:column;
+  background:radial-gradient(90% 70% at 50% 35%,color-mix(in srgb,var(--pc) 12%,transparent),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.045),rgba(0,0,0,.25))}
+.slot::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,var(--pc),transparent)}
 .slot[data-n="2"]{--pc:var(--p2)} .slot[data-n="3"]{--pc:var(--p3)} .slot[data-n="4"]{--pc:var(--p4)}
-.slot.empty{display:grid;place-items:center;text-align:center;color:var(--dim);border-style:dashed}
-.slot.empty svg{width:46px;height:46px;opacity:.35;margin-bottom:6px}
-.slot.off{opacity:.55}
-.sh{display:flex;align-items:center;gap:10px}
-.pn{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:800;color:#0b0c14;background:var(--pc);box-shadow:0 0 18px color-mix(in srgb,var(--pc) 45%,transparent)}
-.nm{font-weight:650}
-.meta{font-size:11.5px;color:var(--muted)}
-.stats{display:flex;gap:16px;margin-left:auto;text-align:right}
-.stat b{display:block;font-size:19px;font-variant-numeric:tabular-nums;line-height:1.1}
-.stat span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
-.pad{width:100%;height:auto;max-height:150px}
-.pad .body{fill:#151829;stroke:rgba(255,255,255,.12)}
-.pad .k{fill:#22263b;stroke:rgba(255,255,255,.1);transition:fill .05s}
-.pad .k.on{fill:var(--pc);filter:drop-shadow(0 0 6px var(--pc))}
-.pad .t{fill:var(--muted);font:700 9px "Segoe UI",sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.pad .well{fill:#0b0d18;stroke:rgba(255,255,255,.1)}
-.pad .dot{fill:var(--pc)}
-.pad .trg{fill:var(--pc);opacity:.85}
-.foot{display:flex;align-items:center;gap:10px}
+.slot.empty{display:grid;place-items:center;text-align:center;color:var(--dim);border-style:dashed;background:rgba(0,0,0,.18)}
+.slot.empty .eic{width:64px;height:64px;margin:0 auto 10px;border-radius:20px;display:grid;place-items:center;background:color-mix(in srgb,var(--pc) 10%,transparent);color:color-mix(in srgb,var(--pc) 70%,#fff 0%)}
+.slot.empty .eic svg{width:34px;height:34px;opacity:.8}
+.slot.empty b{display:block;color:var(--muted);font-size:15px}
+.slot.off .viz{filter:grayscale(.7) brightness(.6)}
+.sh{display:flex;align-items:center;gap:12px;position:relative;z-index:2}
+.pn{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font:800 16px var(--disp);color:#0b0c14;background:var(--pc);box-shadow:0 0 22px color-mix(in srgb,var(--pc) 55%,transparent)}
+.nm{font-weight:700;font-size:15px}
+.chips{display:flex;gap:6px;margin-top:2px}
+.chip{font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.06);color:var(--muted);border:1px solid var(--line)}
+.chip.live{color:var(--ok);border-color:rgba(51,227,154,.3);background:rgba(51,227,154,.08)}
+.chip.wait{color:var(--warn);border-color:rgba(255,181,71,.3);background:rgba(255,181,71,.08)}
+.viz{position:relative;flex:1;min-height:200px;margin:2px -10px 0}
+.viz canvas,.viz svg.pad2d{position:absolute;inset:0;width:100%!important;height:100%!important}
+.stats{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:10px;align-items:end;position:relative;z-index:2}
+.st b{display:block;font:750 20px/1.1 var(--disp);font-variant-numeric:tabular-nums}
+.st b small{font-size:12px;color:var(--muted);font-weight:600}
+.st span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.09em}
+.spark{display:flex;align-items:center;gap:10px}
+.spark canvas{width:90px;height:30px}
+.foot{display:flex;align-items:center;gap:10px;margin-top:12px;position:relative;z-index:2}
 .rum{flex:1;display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)}
 .rum .bar{flex:1;height:6px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden}
 .rum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--warn),var(--bad));transition:width .08s}
-/* günlük */
-.logs{font:12px/1.55 "Cascadia Code",Consolas,monospace;max-height:190px;overflow:auto;color:#c8cde0}
-.logs div{display:flex;gap:10px;padding:1px 0}
-.logs time{color:var(--dim);flex:none}
-.logs .WARNING{color:var(--warn)} .logs .ERROR{color:var(--bad)}
-.alert{border:1px solid rgba(255,181,71,.35);background:rgba(255,181,71,.08);border-radius:14px;padding:12px 14px;font-size:13px}
+.alert{display:flex;gap:12px;border:1px solid rgba(255,181,71,.35);background:rgba(255,181,71,.07);border-radius:16px;padding:13px 16px;font-size:13px}
 .alert b{color:var(--warn)}
-#offline{position:fixed;inset:0;background:rgba(6,7,12,.94);display:none;place-items:center;font-size:16px;z-index:20;text-align:center}
-@media (max-width:1050px){.main{grid-template-columns:1fr}.slots{grid-template-columns:1fr}body{overflow:auto}}
+/* pad2d stilleri */
+.pad2d .lit{opacity:0;transition:opacity .05s}.pad2d .on .lit,.pad2d .on>.lit{opacity:.6}
+.pad2d .fbtn.on .lit{opacity:.45}
+.pad2d .lbl{font:700 9px var(--font);fill:#8a90a8;text-anchor:middle}
+.pad2d .brand{font:800 9px var(--font);fill:#cfe0ff;text-anchor:middle;letter-spacing:2px;opacity:.6}
+/* günlük görünümü */
+#v-logs{grid-template-rows:auto 1fr;padding:18px 24px;gap:14px}
+.lhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lhead h1{margin:0 8px 0 4px;font:750 22px var(--disp)}
+.lhead input{width:240px}
+.lbox{overflow:auto;border:1px solid var(--line);border-radius:20px;background:rgba(0,0,0,.35);padding:10px 0;font:12.5px/1.7 "Cascadia Code",Consolas,monospace}
+.lbox div{display:flex;gap:14px;padding:1px 18px}
+.lbox div:hover{background:rgba(255,255,255,.03)}
+.lbox time{color:var(--dim);flex:none}
+.lbox .lv{flex:none;width:62px;font-size:11px;opacity:.85}
+.empty-log{padding:30px;text-align:center;color:var(--dim)}
+#offline{position:fixed;inset:0;background:rgba(5,6,11,.95);display:none;place-items:center;font-size:16px;z-index:20;text-align:center}
+@media (max-width:1180px){.summary{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:1000px){#v-main{grid-template-columns:1fr}.slots{grid-template-columns:1fr}body{overflow:auto}}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="top">
     <img class="logo" src="/icon-192.png" alt="">
-    <div class="title"><b>PC Remote</b><span>Telefonun, oyun kolun · <span id="ver"></span></span></div>
+    <div class="title"><b><span>TactPad</span> · PC Remote</b><small>Telefonun, oyun kolun · <span id="ver"></span></small></div>
     <span class="sp"></span>
     <span class="pill" id="p-sig"><i></i><span>Eşleşme</span></span>
     <span class="pill" id="p-vg"><i></i><span>Sürücü</span></span>
-    <span class="pill" id="p-ip"><i style="background:var(--accent);box-shadow:0 0 10px var(--accent)"></i><span>IP</span></span>
-    <button class="btn danger" id="quit">Uygulamayı kapat</button>
+    <span class="pill info" id="p-ip"><i></i><span>IP</span></span>
+    <button class="btn danger" id="quit"><svg viewBox="0 0 24 24"><path d="M12 3v9M6.3 6.3a8 8 0 1011.4 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Kapat</button>
   </header>
 
-  <div class="main">
-    <div class="col scroll">
+  <!-- ANA GÖRÜNÜM -->
+  <div class="view on" id="v-main">
+    <div class="col">
       <section class="card">
-        <h2>Telefonu bağla</h2>
+        <h2><svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 2h10a2 2 0 012 2v16a2 2 0 01-2 2H7a2 2 0 01-2-2V4a2 2 0 012-2zm5 16.5a1.2 1.2 0 100 2.4 1.2 1.2 0 000-2.4z"/></svg>Telefonu bağla</h2>
         <div class="seg" id="tabs"><button class="on" data-tab="web">İnternetten (önerilen)</button><button data-tab="lan">Wi-Fi doğrudan</button></div>
         <div class="code" id="code"></div>
         <div class="qrw" id="qr"></div>
@@ -122,64 +161,75 @@ input:focus{outline:none;border-color:var(--accent)}
         <p class="hint" id="qr-hint"></p>
       </section>
       <section class="card">
-        <h2>Ayarlar</h2>
+        <h2><svg viewBox="0 0 24 24"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 000-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 00-1.7-1L15 3h-4l-.4 2.8a7.3 7.3 0 00-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 000 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 001.7 1L11 21h4l.4-2.8a7.3 7.3 0 001.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7z"/></svg>Ayarlar</h2>
         <div class="field"><label>Bilgisayara görünecek kol</label>
           <div class="types">
             <button class="type" data-pad="x360"><b>Xbox 360</b><small>En geniş oyun uyumu</small></button>
-            <button class="type" data-pad="ds4"><b>DualShock 4</b><small>PS simgeleri gösteren oyunlar</small></button>
+            <button class="type" data-pad="ds4"><b>DualShock 4</b><small>PS simgeli oyunlar</small></button>
           </div></div>
+        <div class="field"><label>Kol görünümü</label>
+          <div class="seg" id="viewmode"><button data-v="3d">3D (gerçekçi)</button><button data-v="2d">2D (hafif)</button></div></div>
         <div class="field"><label for="weburl">Sitenin adresi</label>
           <div class="row"><input id="weburl" spellcheck="false"><button class="btn" id="save-url">Kaydet</button></div></div>
         <div class="field"><label>Güvenlik</label>
           <button class="btn" id="newcode">Yeni bağlantı kodu oluştur</button></div>
       </section>
+      <section class="card logcard" id="logcard" title="Tam sayfa günlüğü aç">
+        <h2><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Olay günlüğü<span class="sp"></span><span id="logcount" style="letter-spacing:0;text-transform:none"></span></h2>
+        <div class="prev" id="logprev"></div>
+        <div class="more">Tümünü incele <svg width="14" height="14" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></div>
+      </section>
     </div>
 
-    <div class="col scroll">
+    <div class="col">
       <div id="alerts"></div>
-      <section class="card">
-        <h2>Bağlı kollar <span class="sp"></span><span id="count" style="letter-spacing:0;text-transform:none"></span></h2>
+      <div class="summary">
+        <div class="sm-box"><div class="ic"><svg viewBox="0 0 64 64"><path fill="currentColor" d="M20 16h24c9 0 15 6 17 16l2 12c1 7-6 11-11 6l-6-6H18l-6 6c-5 5-12 1-11-6l2-12c2-10 8-16 17-16z"/></svg></div><div><b id="sm-n">0 / 4</b><small>Bağlı kol</small></div></div>
+        <div class="sm-box"><div class="ic"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg></div><div><b id="sm-rtt">—</b><small>Ortalama gecikme</small></div></div>
+        <div class="sm-box"><div class="ic"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M3 17l5-5 4 4 8-9"/></svg></div><div><b id="sm-rate">0</b><small>Paket / saniye</small></div></div>
+        <div class="sm-box"><div class="ic"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg></div><div><b id="sm-loss">%0</b><small>Paket kaybı</small></div></div>
+      </div>
+      <section class="card" style="padding-bottom:18px">
+        <h2><svg viewBox="0 0 64 64"><path fill="currentColor" d="M20 16h24c9 0 15 6 17 16l2 12c1 7-6 11-11 6l-6-6H18l-6 6c-5 5-12 1-11-6l2-12c2-10 8-16 17-16z"/></svg>Bağlı kollar</h2>
         <div class="slots" id="slots"></div>
-      </section>
-      <section class="card">
-        <h2>Olay günlüğü</h2>
-        <div class="logs" id="logs"></div>
       </section>
     </div>
   </div>
-</div>
-<div id="offline"><div>PC Remote kapalı.<br><span style="color:var(--muted);font-size:14px">Yeniden açmak için <b>baslat.bat</b> dosyasını çalıştırın.</span></div></div>
 
-<template id="tpl-pad">
-<svg class="pad" viewBox="0 0 320 170">
-  <rect class="k" data-b="LT" x="40" y="4" width="62" height="14" rx="7"/><rect class="trg" data-tr="lt" x="40" y="4" width="0" height="14" rx="7"/><text class="t" data-n="LT" x="71" y="11"></text>
-  <rect class="k" data-b="4" x="46" y="22" width="56" height="11" rx="5"/><text class="t" data-n="LB" x="74" y="27.5"></text>
-  <rect class="k" data-b="RT" x="218" y="4" width="62" height="14" rx="7"/><rect class="trg" data-tr="rt" x="218" y="4" width="0" height="14" rx="7"/><text class="t" data-n="RT" x="249" y="11"></text>
-  <rect class="k" data-b="5" x="218" y="22" width="56" height="11" rx="5"/><text class="t" data-n="RB" x="246" y="27.5"></text>
-  <path class="body" d="M70 38h180c30 0 46 18 52 46l10 50c5 26-22 40-40 22l-26-24H74l-26 24c-18 18-45 4-40-22l10-50c6-28 22-46 52-46z"/>
-  <rect class="k" data-b="15" x="122" y="46" width="76" height="30" rx="8"/>
-  <rect class="k" data-b="6" x="104" y="50" width="12" height="16" rx="4"/>
-  <rect class="k" data-b="7" x="204" y="50" width="12" height="16" rx="4"/>
-  <circle class="k" data-b="10" cx="160" cy="92" r="8"/>
-  <g transform="translate(72 74)"><rect class="k" data-b="11" x="-7" y="-23" width="14" height="17" rx="3"/><rect class="k" data-b="12" x="-7" y="6" width="14" height="17" rx="3"/>
-    <rect class="k" data-b="13" x="-23" y="-7" width="17" height="14" rx="3"/><rect class="k" data-b="14" x="6" y="-7" width="17" height="14" rx="3"/></g>
-  <g transform="translate(250 74)"><circle class="k" data-b="3" cx="0" cy="-17" r="9"/><circle class="k" data-b="0" cx="0" cy="17" r="9"/><circle class="k" data-b="2" cx="-17" cy="0" r="9"/><circle class="k" data-b="1" cx="17" cy="0" r="9"/>
-    <text class="t" data-n="Y" x="0" y="-17"></text><text class="t" data-n="A" x="0" y="17"></text><text class="t" data-n="X" x="-17" y="0"></text><text class="t" data-n="B" x="17" y="0"></text></g>
-  <circle class="well" cx="118" cy="118" r="20"/><circle class="k" data-b="8" cx="118" cy="118" r="9" data-st="l"/>
-  <circle class="well" cx="202" cy="118" r="20"/><circle class="k" data-b="9" cx="202" cy="118" r="9" data-st="r"/>
-</svg>
-</template>
+  <!-- TAM SAYFA GÜNLÜK -->
+  <div class="view" id="v-logs">
+    <div class="lhead">
+      <button class="btn" id="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Ana menü</button>
+      <h1>Olay günlüğü</h1>
+      <div class="seg" id="lfilter" style="width:auto"><button class="on" data-f="all">Tümü</button><button data-f="WARNING">Uyarılar</button><button data-f="ERROR">Hatalar</button></div>
+      <input id="lsearch" placeholder="Ara…">
+      <span class="sp"></span>
+      <button class="btn" id="lcopy">Panoya kopyala</button>
+    </div>
+    <div class="lbox" id="lbox"></div>
+  </div>
+</div>
+<div id="offline"><div><b style="font-size:20px">TactPad kapalı</b><br><span style="color:var(--muted);font-size:14px">Yeniden açmak için <b>baslat.bat</b> dosyasını çalıştırın.</span></div></div>
 
 <script src="/qrcode.js"></script>
-<script>
+<script src="/assets/pad2d.js"></script>
+<script type="module">
 const $ = (s, r = document) => r.querySelector(s);
-let ws, S = null, tab = 'web', lastQR = '', slotSig = '', logRev = -1;
-const LBL = { x360: { LT: 'LT', LB: 'LB', RT: 'RT', RB: 'RB', Y: 'Y', A: 'A', X: 'X', B: 'B' }, ds4: { LT: 'L2', LB: 'L1', RT: 'R2', RB: 'R1', Y: '△', A: '✕', X: '□', B: '○' } };
+let Pad3D = null;
+try { ({ Pad3D } = await import('/assets/pad3d.js')); } catch (e) { console.warn('3D yüklenemedi', e); }
+const webgl = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
+let view = localStorage.getItem('tp.view') || '3d';
+if (!webgl || !Pad3D) view = '2d';
+
+let ws, S = null, tab = 'web', lastQR = '', slotSig = '', logs = [], logRev = -1, lfilter = 'all';
+const pads = {}; // oturum id -> görsel
+const COLORS = ['#5b8cff', '#ff5c8a', '#33e39a', '#ffb547'];
 
 function qr(text) { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 5, margin: 0, scalable: true }); }
 function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
 function esc(t) { return String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function pill(sel, cls, html) { const p = $(sel); p.className = 'pill ' + cls; p.querySelector('span').innerHTML = html; }
+function dur(s) { const m = Math.floor(s / 60), h = Math.floor(m / 60); return h ? `${h} sa ${m % 60} dk` : m ? `${m} dk ${s % 60} sn` : `${s} sn`; }
 
 function connect() {
   ws = new WebSocket('ws://' + location.host + '/panel-ws');
@@ -197,81 +247,117 @@ function render(s) {
   $('#qr-hint').textContent = tab === 'web' ? 'iPhone kamerasıyla okutun ya da sitede kodu girin.' : 'İnternetsiz yedek yol: telefon aynı Wi-Fi\'da olmalı.';
   if (first || document.activeElement !== $('#weburl')) $('#weburl').value = s.web_url;
   document.querySelectorAll('.type').forEach((b) => b.classList.toggle('on', b.dataset.pad === s.pad_type));
+  document.querySelectorAll('#viewmode button').forEach((b) => b.classList.toggle('on', b.dataset.v === view));
 
   const sigOk = s.sig === 'çevrimiçi';
   pill('#p-sig', sigOk ? 'ok' : (s.sig.startsWith('bağlan') ? '' : 'bad'), 'Eşleşme: <b>' + esc(s.sig) + '</b>');
   pill('#p-vg', s.vg_ok ? 'ok' : 'bad', 'Sürücü: <b>' + (s.vg_ok ? 'hazır' : 'yok') + '</b>');
-  pill('#p-ip', '', 'IP: <b>' + esc(s.ip) + '</b>');
+  pill('#p-ip', 'info', 'IP: <b>' + esc(s.ip) + '</b>');
 
   let al = '';
-  if (!s.vg_ok) al += `<div class="alert"><b>Sanal kol sürücüsü yüklenemedi.</b> ViGEmBus kurulu olmayabilir. Uygulamayı kapatıp <b>baslat.bat</b>'ı yeniden çalıştırın. <span style="color:var(--muted)">${esc(s.vg_err || '')}</span></div>`;
-  if (s.rtc_err) al += `<div class="alert"><b>WebRTC kullanılamıyor.</b> Wi-Fi doğrudan modunu kullanın. ${esc(s.rtc_err)}</div>`;
+  if (!s.vg_ok) al += `<div class="alert"><div><b>Sanal kol sürücüsü yüklenemedi.</b> ViGEmBus kurulu olmayabilir. Uygulamayı kapatıp <b>baslat.bat</b>'ı yeniden çalıştırın. <span style="color:var(--muted)">${esc(s.vg_err || '')}</span></div></div>`;
+  if (s.rtc_err) al += `<div class="alert"><div><b>WebRTC kullanılamıyor.</b> Wi-Fi doğrudan modunu kullanın. ${esc(s.rtc_err)}</div></div>`;
   $('#alerts').innerHTML = al; $('#alerts').style.display = al ? 'block' : 'none';
 
+  // özet
+  const live = s.sessions.filter((x) => x.connected);
+  $('#sm-n').textContent = live.length + ' / 4';
+  const rtts = live.map((x) => x.rtt).filter((v) => v != null);
+  $('#sm-rtt').innerHTML = rtts.length ? (rtts.reduce((a, b) => a + b, 0) / rtts.length).toFixed(1) + '<small style="font-size:13px;color:var(--muted)"> ms</small>' : '—';
+  $('#sm-rate').textContent = live.reduce((a, x) => a + x.rate, 0);
+  $('#sm-loss').textContent = '%' + (live.length ? Math.max(...live.map((x) => x.loss || 0)).toFixed(1) : '0');
+
   renderSlots(s);
-  if (s.logs && s.log_rev !== logRev) {
-    logRev = s.log_rev;
-    const box = $('#logs'), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 30;
-    box.innerHTML = s.logs.map((l) => `<div class="${l.lvl}"><time>${l.t}</time><span>${esc(l.msg)}</span></div>`).join('') || '<div style="color:var(--dim)">Henüz olay yok.</div>';
-    if (atEnd) box.scrollTop = box.scrollHeight;
-  }
+  if (s.logs && s.log_rev !== logRev) { logRev = s.log_rev; logs = s.logs; renderLogs(); }
 }
 
 function renderSlots(s) {
-  const sig = s.pad_type + '|' + s.sessions.map((x) => x.slot + ':' + x.id + ':' + x.name).join(',');
+  const sig = s.pad_type + '|' + view + '|' + s.sessions.map((x) => x.slot + ':' + x.id + ':' + x.name).join(',');
   const box = $('#slots');
   if (sig !== slotSig) {
     slotSig = sig;
+    for (const k in pads) { pads[k].dispose && pads[k].dispose(); delete pads[k]; }
     let h = '';
     for (let i = 1; i <= 4; i++) {
       const x = s.sessions.find((q) => q.slot === i);
-      if (!x) { h += `<div class="slot empty" data-n="${i}"><div><svg viewBox="0 0 64 64"><path fill="currentColor" d="M20 16h24c9 0 15 6 17 16l2 12c1 7-6 11-11 6l-6-6H18l-6 6c-5 5-12 1-11-6l2-12c2-10 8-16 17-16z"/></svg><div>Oyuncu ${i}</div><div style="font-size:12px">Boş · telefonla QR'ı okutun</div></div></div>`; continue; }
+      if (!x) { h += `<div class="slot empty" data-n="${i}"><div><div class="eic"><svg viewBox="0 0 64 64"><path fill="currentColor" d="M20 16h24c9 0 15 6 17 16l2 12c1 7-6 11-11 6l-6-6H18l-6 6c-5 5-12 1-11-6l2-12c2-10 8-16 17-16z"/></svg></div><b>Oyuncu ${i}</b><div style="font-size:12.5px">Boş · telefonla QR kodu okutun</div></div></div>`; continue; }
       h += `<div class="slot" data-n="${i}" data-id="${esc(x.id)}">
-        <div class="sh"><div class="pn">${i}</div><div><div class="nm">${esc(x.name)}</div><div class="meta" data-f="meta"></div></div>
-          <div class="stats"><div class="stat"><b data-f="rtt">—</b><span>ms</span></div><div class="stat"><b data-f="rate">0</b><span>paket/sn</span></div></div></div>
-        ${$('#tpl-pad').innerHTML}
+        <div class="sh"><div class="pn">${i}</div><div><div class="nm">${esc(x.name)}</div><div class="chips"><span class="chip" data-f="state"></span><span class="chip" data-f="path"></span><span class="chip" data-f="up"></span></div></div></div>
+        <div class="viz"></div>
+        <div class="stats">
+          <div class="st spark"><div><b data-f="rtt">—</b><span>gecikme</span></div><canvas data-f="chart" width="180" height="60"></canvas></div>
+          <div class="st"><b data-f="rate">0</b><span>paket/sn</span></div>
+          <div class="st"><b data-f="loss">%0</b><span>kayıp</span></div>
+          <div class="st"><b data-f="hz">—</b><span>gönderim</span></div>
+        </div>
         <div class="foot"><div class="rum">Titreşim <div class="bar"><i data-f="rum"></i></div></div>
           <button class="btn sm" data-act="rumble">Titreşim testi</button><button class="btn sm danger" data-act="kick">Çıkar</button></div>
       </div>`;
     }
     box.innerHTML = h;
-    const lb = LBL[s.pad_type] || LBL.x360;
-    box.querySelectorAll('[data-n]').forEach((t) => { if (t.tagName === 'text') t.textContent = lb[t.dataset.n] || ''; });
-    $('#count').textContent = s.sessions.length ? s.sessions.length + ' / 4' : '';
+    for (const x of s.sessions) {
+      const el = box.querySelector(`.slot[data-id="${CSS.escape(x.id)}"] .viz`); if (!el) continue;
+      const col = COLORS[x.slot - 1];
+      let p = null;
+      if (view === '3d' && Pad3D) { try { p = new Pad3D(el, s.pad_type, col); } catch (e) { console.warn(e); } }
+      if (!p) { el.style.setProperty('--pc', col); p = new Pad2D(el, s.pad_type); }
+      pads[x.id] = p;
+    }
   }
   for (const x of s.sessions) {
     const el = box.querySelector(`.slot[data-id="${CSS.escape(x.id)}"]`); if (!el) continue;
     el.classList.toggle('off', !x.connected);
-    el.querySelector('[data-f=meta]').innerHTML = x.connected ? (x.transport === 'webrtc' ? 'WebRTC · doğrudan P2P' : 'Wi-Fi doğrudan') + (x.pad_ok ? '' : ' · <span style="color:var(--bad)">sanal kol yok</span>') : 'Bağlantı bekleniyor…';
-    el.querySelector('[data-f=rtt]').textContent = x.rtt == null || !x.connected ? '—' : x.rtt < 10 ? x.rtt.toFixed(1) : Math.round(x.rtt);
+    const stc = el.querySelector('[data-f=state]');
+    stc.textContent = x.connected ? '● Bağlı' : '○ Bekleniyor'; stc.className = 'chip ' + (x.connected ? 'live' : 'wait');
+    el.querySelector('[data-f=path]').textContent = x.transport === 'webrtc' ? 'WebRTC P2P' : x.transport === 'lan' ? 'Wi-Fi doğrudan' : '—';
+    el.querySelector('[data-f=up]').textContent = x.connected ? dur(x.up) : (x.pad_ok ? 'kol hazır' : 'sanal kol yok');
+    el.querySelector('[data-f=rtt]').innerHTML = x.rtt == null || !x.connected ? '—' : (x.rtt < 10 ? x.rtt.toFixed(1) : Math.round(x.rtt)) + '<small> ms</small>';
     el.querySelector('[data-f=rate]').textContent = x.rate;
+    el.querySelector('[data-f=loss]').textContent = '%' + (x.loss || 0).toFixed(1);
+    el.querySelector('[data-f=hz]').innerHTML = x.hz ? x.hz + '<small> Hz</small>' : '—';
     el.querySelector('[data-f=rum]').style.width = (Math.max(x.rumble[0], x.rumble[1]) / 2.55) + '%';
-    el.querySelectorAll('.k[data-b]').forEach((k) => {
-      const b = k.dataset.b;
-      const on = b === 'LT' ? x.lt > 0 : b === 'RT' ? x.rt > 0 : (x.b & (1 << +b)) !== 0;
-      k.classList.toggle('on', on);
-    });
-    el.querySelector('[data-tr=lt]').setAttribute('width', 62 * x.lt / 255);
-    el.querySelector('[data-tr=rt]').setAttribute('width', 62 * x.rt / 255);
-    const mv = (side, vx, vy) => { const c = el.querySelector(`[data-st=${side}]`); c.setAttribute('transform', `translate(${vx / 32767 * 11} ${-vy / 32767 * 11})`); };
-    mv('l', x.lx, x.ly); mv('r', x.rx, x.ry);
+    chart(el.querySelector('[data-f=chart]'), x.hist || [], COLORS[x.slot - 1]);
+    if (pads[x.id]) pads[x.id].update(x);
   }
 }
 
-$('#tabs').addEventListener('click', (e) => {
-  const b = e.target.closest('button'); if (!b) return;
-  $('#tabs').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
-  tab = b.dataset.tab; lastQR = ''; if (S) render(S);
-});
+function chart(cv, data, col) {
+  const key = data.join(','); if (cv._k === key) return; cv._k = key;
+  const g = cv.getContext('2d'), w = cv.width, h = cv.height;
+  g.clearRect(0, 0, w, h);
+  if (data.length < 2) return;
+  const max = Math.max(10, ...data) * 1.15;
+  const xs = (i) => i / (data.length - 1) * w, ys = (v) => h - 4 - v / max * (h - 8);
+  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, col + '66'); gr.addColorStop(1, col + '00');
+  g.beginPath(); g.moveTo(0, h); data.forEach((v, i) => g.lineTo(xs(i), ys(v))); g.lineTo(w, h); g.fillStyle = gr; g.fill();
+  g.beginPath(); data.forEach((v, i) => (i ? g.lineTo(xs(i), ys(v)) : g.moveTo(0, ys(v)))); g.strokeStyle = col; g.lineWidth = 3; g.lineJoin = 'round'; g.stroke();
+}
+
+function renderLogs() {
+  $('#logcount').textContent = logs.length ? logs.length + ' olay' : '';
+  $('#logprev').innerHTML = logs.slice(-4).reverse().map((l) => `<div class="${l.lvl}"><time>${l.t}</time>${esc(l.msg)}</div>`).join('') || '<div style="color:var(--dim)">Henüz olay yok.</div>';
+  const q = $('#lsearch').value.toLowerCase();
+  const list = logs.filter((l) => (lfilter === 'all' || l.lvl === lfilter) && (!q || l.msg.toLowerCase().includes(q)));
+  const lb = $('#lbox'), atEnd = lb.scrollHeight - lb.scrollTop - lb.clientHeight < 40;
+  const LV = { INFO: 'bilgi', WARNING: 'uyarı', ERROR: 'hata' };
+  lb.innerHTML = list.map((l) => `<div class="${l.lvl}"><time>${l.t}</time><span class="lv">${LV[l.lvl] || l.lvl}</span><span>${esc(l.msg)}</span></div>`).join('') || '<div class="empty-log">Eşleşen olay yok.</div>';
+  if (atEnd) lb.scrollTop = lb.scrollHeight;
+}
+function showView(v) { $('#v-main').classList.toggle('on', v === 'main'); $('#v-logs').classList.toggle('on', v === 'logs'); if (v === 'logs') { renderLogs(); $('#lbox').scrollTop = 1e9; } }
+
+$('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('#tabs').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); tab = b.dataset.tab; lastQR = ''; if (S) render(S); });
+$('#viewmode').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.v === '3d' && (!webgl || !Pad3D)) { alert('Bu bilgisayarda 3D (WebGL) kullanılamıyor.'); return; } view = b.dataset.v; localStorage.setItem('tp.view', view); slotSig = ''; if (S) render(S); });
 $('#save-url').onclick = () => send({ t: 'web_url', v: $('#weburl').value.trim() });
 document.querySelectorAll('.type').forEach((b) => b.onclick = () => { if (S && S.pad_type !== b.dataset.pad) send({ t: 'pad_type', v: b.dataset.pad }); });
 $('#newcode').onclick = () => { if (confirm('Yeni kod oluşturulsun mu? Bağlı telefonlar ayrılır ve yeni kodla bağlanmaları gerekir.')) send({ t: 'new_code' }); };
-$('#quit').onclick = () => { if (confirm('PC Remote kapatılsın mı?')) send({ t: 'quit' }); };
-$('#slots').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-act]'); if (!b) return;
-  const id = b.closest('.slot').dataset.id;
-  send({ t: b.dataset.act === 'kick' ? 'kick' : 'test_rumble', id });
-});
+$('#quit').onclick = () => { if (confirm('TactPad kapatılsın mı?')) send({ t: 'quit' }); };
+$('#slots').addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (!b) return; send({ t: b.dataset.act === 'kick' ? 'kick' : 'test_rumble', id: b.closest('.slot').dataset.id }); });
+$('#logcard').addEventListener('click', () => showView('logs'));
+$('#back').addEventListener('click', () => showView('main'));
+addEventListener('keydown', (e) => { if (e.key === 'Escape' || (e.key === 'Backspace' && document.activeElement.tagName !== 'INPUT')) showView('main'); });
+$('#lfilter').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; lfilter = b.dataset.f; $('#lfilter').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); renderLogs(); });
+$('#lsearch').addEventListener('input', renderLogs);
+$('#lcopy').onclick = async () => { try { await navigator.clipboard.writeText(logs.map((l) => `${l.t} [${l.lvl}] ${l.msg}`).join('\n')); $('#lcopy').textContent = 'Kopyalandı ✓'; setTimeout(() => { $('#lcopy').textContent = 'Panoya kopyala'; }, 1500); } catch {} };
 connect();
 </script>
 </body>

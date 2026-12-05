@@ -1,20 +1,32 @@
-# 🎮 PC Remote
+# 🎮 TactPad · PC Remote
 
-Telefonunu bilgisayarın için **düşük gecikmeli bir oyun koluna** çevirir.
-
-**Site:** https://pc-remote-two.vercel.app Windows telefonu
+Telefonunu bilgisayarın için **düşük gecikmeli bir oyun koluna** çevirir. Windows telefonu
 gerçek bir **Xbox 360** ya da **DualShock 4 (PS4)** kolu olarak görür, yani kol destekleyen her oyunda
 (EA FC / FIFA, Rocket League, yarış oyunları, emülatörler…) çalışır.
 
+**Site:** https://pc-remote-two.vercel.app
+
 ```
- iPhone (Safari / ana ekran)            Bilgisayar (baslat.bat)
+ iPhone (ana ekran uygulaması)          Bilgisayar (baslat.bat)
  ┌───────────────────────┐   WebRTC P2P   ┌───────────────────────────┐
- │  Kol arayüzü (Vercel) │ ─────────────▶ │ pcremote.py               │
- │  18 baytlık paketler  │  aynı Wi-Fi,   │  → ViGEmBus sanal kol     │──▶ Oyun
- │  dokunuşta anında     │  sırasız, UDP  │  → Yönetim paneli         │
+ │  TactPad kol arayüzü  │ ─────────────▶ │ pcremote.py               │
+ │  125 Hz, 18 bayt      │  aynı Wi-Fi,   │  → ViGEmBus sanal kol     │──▶ Oyun
+ │  7 tema, düzen slotu  │  sırasız, UDP  │  → TactPad paneli (3D)    │
  └───────────────────────┘                └───────────────────────────┘
           ▲  yalnızca ilk eşleşme için: açık PeerJS sunucusu (0.peerjs.com)
 ```
+
+## Öne çıkanlar (v2.0)
+
+* **Her zaman yatay:** Telefon dik tutulsa bile kol yatay çizilir; döndürünce tuşlar kaymaz.
+* **7 tema:** TactPad Original, Spider-Man, Iron-Man, Hulk, Thor, Batman, Barbie. Tuş yerlerine dokunmadan
+  tüm görünüm değişir. Desenler (ağ, HUD, çatlak, şimşek, rün, şehir silüeti, ışıltı) özgün olarak çizilmiştir;
+  resmi logo veya telifli görsel kullanılmaz.
+* **Tuş düzenleyici + 3 düzen slotu:** Sürükle, boyutlandır, kaydet, tek dokunuşla geri yükle. Tuşlar üst üste binmez.
+* **Titreşim:** Oyundan gelen titreşim telefona aktarılır (FIFA / Genel / Güçlü profilleri) + ekranda titreşim efekti.
+* **Gecikme:** 60 / 125 / 250 Hz sürekli akış (Wi-Fi radyosunu uyanık tutar), paket kaybı ve gecikme grafiği panelde.
+* **TactPad paneli:** Her oyuncu için gerçek zamanlı **3D kol** (basılan tuş yanar, analoglar eğilir, tetikler iner),
+  gecikme grafiği, paket kaybı, Hz, titreşim testi, tam sayfa olay günlüğü.
 
 ## Neden hızlı?
 
@@ -77,14 +89,20 @@ kurulumunuz ve bağlantı kodunuz korunur.
 * **Titreşim:** oyundan gelen titreşim (profil: **FIFA / EA FC**, Genel, Güçlü + güç ayarı),
   tuşa basınca tık, bağlanınca titreşim, test butonu.
 
+### iPhone'da Bildirim / Denetim Merkezi'ni kilitlemek
+Web uygulamaları ekran kenarı hareketlerini kendisi engelleyemez. iPhone'un **Rehberli Erişim** özelliği engeller:
+Ayarlar → Erişilebilirlik → **Rehberli Erişim**'i açın. TactPad açıkken **yan tuşa 3 kez** basıp **Başlat** deyin.
+Çıkmak için yine 3 kez basın.
+
 ### Titreşim hakkında
 Oyun kola titreşim gönderdiğinde (FIFA'da şut, sert müdahale, direk, gol…) bilgisayar bunu telefona aktarır.
 **FIFA / EA FC** profili kısa ve net vuruşlar verir, zayıf arka plan titreşimini yok sayar.
 
 * **Android:** gerçek titreşim motoru kullanılır.
-* **iPhone:** Safari web sitelerine titreşim motoru erişimi vermez. iOS 18 ve üzerinde sistemin hafif
-  "tık" geri bildirimi kullanılır; güçlü titreşimde tıklar sıklaşır. Sessiz modda veya Düşük Güç Modu'nda
-  çalışmayabilir.
+* **iPhone:** Safari web sitelerine titreşim motoru erişimi vermez. iOS 18 – 26.4'te ekrana dokunduğunuz anlarda
+  hafif "tık" verilebiliyordu; **Apple iOS 26.5'te bunu da kapattı** ve açılabilecek bir izin ya da ayar yok.
+  Bu yüzden iPhone'da titreşim anında **ekranda titreşim efekti** (kol sarsılır, kenarlar parlar) kullanılır.
+  Gerçek motor titreşimi için yerel bir iOS uygulaması gerekir.
 
 ## Wi-Fi doğrudan mod (yedek yol)
 
@@ -108,12 +126,17 @@ Telefon sayfayı doğrudan bilgisayardan açar ve WebSocket ile bağlanır. İnt
 web/            Telefondaki kol arayüzü (Vercel bu klasörü yayınlar)
   index.html    ekranlar: masaüstü uyarısı, kurulum, kol, ayarlar
   app.js        dokunma motoru + WebRTC/WebSocket bağlantısı + ikili protokol
-  style.css     kol görünümü
+  style.css     kol yapısı (renkler tema değişkenlerinden)
+  themes.css    7 tema (tools/build_themes.py üretir, elle düzenlemeyin)
 pc/
   pcremote.py   bilgisayar uygulaması (sanal kol, WebRTC, panel sunucusu)
-  panel.html    yönetim paneli
+  panel.html    TactPad paneli
+  assets/       3D kol (three.js), 2D yedek kol
   requirements.txt
+tools/
+  build_themes.py  tema desenlerini SVG olarak çizip web/themes.css üretir
 baslat.bat      tek tıkla kurulum + çalıştırma
+guncelle.bat    tek tıkla güncelleme
 vercel.json     Vercel ayarları (çıktı klasörü: web)
 ```
 

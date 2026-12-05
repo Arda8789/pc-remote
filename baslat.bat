@@ -2,13 +2,13 @@
 chcp 65001 >nul
 setlocal EnableExtensions
 cd /d "%~dp0"
-title PC Remote
+title TactPad - PC Remote
 set "VENV=%~dp0pc\.venv"
 set "VPY=%VENV%\Scripts\python.exe"
 
 echo.
 echo   ===============================================
-echo     PC REMOTE  -  telefonunu oyun koluna cevir
+echo     TACTPAD - PC REMOTE  -  telefonunu oyun koluna cevir
 echo   ===============================================
 echo.
 

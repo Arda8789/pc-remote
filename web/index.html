@@ -3,27 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>PC Remote</title>
-<meta name="theme-color" content="#07080d">
+<title>TactPad · PC Remote</title>
+<meta name="theme-color" content="#05060b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="PC Remote">
+<meta name="apple-mobile-web-app-title" content="TactPad">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="themes.css?v=20">
 <script src="env.js"></script>
 </head>
-<body>
+<body data-th="tactpad">
 
 <!-- Masaüstü uyarısı -->
 <section id="desktop" class="screen" hidden>
   <div class="card center">
     <div class="logo-big"><svg viewBox="0 0 64 64"><use href="#i-pad"/></svg></div>
     <h1>Telefonunuzdan açın</h1>
-    <p class="muted">PC Remote bir oyun kolu arayüzüdür ve yalnızca telefonda çalışır.<br>Telefonunuzun kamerasıyla bu kodu okutun.</p>
+    <p class="muted"><b>TactPad</b> bir oyun kolu arayüzüdür ve yalnızca telefonda çalışır.<br>Telefonunuzun kamerasıyla bu kodu okutun.</p>
     <div id="desktop-qr" class="qr"></div>
     <p class="url" id="desktop-url"></p>
   </div>
@@ -32,7 +33,7 @@
 <!-- Bağlantı kurulumu -->
 <section id="setup" class="screen" hidden>
   <div class="card">
-    <div class="brand"><svg viewBox="0 0 64 64"><use href="#i-pad"/></svg><span>PC Remote</span></div>
+    <div class="brand"><svg viewBox="0 0 64 64"><use href="#i-pad"/></svg><span>TactPad <small>· PC Remote</small></span></div>
     <h1>Bilgisayara bağlan</h1>
     <p class="muted">Bilgisayarda <b>baslat.bat</b> ile açılan paneldeki 6 haneli kodu girin ya da paneldeki QR kodu okutun.</p>
     <form id="code-form" autocomplete="off">
@@ -46,113 +47,170 @@
   </div>
 </section>
 
-<!-- Oyun kolu -->
-<section id="pad" hidden>
-  <div id="stage">
-    <div class="zone" id="z-l" data-ctl="stick" data-stick="l"></div>
-    <div class="zone" id="z-r" data-ctl="stick" data-stick="r"></div>
+<!-- Yatay kök: telefon dik tutulsa bile her şey yatay çizilir -->
+<div id="land" hidden>
+  <section id="pad">
+    <div id="deco" aria-hidden="true"><i class="d1"></i><i class="d2"></i><i class="d3"></i></div>
+    <div id="rumble-fx" aria-hidden="true"></div>
+    <div id="stage">
+      <div class="zone" id="z-l" data-ctl="stick" data-stick="l"></div>
+      <div class="zone" id="z-r" data-ctl="stick" data-stick="r"></div>
 
-    <div class="ctl shoulder trig" data-id="LT" data-ctl="btn" data-bit="LT"><span data-lbl="LT"></span></div>
-    <div class="ctl shoulder" data-id="LB" data-ctl="btn" data-bit="LB"><span data-lbl="LB"></span></div>
-    <div class="ctl shoulder" data-id="RB" data-ctl="btn" data-bit="RB"><span data-lbl="RB"></span></div>
-    <div class="ctl shoulder trig r" data-id="RT" data-ctl="btn" data-bit="RT"><span data-lbl="RT"></span></div>
+      <div class="ctl shoulder trig" data-id="LT" data-ctl="btn" data-bit="LT"><span data-lbl="LT"></span></div>
+      <div class="ctl shoulder" data-id="LB" data-ctl="btn" data-bit="LB"><span data-lbl="LB"></span></div>
+      <div class="ctl shoulder" data-id="RB" data-ctl="btn" data-bit="RB"><span data-lbl="RB"></span></div>
+      <div class="ctl shoulder trig r" data-id="RT" data-ctl="btn" data-bit="RT"><span data-lbl="RT"></span></div>
 
-    <div class="ctl small" data-id="BACK" data-ctl="btn" data-bit="BACK"><svg viewBox="0 0 24 24"><use href="#i-share"/></svg><em data-lbl="BACK"></em></div>
-    <div class="ctl touchpad" data-id="TOUCH" data-ctl="btn" data-bit="TOUCH"><em data-lbl="TOUCH"></em></div>
-    <div class="ctl small" data-id="START" data-ctl="btn" data-bit="START"><svg viewBox="0 0 24 24"><use href="#i-menu"/></svg><em data-lbl="START"></em></div>
-    <div class="ctl round home" data-id="HOME" data-ctl="btn" data-bit="HOME"><svg viewBox="0 0 24 24"><use href="#i-home"/></svg></div>
+      <div class="ctl small" data-id="BACK" data-ctl="btn" data-bit="BACK"><svg viewBox="0 0 24 24"><use href="#i-share"/></svg><em data-lbl="BACK"></em></div>
+      <div class="ctl touchpad" data-id="TOUCH" data-ctl="btn" data-bit="TOUCH"><b class="tp-brand">TactPad</b><em data-lbl="TOUCH"></em></div>
+      <div class="ctl small" data-id="START" data-ctl="btn" data-bit="START"><svg viewBox="0 0 24 24"><use href="#i-menu"/></svg><em data-lbl="START"></em></div>
+      <div class="ctl round home" data-id="HOME" data-ctl="btn" data-bit="HOME"><svg viewBox="0 0 24 24"><use href="#i-home"/></svg></div>
 
-    <div class="ctl menu" data-id="MENU" data-ctl="menu" id="menu"><i></i><span id="status-txt">Bağlanıyor</span><svg viewBox="0 0 24 24"><use href="#i-gear"/></svg></div>
+      <div class="ctl menu" data-id="MENU" data-ctl="menu" id="menu"><i></i><span id="status-txt">Bağlanıyor</span><svg viewBox="0 0 24 24"><use href="#i-gear"/></svg></div>
 
-    <div class="ctl round thumb" data-id="LS" data-ctl="btn" data-bit="LS">L3</div>
-    <div class="ctl round thumb" data-id="RS" data-ctl="btn" data-bit="RS">R3</div>
+      <div class="ctl round thumb" data-id="LS" data-ctl="btn" data-bit="LS">L3</div>
+      <div class="ctl round thumb" data-id="RS" data-ctl="btn" data-bit="RS">R3</div>
 
-    <div class="stick" data-id="STICK_L" id="base-l"><div class="ring"></div><div class="knob" id="knob-l"></div></div>
-    <div class="stick" data-id="STICK_R" id="base-r"><div class="ring"></div><div class="knob" id="knob-r"></div></div>
+      <div class="stick" data-id="STICK_L" id="base-l"><div class="ring"></div><div class="knob" id="knob-l"><i></i></div></div>
+      <div class="stick" data-id="STICK_R" id="base-r"><div class="ring"></div><div class="knob" id="knob-r"><i></i></div></div>
 
-    <div class="ctl dpad" data-id="DPAD" data-ctl="dpad" id="dpad">
-      <div class="arm up" id="d-UP"></div><div class="arm down" id="d-DOWN"></div>
-      <div class="arm left" id="d-LEFT"></div><div class="arm right" id="d-RIGHT"></div>
-      <div class="hub"></div>
-    </div>
+      <div class="ctl dpad" data-id="DPAD" data-ctl="dpad" id="dpad">
+        <div class="arm up" id="d-UP"></div><div class="arm down" id="d-DOWN"></div>
+        <div class="arm left" id="d-LEFT"></div><div class="arm right" id="d-RIGHT"></div>
+        <div class="hub"></div>
+      </div>
 
-    <div class="face" data-id="FACE" id="face">
-      <div class="ctl round fb" data-ctl="btn" data-bit="Y" data-slide="face" id="b-Y"><span data-lbl="Y"></span></div>
-      <div class="ctl round fb" data-ctl="btn" data-bit="X" data-slide="face" id="b-X"><span data-lbl="X"></span></div>
-      <div class="ctl round fb" data-ctl="btn" data-bit="B" data-slide="face" id="b-B"><span data-lbl="B"></span></div>
-      <div class="ctl round fb" data-ctl="btn" data-bit="A" data-slide="face" id="b-A"><span data-lbl="A"></span></div>
-    </div>
-  </div>
-
-  <div id="toast" hidden></div>
-
-  <div id="rotate"><div><svg viewBox="0 0 24 24"><use href="#i-rotate"/></svg><p>Telefonu yatay çevirin</p></div></div>
-</section>
-
-<!-- Düzen düzenleyici araç çubuğu -->
-<div id="editbar" hidden>
-  <span id="eb-name">Bir tuşa dokunun</span>
-  <label class="eb-size">Boyut <input id="eb-size" type="range" min="60" max="160" step="2" disabled><b id="eb-pct">—</b></label>
-  <button type="button" id="eb-flip" class="btn-ghost" aria-label="Çubuğu taşı">⇅</button>
-  <button type="button" id="eb-reset" class="btn-ghost">Varsayılan</button>
-  <button type="button" id="eb-done" class="btn-primary">Bitti</button>
-</div>
-
-
-<!-- Tam ekran ayarlar -->
-<section id="settings" hidden>
-  <header class="st-head">
-    <div class="brand"><svg viewBox="0 0 64 64"><use href="#i-pad"/></svg><span>Ayarlar</span></div>
-    <button type="button" id="st-close" class="btn-primary">Kola dön</button>
-  </header>
-  <div class="st-grid">
-    <div class="st-card">
-      <h3>Bağlantı</h3>
-      <div class="row"><span>Durum</span><b id="s-conn">—</b></div>
-      <div class="row"><span>Gecikme (gidiş-dönüş)</span><b id="s-rtt">—</b></div>
-      <div class="row"><span>Bilgisayardaki kol</span><b id="s-slot">—</b></div>
-      <div class="row"><span>Bağlantı kodu</span><b id="s-code" class="mono">—</b></div>
-      <p class="diag" id="s-err" hidden></p>
-      <div class="actions">
-        <button type="button" id="a-reconnect" class="btn-ghost">Yeniden bağlan</button>
-        <button type="button" id="a-code" class="btn-ghost">Kodu değiştir</button>
+      <div class="face" data-id="FACE" id="face">
+        <div class="ctl round fb" data-ctl="btn" data-bit="Y" data-slide="face" id="b-Y"><span data-lbl="Y"></span></div>
+        <div class="ctl round fb" data-ctl="btn" data-bit="X" data-slide="face" id="b-X"><span data-lbl="X"></span></div>
+        <div class="ctl round fb" data-ctl="btn" data-bit="B" data-slide="face" id="b-B"><span data-lbl="B"></span></div>
+        <div class="ctl round fb" data-ctl="btn" data-bit="A" data-slide="face" id="b-A"><span data-lbl="A"></span></div>
       </div>
     </div>
+    <div id="toast" hidden></div>
+  </section>
 
-    <div class="st-card">
-      <h3>Görünüm ve düzen</h3>
-      <div class="row"><span>Tuş simgeleri</span>
-        <div class="seg" data-opt="style"><button data-v="ps">PlayStation</button><button data-v="xb">Xbox</button></div></div>
-      <div class="row"><span>Tuş saydamlığı</span><input id="o-op" type="range" min="35" max="100" step="5"></div>
-      <div class="row"><span>Tuşların yeri ve boyutu</span><button type="button" id="a-edit" class="btn-primary sm">Düzenle</button></div>
-      <div class="row"><span>Düzeni sıfırla</span><button type="button" id="a-reset" class="btn-ghost sm">Varsayılan</button></div>
-    </div>
-
-    <div class="st-card">
-      <h3>Analog</h3>
-      <div class="row"><span>Analog konumu</span>
-        <div class="seg" data-opt="float"><button data-v="1">Dokunduğun yer</button><button data-v="0">Sabit</button></div></div>
-      <div class="row"><span>Tepki</span>
-        <div class="seg" data-opt="curve"><button data-v="lin">Doğrusal</button><button data-v="soft">Hassas</button></div></div>
-      <div class="row"><span>Ölü bölge <b id="o-dz-v"></b></span><input id="o-dz" type="range" min="0" max="25" step="1"></div>
-    </div>
-
-    <div class="st-card">
-      <h3>Titreşim</h3>
-      <div class="row"><span>Oyun titreşimi <small>(oyundan gelen)</small></span><input id="o-hgame" type="checkbox" class="sw"></div>
-      <div class="row"><span>Profil</span>
-        <div class="seg" data-opt="hprof"><button data-v="fifa">FIFA / EA FC</button><button data-v="gen">Genel</button><button data-v="max">Güçlü</button></div></div>
-      <div class="row"><span>Güç <b id="o-hgain-v"></b></span><input id="o-hgain" type="range" min="30" max="150" step="10"></div>
-      <div class="row"><span>Tuşa basınca tık</span><input id="o-hbtn" type="checkbox" class="sw"></div>
-      <div class="row"><span>Bağlanınca titreşim</span><input id="o-hcon" type="checkbox" class="sw"></div>
-      <div class="actions"><button type="button" id="a-htest" class="btn-ghost">Titreşimi test et</button></div>
-      <p class="muted tiny" id="hap-note"></p>
-    </div>
+  <!-- Düzen düzenleyici araç çubuğu -->
+  <div id="editbar" hidden>
+    <span id="eb-name">Bir tuşu sürükleyin</span>
+    <label class="eb-size">Boyut <input id="eb-size" type="range" min="60" max="160" step="2" disabled><b id="eb-pct">—</b></label>
+    <button type="button" id="eb-flip" class="btn-ghost" aria-label="Çubuğu taşı">⇅</button>
+    <button type="button" id="eb-reset" class="btn-ghost">Varsayılan</button>
+    <button type="button" id="eb-done" class="btn-primary">Bitti</button>
   </div>
-  <p class="muted tiny st-foot">PC Remote v<span id="s-ver"></span></p>
-</section>
 
-<label id="hap-lbl" aria-hidden="true"><input type="checkbox" switch id="hap-sw"></label>
+  <!-- Tam ekran ayarlar -->
+  <section id="settings" hidden>
+    <nav class="st-nav">
+      <div class="st-logo"><svg viewBox="0 0 64 64"><use href="#i-pad"/></svg><div><b>TactPad</b><small>PC Remote</small></div></div>
+      <button data-tab="conn" class="on"><svg viewBox="0 0 24 24"><use href="#i-wifi"/></svg><span>Bağlantı</span></button>
+      <button data-tab="theme"><svg viewBox="0 0 24 24"><use href="#i-palette"/></svg><span>Temalar</span></button>
+      <button data-tab="layout"><svg viewBox="0 0 24 24"><use href="#i-grid"/></svg><span>Tuş düzeni</span></button>
+      <button data-tab="stick"><svg viewBox="0 0 24 24"><use href="#i-stick"/></svg><span>Analog</span></button>
+      <button data-tab="haptic"><svg viewBox="0 0 24 24"><use href="#i-vib"/></svg><span>Titreşim</span></button>
+      <button data-tab="perf"><svg viewBox="0 0 24 24"><use href="#i-bolt"/></svg><span>Performans</span></button>
+      <span class="sp"></span>
+      <button id="st-close" class="back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg><span>Kola dön</span></button>
+    </nav>
+    <div class="st-body">
+      <!-- Bağlantı -->
+      <div class="pane on" data-pane="conn">
+        <header><h2>Bağlantı</h2><p>Telefonun bilgisayarla nasıl konuştuğu</p></header>
+        <div class="hero-stat">
+          <div class="hs"><svg viewBox="0 0 24 24"><use href="#i-wifi"/></svg><div><small>Durum</small><b id="s-conn">—</b></div></div>
+          <div class="hs"><svg viewBox="0 0 24 24"><use href="#i-bolt"/></svg><div><small>Gecikme (gidiş-dönüş)</small><b id="s-rtt">—</b></div></div>
+          <div class="hs"><svg viewBox="0 0 24 24"><use href="#i-pad"/></svg><div><small>Bilgisayardaki kol</small><b id="s-slot">—</b></div></div>
+        </div>
+        <div class="group">
+          <div class="row"><div class="rl"><b>Bağlantı kodu</b><small>Bilgisayardaki panelde yazan 6 haneli kod</small></div><b id="s-code" class="mono">—</b></div>
+          <div class="row"><div class="rl"><b>Bağlantı yolu</b><small>Vercel üzerinden eşleşme, veri doğrudan Wi-Fi'dan akar</small></div><b id="s-path">—</b></div>
+        </div>
+        <p class="diag" id="s-err" hidden></p>
+        <div class="actions">
+          <button type="button" id="a-reconnect" class="btn-primary sm"><svg viewBox="0 0 24 24"><use href="#i-refresh"/></svg>Yeniden bağlan</button>
+          <button type="button" id="a-code" class="btn-ghost sm">Kodu değiştir</button>
+        </div>
+        <div class="group tipbox">
+          <div class="row"><div class="rl"><b>Bildirim ve Denetim Merkezi'ni kilitle</b><small>Oyun sırasında ekranın kenarından yanlışlıkla açılmasın. Web uygulamaları bunu kendisi engelleyemez; iPhone'un <b>Rehberli Erişim</b> özelliği engeller.</small></div></div>
+          <ol class="steps">
+            <li>Ayarlar → Erişilebilirlik → <b>Rehberli Erişim</b>'i açın.</li>
+            <li>TactPad açıkken <b>yan tuşa 3 kez</b> basın → <b>Başlat</b>.</li>
+            <li>Çıkmak için yine 3 kez basıp kodunuzu girin.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Temalar -->
+      <div class="pane" data-pane="theme">
+        <header><h2>Temalar</h2><p>Tuşların yerini değiştirmeden kolun tüm görünümünü değiştirin</p></header>
+        <div class="themes" id="themes"></div>
+        <div class="group">
+          <div class="row"><div class="rl"><b>Tuş simgeleri</b><small>Yüz tuşlarında gösterilecek işaretler</small></div>
+            <div class="seg" data-opt="style"><button data-v="ps">△ ○ ✕ □</button><button data-v="xb">Y B A X</button></div></div>
+          <div class="row"><div class="rl"><b>Tuş saydamlığı</b><small>Arka plan teması daha çok görünsün</small></div><input id="o-op" type="range" min="35" max="100" step="5"></div>
+          <div class="row"><div class="rl"><b>Hareketli efektler</b><small>Şimşek, nabız gibi tema animasyonları</small></div><input id="o-anim" type="checkbox" class="sw"></div>
+        </div>
+      </div>
+
+      <!-- Tuş düzeni -->
+      <div class="pane" data-pane="layout">
+        <header><h2>Tuş düzeni</h2><p>Tuşları sürükleyip boyutlandırın, düzenlerinizi 3 slota kaydedin</p></header>
+        <div class="actions big">
+          <button type="button" id="a-edit" class="btn-primary"><svg viewBox="0 0 24 24"><use href="#i-move"/></svg>Düzeni düzenle</button>
+          <button type="button" id="a-reset" class="btn-ghost">Varsayılana dön</button>
+        </div>
+        <div class="slots" id="slots"></div>
+        <p class="muted tiny">Tuşlar üst üste binemez. Kaydedilen düzenler bu telefonda saklanır; tema değiştirince bozulmaz.</p>
+      </div>
+
+      <!-- Analog -->
+      <div class="pane" data-pane="stick">
+        <header><h2>Analog</h2><p>Çubukların hissi ve tepkisi</p></header>
+        <div class="group">
+          <div class="row"><div class="rl"><b>Analog konumu</b><small>Serbest: parmağı koyduğunuz yerde açılır</small></div>
+            <div class="seg" data-opt="float"><button data-v="1">Serbest</button><button data-v="0">Sabit</button></div></div>
+          <div class="row"><div class="rl"><b>Tepki eğrisi</b><small>Hassas: merkezde ince kontrol, kenarda tam hız</small></div>
+            <div class="seg" data-opt="curve"><button data-v="lin">Doğrusal</button><button data-v="soft">Hassas</button></div></div>
+          <div class="row"><div class="rl"><b>Ölü bölge <span id="o-dz-v" class="val"></span></b><small>Ortada tepki vermeyen alan</small></div><input id="o-dz" type="range" min="0" max="25" step="1"></div>
+        </div>
+      </div>
+
+      <!-- Titreşim -->
+      <div class="pane" data-pane="haptic">
+        <header><h2>Titreşim</h2><p>Oyundan gelen titreşimi hissedin</p></header>
+        <div class="hap-status" id="hap-status"></div>
+        <div class="group">
+          <div class="row"><div class="rl"><b>Oyun titreşimi</b><small>Şut, müdahale, gol… oyunun kola gönderdiği titreşim</small></div><input id="o-hgame" type="checkbox" class="sw"></div>
+          <div class="row"><div class="rl"><b>Ekranda titreşim efekti</b><small>Titreşim anında kol sarsılır ve kenarlar parlar (iPhone için önerilir)</small></div><input id="o-hfx" type="checkbox" class="sw"></div>
+          <div class="row"><div class="rl"><b>Profil</b><small>FIFA / EA FC: kısa ve net vuruşlar</small></div>
+            <div class="seg" data-opt="hprof"><button data-v="fifa">FIFA / EA FC</button><button data-v="gen">Genel</button><button data-v="max">Güçlü</button></div></div>
+          <div class="row"><div class="rl"><b>Güç <span id="o-hgain-v" class="val"></span></b></div><input id="o-hgain" type="range" min="30" max="150" step="10"></div>
+          <div class="row"><div class="rl"><b>Tuşa basınca tık</b></div><input id="o-hbtn" type="checkbox" class="sw"></div>
+          <div class="row"><div class="rl"><b>Bağlanınca titreşim</b></div><input id="o-hcon" type="checkbox" class="sw"></div>
+        </div>
+        <div class="actions"><button type="button" id="a-htest" class="btn-primary sm"><svg viewBox="0 0 24 24"><use href="#i-vib"/></svg>Titreşimi test et</button></div>
+      </div>
+
+      <!-- Performans -->
+      <div class="pane" data-pane="perf">
+        <header><h2>Performans</h2><p>Gecikmeyi en aza indirin</p></header>
+        <div class="group">
+          <div class="row"><div class="rl"><b>Gönderim hızı</b><small>Yüksek hız Wi-Fi radyosunu uyanık tutar, gecikme düşer. Pil kullanımı biraz artar.</small></div>
+            <div class="seg" data-opt="hz"><button data-v="60">60 Hz</button><button data-v="125">125 Hz</button><button data-v="250">250 Hz</button></div></div>
+        </div>
+        <div class="group tipbox">
+          <div class="row"><div class="rl"><b>Daha düşük gecikme için</b></div></div>
+          <ol class="steps">
+            <li>Telefon ve bilgisayar <b>5 GHz</b> Wi-Fi'da olsun; mümkünse bilgisayar modeme <b>kabloyla</b> bağlı olsun.</li>
+            <li>iPhone'da <b>Düşük Güç Modu</b>'nu kapatın.</li>
+            <li>Gösterilen süre <b>gidiş-dönüş</b>tür; tuşunuzun bilgisayara ulaşması bunun yaklaşık yarısı kadar sürer.</li>
+          </ol>
+        </div>
+        <p class="muted tiny st-foot">TactPad · PC Remote v<span id="s-ver"></span></p>
+      </div>
+    </div>
+  </section>
+</div>
 
 <svg width="0" height="0" style="position:absolute">
   <symbol id="i-pad" viewBox="0 0 64 64"><path fill="currentColor" d="M20 16h24c9 0 15 6 17 16l2 12c1 7-6 11-11 6l-6-6H18l-6 6c-5 5-12 1-11-6l2-12c2-10 8-16 17-16zm-3 9v5h-5v4h5v5h4v-5h5v-4h-5v-5zm28 0a2.6 2.6 0 100 5.2 2.6 2.6 0 000-5.2zm-5 5a2.6 2.6 0 100 5.2 2.6 2.6 0 000-5.2zm10 0a2.6 2.6 0 100 5.2 2.6 2.6 0 000-5.2zm-5 5a2.6 2.6 0 100 5.2 2.6 2.6 0 000-5.2z"/></symbol>
@@ -160,10 +218,19 @@
   <symbol id="i-menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 7h14M5 12h14M5 17h14"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3l9 8h-3v9h-4v-6h-4v6H6v-9H3z"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 000-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 00-1.7-1L15 3h-4l-.4 2.8a7.3 7.3 0 00-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 000 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 001.7 1L11 21h4l.4-2.8a7.3 7.3 0 001.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7z"/></symbol>
-  <symbol id="i-rotate" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M8 2h8a1 1 0 011 1v18a1 1 0 01-1 1H8a1 1 0 01-1-1V3a1 1 0 011-1zm12 8a8 8 0 01-3 8m3-8l-2 1m2-1l1 2"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M2.5 9a14 14 0 0119 0M5.5 12.5a9.5 9.5 0 0113 0M8.7 16a5 5 0 016.6 0"/><circle cx="12" cy="19.5" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3a9 9 0 100 18c1.2 0 2-.8 2-1.9 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.3 0-1 .9-1.9 2-1.9h2.3A4.7 4.7 0 0021 10C21 6.1 17 3 12 3zM6.5 12a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm3-4a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm5 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm3 4a1.5 1.5 0 110-3 1.5 1.5 0 010 3z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" stroke-linejoin="round"/></symbol>
+  <symbol id="i-stick" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="11" r="4" fill="currentColor"/></symbol>
+  <symbol id="i-vib" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 8v8M20 8v8M1.5 10v4M22.5 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path fill="currentColor" d="M13 2L4 14h6l-1 8 9-12h-6z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/></symbol>
+  <symbol id="i-move" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M3 12h18M12 3l-3 3m3-3l3 3M12 21l-3-3m3 3l3-3M3 12l3-3m-3 3l3 3M21 12l-3-3m3 3l-3 3"/></symbol>
 </svg>
 
 <script src="qrcode.js"></script>
-<script src="app.js?v=11"></script>
+<script src="themes.js?v=20"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>
