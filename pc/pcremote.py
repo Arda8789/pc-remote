@@ -35,7 +35,7 @@ try:
 except Exception as e:  # pragma: no cover
     RTC_ERR = f"{type(e).__name__}: {e}"
 
-VERSION = "4.0.0"
+VERSION = "6.1.0"
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT.parent / "web"
 CFG_PATH = ROOT / "config.json"
@@ -486,7 +486,10 @@ MOUSE = Mouse()
 import base64
 import hashlib
 
-PACK_UA = "TactPad/3.0 (personal theme pack)"
+PACK_UA = f"TactPad/{VERSION} (https://github.com/Arda8789/pc-remote; personal theme pack) aiohttp"
+# Logoların işlenmiş kopyaları depo içindeki ayrı "themepack" dalında durur (GitHub her ağda açılır);
+# oraya ulaşılamazsa asıl kaynaktan (Wikimedia vb.) indirilir.
+PACK_MIRROR = "https://raw.githubusercontent.com/Arda8789/pc-remote/themepack/"
 
 
 class ThemePack:
@@ -511,31 +514,45 @@ class ThemePack:
         self.dir.mkdir(exist_ok=True)
         self.load()                       # elde olanı hemen kullanıma aç
         self.notify()
-        missing = [(k, v) for k, v in self.manifest.items() if not (self.dir / v["file"]).exists()]
-        if missing:
+        for round_ in range(1000):
+            missing = [(k, v) for k, v in self.manifest.items() if not (self.dir / v["file"]).exists()]
+            if not missing:
+                break
             self.status = f"indiriliyor ({len(missing)})"
             log.info("Tema paketi indiriliyor: %d görsel", len(missing))
-            async with ClientSession(timeout=ClientTimeout(total=60), headers={"User-Agent": PACK_UA}) as http:
+            async with ClientSession(timeout=ClientTimeout(total=45), headers={"User-Agent": PACK_UA, "Accept": "image/*,*/*;q=0.8"}) as http:
                 for k, v in missing:
-                    for attempt in range(6):
-                        try:
-                            async with http.get(v["url"]) as r:
-                                if r.status == 429:
-                                    await asyncio.sleep(5 + attempt * 5)
-                                    continue
-                                r.raise_for_status()
-                                data = await r.read()
-                                if len(data) < 64:
-                                    raise ValueError("boş dosya")
-                                (self.dir / v["file"]).write_bytes(self.process(data, v))
-                                self.load()
-                                self.notify()       # her yeni görselde bağlı telefonlara haber ver
-                                break
-                        except Exception as e:
-                            if attempt == 5:
-                                log.warning("Tema görseli indirilemedi (%s): %s", k, e)
-                            await asyncio.sleep(2 + attempt * 2)
-                    await asyncio.sleep(0.6)
+                    err = None
+                    for url in (PACK_MIRROR + v["file"], v["url"]):
+                        for attempt in range(3):
+                            try:
+                                async with http.get(url) as r:
+                                    if r.status in (429, 503):
+                                        err = f"HTTP {r.status}"
+                                        await asyncio.sleep(3 + attempt * 4)
+                                        continue
+                                    if r.status != 200:
+                                        err = f"HTTP {r.status}"
+                                        break           # bu kaynak olmuyor, sıradakini dene
+                                    data = await r.read()
+                                    if len(data) < 64:
+                                        raise ValueError("boş dosya")
+                                    (self.dir / v["file"]).write_bytes(self.process(data, v))
+                                    err = None
+                                    break
+                            except Exception as e:
+                                err = str(e) or type(e).__name__
+                                await asyncio.sleep(1 + attempt)
+                        if (self.dir / v["file"]).exists():
+                            self.load()
+                            self.notify()           # her yeni görselde bağlı telefonlara haber ver
+                            break
+                    if err and not (self.dir / v["file"]).exists():
+                        log.warning("Tema görseli indirilemedi (%s): %s", k, err)
+            self.load()
+            if len(self.items) < self.total:
+                self.status = f"hazır ({len(self.items)}/{self.total}) · eksikler tekrar denenecek"
+                await asyncio.sleep(min(600, 60 * (round_ + 1)))   # internet gelince kendiliğinden tamamlar
         self.load()
 
     @staticmethod
@@ -965,7 +982,14 @@ class App:
 
     async def run(self, open_panel: bool) -> None:
         self.hub.loop = asyncio.get_running_loop()
-        app = web.Application()
+        @web.middleware
+        async def nocache(request, handler):
+            resp = await handler(request)
+            # telefon her açılışta güncel dosyaları alsın (Safari eski sürümü önbellekte tutmasın)
+            resp.headers.setdefault("Cache-Control", "no-cache")
+            return resp
+
+        app = web.Application(middlewares=[nocache])
         app.router.add_get("/", self.h_index)
         app.router.add_get("/index.html", self.h_index)
         app.router.add_get("/env.js", self.h_env)

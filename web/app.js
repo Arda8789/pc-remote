@@ -6,7 +6,7 @@
  */
 'use strict';
 (() => {
-const VERSION = '4.0.0';
+const VERSION = '6.1.0';
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
 const qs = new URLSearchParams(location.search);
@@ -835,6 +835,7 @@ function onCtl(msg) {
   if (m.t === 'pack') return PK.recv(m);
   if (m.t === 'packdone') return PK.done(m.v, m.items);
   if ((m.t === 'welcome' || m.t === 'packinfo') && m.items) PK.sync(m.items);
+  if (m.t === 'welcome' && m.v && m.v !== VERSION && verNum(m.v) < verNum(VERSION)) setTimeout(() => toastMsg('Bilgisayardaki TactPad eski (v' + m.v + '). PC\'de guncelle.bat çalıştırın.', 6000), 1500);
   if (m.t === 'welcome') { padKind = 'Oyuncu ' + m.slot + ' · ' + (m.pad === 'ds4' ? 'DualShock 4' : 'Xbox 360') + (m.pad_ok === false ? ' (sürücü yok!)' : ''); refreshSettings(); Hap.connect(); }
   else if (m.t === 'rumble') Rumble.set(m.l | 0, m.r | 0);
   else if (m.t === 'kick') { link && link.close(true); Rumble.stop(); setStatus('bad', 'Ayrıldı', 'Bilgisayar bu kolu çıkardı. Yeniden bağlanmak için ⚙ → Yeniden bağlan.'); }
@@ -860,6 +861,7 @@ setInterval(() => {
 }, 500);
 setInterval(() => { if (link && link.ready && rttAvg !== null) link.sendText(JSON.stringify({ t: 'rtt', v: Math.round(rttAvg * 10) / 10, hz: +cfg.hz })); }, 1000);
 
+function verNum(v) { return String(v).split('.').reduce((a, x) => a * 1000 + (parseInt(x, 10) || 0), 0); }
 function hello() { return JSON.stringify({ t: 'hello', id: clientId, name: devName, code, v: VERSION }); }
 
 class LanLink {
@@ -1135,7 +1137,20 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', () => { releaseAll(); if (link) link.sendText('{"t":"bye"}'); });
 
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((r) => r.update()).catch(() => {});
+// Güncelleme koruması: sitede daha yeni sürüm varsa eski önbelleği temizleyip bir kez yeniden yükle
+(async () => {
+  try {
+    const r = await fetch('version.json?ts=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    const j = await r.json();
+    if (!j.v || j.v === VERSION || sessionStorage.getItem('pcr.upd') === j.v) return;
+    sessionStorage.setItem('pcr.upd', j.v);
+    if (window.caches) for (const k of await caches.keys()) await caches.delete(k);
+    if (navigator.serviceWorker) for (const g of await navigator.serviceWorker.getRegistrations()) await g.unregister();
+    location.reload();
+  } catch (e) { /* çevrimdışı: önbellekteki sürümle devam */ }
+})();
 
 window.__pcr = { L, rectOf, overlaps, toStage, setTheme: (t) => { setCfg('theme', t); applyTheme(); }, get layout() { return layout; }, get rot() { return ROT; } };
 if (LAN || code) toPad(); else toSetup();
