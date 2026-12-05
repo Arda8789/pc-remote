@@ -13,8 +13,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="style.css?v=40">
-<link rel="stylesheet" href="themes.css?v=40">
+<link rel="stylesheet" href="style.css?v=50">
+<link rel="stylesheet" href="themes.css?v=50">
 <script src="env.js"></script>
 </head>
 <body data-th="tactpad">
@@ -159,6 +159,7 @@
             <div class="seg" data-opt="style"><button data-v="ps">△ ○ ✕ □</button><button data-v="xb">Y B A X</button></div></div>
           <div class="row"><div class="rl"><b>Tuş saydamlığı</b><small>Arka plan teması daha çok görünsün</small></div><input id="o-op" type="range" min="35" max="100" step="5"></div>
           <div class="row"><div class="rl"><b>Hareketli efektler</b><small>Şimşek, nabız gibi tema animasyonları</small></div><input id="o-anim" type="checkbox" class="sw"></div>
+          <div class="row"><div class="rl"><b>Kayan ışık efekti</b><small>Ekranı sağdan sola geçen parlama ışığı</small></div><input id="o-sweep" type="checkbox" class="sw"></div>
         </div>
       </div>
 
@@ -241,7 +242,7 @@
 </div>
 
 <svg width="0" height="0" style="position:absolute">
-  <symbol id="i-pad" viewBox="2 5.5 96 96"><path fill="currentColor" fill-rule="evenodd" d="M30 30H70C82 30 89 38 91 50L93 62C94 72 84 77 77 70L70 63H30L23 70C16 77 6 72 7 62L9 50C11 38 18 30 30 30ZM23.9 41h4.2v5h5v4.2h-5v5h-4.2v-5h-5v-4.2h5zM70.7 42a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0-6.6 0zM70.7 54a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0-6.6 0zM64.7 48a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0-6.6 0zM76.7 48a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0-6.6 0zM46.2 46h7.6a2.2 2.2 0 0 1 0 4.4h-7.6a2.2 2.2 0 0 1 0-4.4z"/></symbol>
+  <symbol id="i-pad" viewBox="4 9 92 92"><path fill="currentColor" fill-rule="evenodd" d="M50 30C42 28 30 26 22 29C15 32 12 38 11 46C9 58 8 70 12 77C15 82 22 84 27 79C30 75 32 68 35 64C40 61 46 61 50 61C54 61 60 61 65 64C68 68 70 75 73 79C78 84 85 82 88 77C92 70 91 58 89 46C88 38 85 32 78 29C70 26 58 28 50 30ZM37 31.5H63C65 31.5 66 33 65.6 35L63.8 45.5C63.5 47 62.4 48 61 48H39C37.6 48 36.5 47 36.2 45.5L34.4 35C34 33 35 31.5 37 31.5ZM33.1 55a5.4 5.4 0 1 0 10.8 0a5.4 5.4 0 1 0 -10.8 0zM56.1 55a5.4 5.4 0 1 0 10.8 0a5.4 5.4 0 1 0 -10.8 0zM22.6 37.6h2.8v3.4h3.4v2.8h-3.4v3.4h-2.8v-3.4h-3.4v-2.8h3.4zM74.1 38.2a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0 -3.8 0zM74.1 46.6a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0 -3.8 0zM69.89999999999999 42.4a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0 -3.8 0zM78.3 42.4a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0 -3.8 0zM48.4 52.5a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0z"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 15V4m0 0l-4 4m4-4l4 4M5 12v7h14v-7"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 7h14M5 12h14M5 17h14"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3l9 8h-3v9h-4v-6h-4v6H6v-9H3z"/></symbol>
@@ -259,7 +260,7 @@
 </svg>
 
 <script src="qrcode.js"></script>
-<script src="themes.js?v=40"></script>
-<script src="app.js?v=40"></script>
+<script src="themes.js?v=50"></script>
+<script src="app.js?v=50"></script>
 </body>
 </html>

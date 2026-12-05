@@ -29,14 +29,42 @@
     "url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Barbie_Logo.svg",
     "source": "https://commons.wikimedia.org/wiki/File:Barbie_Logo.svg"
   },
-  "spiderword": {
-    "file": "spiderword.svg",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Spider-Man-Logo.svg",
-    "source": "https://commons.wikimedia.org/wiki/File:Spider-Man-Logo.svg"
-  },
   "fb": {
-    "file": "fb.svg",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/7/72/Fenerbah%C3%A7e_SK.svg",
-    "source": "https://commons.wikimedia.org/wiki/File:Fenerbahçe_SK.svg"
+    "file": "fb.png",
+    "url": "https://logos-world.net/wp-content/uploads/2020/11/Fenerbahce-Logo-1992-present.png",
+    "trim": true,
+    "max": 720,
+    "source": "https://logos-world.net/fenerbahce-logo/"
+  },
+  "ironhelm": {
+    "file": "ironhelm.png",
+    "url": "https://logos-world.net/wp-content/uploads/2020/02/Iron-Man-Emblem.png",
+    "trim": true,
+    "max": 560,
+    "source": "https://logos-world.net/iron-man-logo/"
+  },
+  "hulkfist": {
+    "file": "hulkfist.png",
+    "url": "https://logos-world.net/wp-content/uploads/2022/01/Hulk-Symbol.png",
+    "trim": true,
+    "max": 820,
+    "source": "https://logos-world.net/hulk-logo/"
+  },
+  "thorhammer": {
+    "file": "thorhammer.png",
+    "url": "https://logos-world.net/wp-content/uploads/2022/12/Thor-Symbol.png",
+    "trim": true,
+    "max": 820,
+    "source": "https://logos-world.net/thor-logo/"
+  },
+  "spider": {
+    "file": "spider.svg",
+    "url": "https://www.svgrepo.com/show/232128/spider.svg",
+    "source": "https://www.svgrepo.com/svg/232128/spider"
+  },
+  "spidermask": {
+    "file": "spidermask.svg",
+    "url": "https://www.svgrepo.com/show/155519/spiderman.svg",
+    "source": "https://www.svgrepo.com/svg/155519/spiderman"
   }
 }

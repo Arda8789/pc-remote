@@ -285,6 +285,7 @@ class Session:
 class Hub:
     def __init__(self, cfg: dict):
         self.cfg = cfg
+        PACK.hub = self
         self.sessions: dict[str, Session] = {}
         self.loop: asyncio.AbstractEventLoop | None = None
 
@@ -322,7 +323,7 @@ class Hub:
             s.pad = VirtualPad(self.cfg["pad_type"], lambda l, r, s=s: self._rumble(s, l, r))
         link.session = s
         log.info("Bağlandı: %s (oyuncu %d, %s)", name, s.slot, link.kind)
-        s.send_json({"t": "welcome", "slot": s.slot, "pad": s.pad.kind, "pad_ok": s.pad.ok, "v": VERSION, "pack": PACK.version})
+        s.send_json({"t": "welcome", "slot": s.slot, "pad": s.pad.kind, "pad_ok": s.pad.ok, "v": VERSION, "pack": PACK.version, "items": getattr(PACK, "hashes", {})})
         return s
 
     def detach(self, link) -> None:
@@ -401,7 +402,8 @@ class Hub:
         elif s and t in ("m", "mb", "ms"):
             MOUSE.handle(m)
         elif s and t == "packreq":
-            asyncio.ensure_future(PACK.send(link))
+            keys = m.get("keys")
+            asyncio.ensure_future(PACK.send(link, set(keys) if isinstance(keys, list) else None))
 
     async def janitor(self) -> None:
         while True:
@@ -507,6 +509,8 @@ class ThemePack:
 
     async def ensure(self) -> None:
         self.dir.mkdir(exist_ok=True)
+        self.load()                       # elde olanı hemen kullanıma aç
+        self.notify()
         missing = [(k, v) for k, v in self.manifest.items() if not (self.dir / v["file"]).exists()]
         if missing:
             self.status = f"indiriliyor ({len(missing)})"
@@ -520,7 +524,12 @@ class ThemePack:
                                     await asyncio.sleep(5 + attempt * 5)
                                     continue
                                 r.raise_for_status()
-                                (self.dir / v["file"]).write_bytes(await r.read())
+                                data = await r.read()
+                                if len(data) < 64:
+                                    raise ValueError("boş dosya")
+                                (self.dir / v["file"]).write_bytes(self.process(data, v))
+                                self.load()
+                                self.notify()       # her yeni görselde bağlı telefonlara haber ver
                                 break
                         except Exception as e:
                             if attempt == 5:
@@ -529,31 +538,71 @@ class ThemePack:
                     await asyncio.sleep(0.6)
         self.load()
 
+    @staticmethod
+    def process(data: bytes, spec: dict) -> bytes:
+        """Büyük PNG/JPG'leri kırp ve küçült (Pillow varsa): telefona hızlı aktarılsın."""
+        if not spec.get("file", "").lower().endswith((".png", ".jpg", ".jpeg", ".webp")):
+            return data
+        try:
+            import io
+            from PIL import Image
+            im = Image.open(io.BytesIO(data))
+            im.load()
+            if spec.get("trim") and im.mode in ("RGBA", "LA", "P"):
+                im = im.convert("RGBA")
+                box = im.getchannel("A").point(lambda a: 255 if a > 8 else 0).getbbox()
+                if box:
+                    im = im.crop(box)
+            mx = int(spec.get("max", 1024))
+            if max(im.size) > mx:
+                im.thumbnail((mx, mx), Image.LANCZOS)
+            if spec["file"].lower().endswith(".png"):
+                outs = []
+                for variant in (im, im.convert("RGBA").quantize(256, method=Image.FASTOCTREE)):
+                    o = io.BytesIO(); variant.save(o, "PNG", optimize=True); outs.append(o.getvalue())
+                return min(outs, key=len)
+            out = io.BytesIO()
+            im.convert("RGB").save(out, "JPEG", quality=84, optimize=True, progressive=True)
+            return out.getvalue()
+        except Exception as e:
+            log.debug("görsel işlenemedi: %s", e)
+            return data
+
     def load(self) -> None:
         h = hashlib.sha1()
         self.items = {}
+        self.hashes: dict[str, str] = {}
         for k, v in self.manifest.items():
             f = self.dir / v["file"]
             if f.exists():
                 data = f.read_bytes()
                 self.items[k] = (self._mime(v["file"]), data)
+                self.hashes[k] = hashlib.sha1(data).hexdigest()[:10]
                 h.update(k.encode()); h.update(hashlib.sha1(data).digest())
         self.version = h.hexdigest()[:12] if self.items else ""
         self.status = f"hazır ({len(self.items)}/{self.total})"
         if self.items:
             log.info("Tema paketi hazır: %d/%d görsel", len(self.items), self.total)
 
-    async def send(self, link) -> None:
+    def notify(self) -> None:
+        hub = getattr(self, "hub", None)
+        if hub and self.version:
+            for s in list(hub.sessions.values()):
+                s.send_json({"t": "packinfo", "v": self.version, "items": self.hashes})
+
+    async def send(self, link, keys=None) -> None:
         if not self.items:
             return
         CH = 48000
         for k, (mime, data) in self.items.items():
+            if keys is not None and k not in keys:
+                continue
             b64 = base64.b64encode(data).decode()
             parts = [b64[i:i + CH] for i in range(0, len(b64), CH)] or [""]
             for i, part in enumerate(parts):
                 link.send_text(json.dumps({"t": "pack", "k": k, "m": mime, "i": i, "n": len(parts), "d": part}))
                 await asyncio.sleep(0.012)
-        link.send_text(json.dumps({"t": "packdone", "v": self.version}))
+        link.send_text(json.dumps({"t": "packdone", "v": self.version, "items": self.hashes}))
         log.info("Tema paketi telefona gönderildi (%d görsel)", len(self.items))
 
 

@@ -31,6 +31,7 @@ const cfg = {
   dz: store.get('dz', 8),
   op: store.get('op', 100),
   anim: store.get('anim', true),
+  sweep: store.get('sweep', false),
   hgame: store.get('hgame', true),
   hfx: store.get('hfx', true),
   hprof: store.get('hprof', 'fifa'),
@@ -72,7 +73,9 @@ function applyTheme() {
   const t = THEMES.find((x) => x.id === cfg.theme) || THEMES[0];
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t.color;
   document.body.classList.toggle('noanim', !cfg.anim);
+  document.body.classList.toggle('sweep-on', !!cfg.sweep);
   applyWord();
+  if (window.FX) FX.start(cfg.theme);
 }
 // Temanın gerçek yazı logosu tema paketinde varsa touchpad'de "TACTPAD" yerine onu göster
 function applyWord() {
@@ -563,9 +566,78 @@ const PK = {
       IDB.put(m.k, blob); this.apply(m.k, blob);
     }
   },
-  done(v) { store.set('packv', v); toastMsg(`Tema paketi alındı (${this.got} görsel)`); this.got = 0; },
+  // Bilgisayardaki paketle karşılaştır, yalnızca eksik/değişen görselleri iste
+  sync(items) {
+    const have = store.get('packh', {});
+    const keys = Object.keys(items).filter((k) => have[k] !== items[k]);
+    if (keys.length && link && link.ready) link.sendText(JSON.stringify({ t: 'packreq', keys }));
+  },
+  done(v, items) {
+    if (items) store.set('packh', Object.assign(store.get('packh', {}), items));
+    store.set('packv', v);
+    if (this.got) toastMsg(`Tema paketi güncellendi (${this.got} görsel)`);
+    this.got = 0;
+  },
 };
 PK.boot();
+
+// =====================================================================
+// Canlı vektör efektleri: Hulk gama damarları, Thor şimşekleri (her seferinde yeni desen)
+// =====================================================================
+const FX = window.FX = {
+  timer: null, svg: null, flash: null, theme: '',
+  ensure() {
+    const deco = document.getElementById('deco'); if (!deco) return false;
+    if (!this.svg) {
+      this.svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); this.svg.id = 'fxsvg';
+      this.svg.innerHTML = '<defs><filter id="fxg" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="fxg1"></g>';
+      this.flash = document.createElement('i'); this.flash.id = 'fxflash';
+      deco.appendChild(this.flash); deco.appendChild(this.svg);
+    }
+    return true;
+  },
+  stop() { clearTimeout(this.timer); this.timer = null; if (this.svg) this.svg.querySelector('#fxg1').innerHTML = ''; document.body.classList.remove('fx-on'); },
+  start(theme) {
+    this.stop(); this.theme = theme;
+    if (!cfg.anim || (theme !== 'hulk' && theme !== 'thor') || !this.ensure()) return;
+    document.body.classList.add('fx-on');
+    const loop = () => { if (this.theme !== theme || land.hidden) return; theme === 'hulk' ? this.veins() : this.bolt(); this.timer = setTimeout(loop, theme === 'hulk' ? 2600 + Math.random() * 1400 : 1500 + Math.random() * 2600); };
+    this.timer = setTimeout(loop, 500);
+  },
+  size() { const r = document.getElementById('pad').getBoundingClientRect(); const w = ROT ? r.height : r.width, h = ROT ? r.width : r.height; this.svg.setAttribute('viewBox', `0 0 ${w} ${h}`); return [w, h]; },
+  draw(d, stroke, width, delay, dur, glow) {
+    const g = this.svg.querySelector('#fxg1'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', d); p.setAttribute('stroke', stroke); p.setAttribute('stroke-width', width); if (glow) p.setAttribute('filter', 'url(#fxg)');
+    g.appendChild(p);
+    const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
+    p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: dur, delay, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
+    p.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900, delay: delay + dur + 350, fill: 'forwards' }).onfinish = () => p.remove();
+  },
+  jag(x, y, ang, len, steps, spread) {
+    let d = `M${x.toFixed(1)} ${y.toFixed(1)}`; const pts = [[x, y]];
+    for (let i = 0; i < steps; i++) { ang += (Math.random() - .5) * spread; x += Math.cos(ang) * len * (.6 + Math.random() * .8); y += Math.sin(ang) * len * (.6 + Math.random() * .8); d += `L${x.toFixed(1)} ${y.toFixed(1)}`; pts.push([x, y]); }
+    return [d, pts, ang];
+  },
+  veins() { // tek bir noktadan doğup dallanarak uçlara çarpan gama damarları
+    const [w, h] = this.size();
+    const ox = w * (.3 + Math.random() * .4), oy = h * (.55 + Math.random() * .35);
+    const grow = (x, y, ang, depth, delay) => {
+      const [d, pts, a2] = this.jag(x, y, ang, h * (.07 - depth * .012), 6 - depth, .9);
+      this.draw(d, depth ? '#9dff4a' : '#c6ff7a', 3.2 - depth * .8, delay, 380, true);
+      if (depth < 2) for (let k = 0; k < 2 + (Math.random() < .5); k++) { const q = pts[2 + Math.floor(Math.random() * (pts.length - 2))]; grow(q[0], q[1], a2 + (Math.random() - .5) * 1.8, depth + 1, delay + 180 + k * 60); }
+    };
+    for (let i = 0; i < 6; i++) grow(ox, oy, (i / 6) * Math.PI * 2 + Math.random() * .5, 0, i * 40);
+  },
+  bolt() { // yukarıdan inen, her seferinde farklı şimşek
+    const [w, h] = this.size();
+    const x0 = w * (.1 + Math.random() * .8), ang = Math.PI / 2 + (Math.random() - .5) * .6;
+    const [d, pts] = this.jag(x0, -10, ang, h * .09, 10, .9);
+    this.draw(d, '#a8d6ff', 9, 0, 140, true); this.draw(d, '#f4fbff', 2.4, 0, 140, false);
+    for (let k = 0; k < 2; k++) { const q = pts[3 + Math.floor(Math.random() * 5)]; const [bd] = this.jag(q[0], q[1], ang + (Math.random() < .5 ? -1 : 1) * (.5 + Math.random() * .5), h * .06, 4, .8); this.draw(bd, '#cfe8ff', 1.6, 90, 120, true); }
+    this.flash.animate([{ opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: .2, offset: .3 }, { opacity: .8, offset: .45 }, { opacity: 0 }], { duration: 650 });
+    const em = document.querySelector('#deco .em'); if (em) em.animate([{ opacity: .55 }, { opacity: getComputedStyle(em).opacity }], { duration: 700 });
+  },
+};
 
 function releaseAll() {
   for (const [, rec] of ptrs) { if (rec.kind === 'stick') rec.stick.up(); else if (rec.bits) setBits(rec, []); }
@@ -683,8 +755,8 @@ function setStatus(kind, text, detail) {
 function onCtl(msg) {
   let m; try { m = JSON.parse(msg); } catch { return; }
   if (m.t === 'pack') return PK.recv(m);
-  if (m.t === 'packdone') return PK.done(m.v);
-  if (m.t === 'welcome' && m.pack && m.pack !== store.get('packv', '')) setTimeout(() => link && link.sendText('{"t":"packreq"}'), 600);
+  if (m.t === 'packdone') return PK.done(m.v, m.items);
+  if ((m.t === 'welcome' || m.t === 'packinfo') && m.items) PK.sync(m.items);
   if (m.t === 'welcome') { padKind = 'Oyuncu ' + m.slot + ' · ' + (m.pad === 'ds4' ? 'DualShock 4' : 'Xbox 360') + (m.pad_ok === false ? ' (sürücü yok!)' : ''); refreshSettings(); Hap.connect(); }
   else if (m.t === 'rumble') Rumble.set(m.l | 0, m.r | 0);
   else if (m.t === 'kick') { link && link.close(true); Rumble.stop(); setStatus('bad', 'Ayrıldı', 'Bilgisayar bu kolu çıkardı. Yeniden bağlanmak için ⚙ → Yeniden bağlan.'); }
@@ -829,7 +901,7 @@ function toSetup(err) {
   $('#a2hs').hidden = !!standalone || !IOS;
 }
 function toPad() {
-  show('pad'); applyStyle();
+  show('pad'); applyStyle(); setTimeout(() => FX.start(cfg.theme), 300);
   relayout();
   connect();
   wake();
@@ -892,7 +964,7 @@ function refreshSettings() {
   $$('.seg').forEach((sg) => { const v = String(cfg[sg.dataset.opt] === true ? 1 : cfg[sg.dataset.opt] === false ? 0 : cfg[sg.dataset.opt]); sg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); });
   $('#o-dpi').value = cfg.dpi; $('#o-dpi-v').textContent = cfg.dpi + ' DPI'; $('#o-nat').checked = cfg.nat;
   $('#o-dz').value = cfg.dz; $('#o-dz-v').textContent = '%' + cfg.dz;
-  $('#o-op').value = cfg.op; $('#o-anim').checked = cfg.anim;
+  $('#o-op').value = cfg.op; $('#o-anim').checked = cfg.anim; $('#o-sweep').checked = !!cfg.sweep;
   $('#o-hgain').value = cfg.hgain; $('#o-hgain-v').textContent = '%' + cfg.hgain;
   $('#o-hgame').checked = cfg.hgame; $('#o-hfx').checked = cfg.hfx; $('#o-hbtn').checked = cfg.hbtn; $('#o-hcon').checked = cfg.hcon;
   hapStatus();
@@ -912,6 +984,7 @@ $('#o-nat').addEventListener('change', (e) => setCfg('nat', e.target.checked));
 $('#o-dz').addEventListener('input', (e) => { setCfg('dz', +e.target.value); refreshSettings(); });
 $('#o-op').addEventListener('input', (e) => { setCfg('op', +e.target.value); applyStyle(); });
 $('#o-anim').addEventListener('change', (e) => { setCfg('anim', e.target.checked); applyTheme(); });
+$('#o-sweep').addEventListener('change', (e) => { setCfg('sweep', e.target.checked); applyTheme(); });
 $('#o-hgain').addEventListener('input', (e) => { setCfg('hgain', +e.target.value); refreshSettings(); });
 $('#o-hgame').addEventListener('change', (e) => { setCfg('hgame', e.target.checked); if (!e.target.checked) Rumble.stop(); });
 $('#o-hfx').addEventListener('change', (e) => { setCfg('hfx', e.target.checked); if (!e.target.checked) fx(0); });

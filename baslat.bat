@@ -71,6 +71,13 @@ if errorlevel 1 (
 echo ok> "%VENV%\.kurulum-tamam"
 
 :calistir
+rem gereksinimler degistiyse paketleri guncelle (ilk kurulumdan sonra eklenen paketler icin)
+fc /b "%~dp0pc\requirements.txt" "%VENV%\.req" >nul 2>&1
+if errorlevel 1 (
+  echo  Yeni paketler yukleniyor...
+  set "VGAMEPAD_SKIP_VIGEMBUS_INSTALL=true"
+  "%VPY%" -m pip install --disable-pip-version-check -q -r "%~dp0pc\requirements.txt" && copy /y "%~dp0pc\requirements.txt" "%VENV%\.req" >nul
+)
 sc query ViGEmBus >nul 2>&1
 if errorlevel 1 (
   echo  [UYARI] ViGEmBus surucusu bulunamadi. Kurulum baslatiliyor...

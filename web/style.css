@@ -68,7 +68,7 @@ body.rot{--sl:max(14px,env(safe-area-inset-top));--sr:max(14px,env(safe-area-ins
 .shoulder{border-radius:calc(var(--k)*4) calc(var(--k)*4) calc(var(--k)*2.5) calc(var(--k)*2.5);font-weight:600;font-size:calc(var(--k)*4.1);letter-spacing:.14em;background:var(--sh-bg,var(--c-bg))}
 .shoulder.trig{border-top-left-radius:calc(var(--k)*7)}
 .shoulder.trig.r{border-top-left-radius:calc(var(--k)*4);border-top-right-radius:calc(var(--k)*7)}
-.shoulder.on{background:var(--c-on)}
+.shoulder.on{background:var(--sh-on,var(--c-on))}
 
 .touchpad{border-radius:calc(var(--k)*4.5);background:var(--tp-bg,var(--c-bg));grid-template-rows:1fr auto;padding:calc(var(--k)*1.4) 0;overflow:hidden}
 .touchpad.on{transform:scale(.97)}
@@ -291,6 +291,10 @@ body.has-logo .tp-em{background-image:var(--custom-logo);filter:none}
 @keyframes gTap{0%,60%,100%{transform:scale(1);opacity:1}30%{transform:scale(.55);opacity:.6}}
 @keyframes gScroll{0%,100%{transform:translateY(6px)}50%{transform:translateY(-6px)}}
 .tp-word{display:none;height:calc(var(--k)*7.5);width:calc(var(--k)*40);background:var(--tp-word-c,#fff);-webkit-mask:var(--tp-word) center/contain no-repeat;mask:var(--tp-word) center/contain no-repeat;filter:drop-shadow(0 0 calc(var(--k)*1.5) var(--glow))}
-body.word-on .tp-word{display:block}
-body.word-on .tp-brand{display:none}
-body.word-on[data-th=barbie] .tp-em{display:none}
+/* v5: touchpad yalnızca marka adı */
+.tp-em,.tp-word{display:none!important}
+/* v5: canlı vektör efektleri (Hulk damarları, Thor şimşekleri) */
+#fxsvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#fxsvg path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#fxflash{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(80% 70% at 50% 10%,rgba(190,220,255,.35),rgba(190,220,255,.08) 60%,transparent)}
+body.fx-on[data-th=thor] #deco .a1,body.fx-on[data-th=thor] #deco .a2,body.fx-on[data-th=thor] #deco .a3{display:none!important}
