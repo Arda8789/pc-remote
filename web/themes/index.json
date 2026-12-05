@@ -1,0 +1,175 @@
+{
+ "spider": {
+  "css": "spider.css",
+  "files": [
+   "10695b45d7.svg",
+   "11223fefef.svg",
+   "18ee881e77.svg",
+   "3e10bd7c2e.svg",
+   "5c83685ad6.svg",
+   "8adb1194f4.svg",
+   "8d6f28faaa.svg",
+   "a1cd14b0b0.svg",
+   "f283f85b58.svg",
+   "fde2c2991b.svg"
+  ],
+  "bytes": 12599,
+  "v": "36cbe0edac",
+  "pack": [
+   "spider",
+   "spidermask"
+  ]
+ },
+ "iron": {
+  "css": "iron.css",
+  "files": [
+   "07839d72b9.svg",
+   "731d011f67.svg",
+   "7d6939ff5d.svg",
+   "908d46b7d3.svg",
+   "9d638e3273.svg",
+   "a70230f903.svg",
+   "ab1bd2f996.svg",
+   "b405b80f9f.svg",
+   "d2ceafe411.svg",
+   "ffbd03b340.svg"
+  ],
+  "bytes": 61614,
+  "v": "1bd0b2c131",
+  "pack": [
+   "ironhelm"
+  ]
+ },
+ "hulk": {
+  "css": "hulk.css",
+  "files": [
+   "02c12b8872.svg",
+   "309482763e.svg",
+   "69f988d877.svg",
+   "7ce3e7db7e.svg",
+   "7d7dd61b84.svg",
+   "9558913260.svg",
+   "ad8b628ad5.svg",
+   "c25b9f1148.svg",
+   "ce2dc68f9a.svg",
+   "f6a3937358.svg"
+  ],
+  "bytes": 16750,
+  "v": "7214a9ce49",
+  "pack": [
+   "hulkfist"
+  ]
+ },
+ "thor": {
+  "css": "thor.css",
+  "files": [
+   "160967d88c.svg",
+   "4f4879809d.svg",
+   "676cbb0b49.svg",
+   "7d6939ff5d.svg",
+   "85d2954f0b.svg",
+   "940848bbf5.svg",
+   "cabb92e324.svg",
+   "d2ceafe411.svg",
+   "efecf4ea64.svg",
+   "f7210d2a75.svg",
+   "fa7f746f66.svg"
+  ],
+  "bytes": 19288,
+  "v": "223d1dc236",
+  "pack": [
+   "thorhammer"
+  ]
+ },
+ "batman": {
+  "css": "batman.css",
+  "files": [
+   "1c348c9fec.svg",
+   "446a197258.svg",
+   "d2ceafe411.svg"
+  ],
+  "bytes": 22202,
+  "v": "1c8569a048",
+  "pack": [
+   "batman"
+  ]
+ },
+ "barbie": {
+  "css": "barbie.css",
+  "files": [
+   "04d7728ca2.svg",
+   "307e3e5fae.svg",
+   "a46e1605e2.svg",
+   "e258505f2b.svg",
+   "ec2ef24203.svg"
+  ],
+  "bytes": 10530,
+  "v": "856ec1b245",
+  "pack": [
+   "barbie"
+  ]
+ },
+ "bjk": {
+  "css": "bjk.css",
+  "files": [
+   "18a3de3868.svg",
+   "846941db4c.svg"
+  ],
+  "bytes": 6459,
+  "v": "5b7a2dc70e",
+  "pack": [
+   "bjk"
+  ]
+ },
+ "fb": {
+  "css": "fb.css",
+  "files": [
+   "2e0d73a146.svg",
+   "f283f85b58.svg"
+  ],
+  "bytes": 6694,
+  "v": "1ea759246f",
+  "pack": [
+   "fb"
+  ]
+ },
+ "gs": {
+  "css": "gs.css",
+  "files": [
+   "6512a31d1e.svg",
+   "afe2746dd4.svg",
+   "f283f85b58.svg"
+  ],
+  "bytes": 5587,
+  "v": "b542c98916",
+  "pack": [
+   "gs"
+  ]
+ },
+ "mercedes": {
+  "css": "mercedes.css",
+  "files": [
+   "04d7728ca2.svg",
+   "30412724bc.svg",
+   "695d18eee4.svg",
+   "eddd22520f.svg"
+  ],
+  "bytes": 5785,
+  "v": "cd0110df1d",
+  "pack": [
+   "mercedes"
+  ]
+ },
+ "bmw": {
+  "css": "bmw.css",
+  "files": [
+   "04d7728ca2.svg",
+   "5327bf7d36.svg"
+  ],
+  "bytes": 5941,
+  "v": "2a29fffdc1",
+  "pack": [
+   "bmw"
+  ]
+ }
+}

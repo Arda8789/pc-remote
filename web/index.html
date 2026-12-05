@@ -11,10 +11,10 @@
 <meta name="apple-mobile-web-app-title" content="TactPad">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="style.css?v=50">
-<link rel="stylesheet" href="themes.css?v=50">
+<link rel="icon" href="icon.svg?v=6" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png?v=6">
+<link rel="stylesheet" href="style.css?v=60">
+<link rel="stylesheet" href="themes.css?v=60">
 <script src="env.js"></script>
 </head>
 <body data-th="tactpad">
@@ -241,6 +241,10 @@
   </section>
 </div>
 
+<!-- Dikey tutunca: yan çevirme ekranı -->
+<div id="turn" aria-hidden="true"><div class="turn-box"><div class="turn-phone"><i class="turn-ring"></i><svg viewBox="0 0 24 24"><use href="#i-pad"/></svg></div>
+  <b>Telefonu yan çevirin</b><small>TactPad yatay tutularak kullanılır</small><span class="turn-brand">TACTPAD</span></div></div>
+
 <svg width="0" height="0" style="position:absolute">
   <symbol id="i-pad" viewBox="4 9 92 92"><path fill="currentColor" fill-rule="evenodd" d="M50 30C42 28 30 26 22 29C15 32 12 38 11 46C9 58 8 70 12 77C15 82 22 84 27 79C30 75 32 68 35 64C40 61 46 61 50 61C54 61 60 61 65 64C68 68 70 75 73 79C78 84 85 82 88 77C92 70 91 58 89 46C88 38 85 32 78 29C70 26 58 28 50 30ZM37 31.5H63C65 31.5 66 33 65.6 35L63.8 45.5C63.5 47 62.4 48 61 48H39C37.6 48 36.5 47 36.2 45.5L34.4 35C34 33 35 31.5 37 31.5ZM33.1 55a5.4 5.4 0 1 0 10.8 0a5.4 5.4 0 1 0 -10.8 0zM56.1 55a5.4 5.4 0 1 0 10.8 0a5.4 5.4 0 1 0 -10.8 0zM22.6 37.6h2.8v3.4h3.4v2.8h-3.4v3.4h-2.8v-3.4h-3.4v-2.8h3.4zM74.1 38.2a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0 -3.8 0zM74.1 46.6a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0 -3.8 0zM69.89999999999999 42.4a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0 -3.8 0zM78.3 42.4a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0 -3.8 0zM48.4 52.5a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0z"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 15V4m0 0l-4 4m4-4l4 4M5 12v7h14v-7"/></symbol>
@@ -260,7 +264,7 @@
 </svg>
 
 <script src="qrcode.js"></script>
-<script src="themes.js?v=50"></script>
-<script src="app.js?v=50"></script>
+<script src="themes.js?v=60"></script>
+<script src="app.js?v=60"></script>
 </body>
 </html>

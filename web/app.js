@@ -68,14 +68,16 @@ function applyLogo() {
   document.body.classList.toggle('has-logo', !!d);
   if (d) document.body.style.setProperty('--custom-logo', `url("${d}")`); else document.body.style.removeProperty('--custom-logo');
 }
+const MOUNTED = new Set(['tactpad']); // stil dosyası belleğe yüklenmiş temalar
 function applyTheme() {
-  document.body.dataset.th = cfg.theme;
-  const t = THEMES.find((x) => x.id === cfg.theme) || THEMES[0];
+  const th = MOUNTED.has(cfg.theme) ? cfg.theme : 'tactpad';
+  document.body.dataset.th = th;
+  const t = THEMES.find((x) => x.id === th) || THEMES[0];
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t.color;
   document.body.classList.toggle('noanim', !cfg.anim);
   document.body.classList.toggle('sweep-on', !!cfg.sweep);
   applyWord();
-  if (window.FX) FX.start(cfg.theme);
+  if (window.FX) FX.start(th);
 }
 // Temanın gerçek yazı logosu tema paketinde varsa touchpad'de "TACTPAD" yerine onu göster
 function applyWord() {
@@ -108,8 +110,8 @@ if (!isMobile && !force) {
 const land = $('#land'), stage = $('#stage'), pad = $('#pad');
 let ROT = false;
 function orient() {
-  const portrait = innerHeight > innerWidth;
-  ROT = portrait && !land.hidden;
+  ROT = false; // dikey tutulunca arayüz döndürülmez; "yan çevirin" ekranı gösterilir
+  document.body.classList.toggle('pad-on', !land.hidden);
   document.body.classList.toggle('rot', ROT);
   document.documentElement.style.setProperty('--lw', innerHeight + 'px');
   document.documentElement.style.setProperty('--lh', innerWidth + 'px');
@@ -538,12 +540,20 @@ const TP = {
 // =====================================================================
 const IDB = {
   db: null,
-  open() { return (this.db ||= new Promise((res, rej) => { const r = indexedDB.open('tactpad', 1); r.onupgradeneeded = () => r.result.createObjectStore('pack'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); },
-  async put(k, v) { try { const db = await this.open(); await new Promise((res) => { const tx = db.transaction('pack', 'readwrite'); tx.objectStore('pack').put(v, k); tx.oncomplete = res; tx.onerror = res; }); } catch {} },
-  async all() {
+  open() {
+    return (this.db ||= new Promise((res, rej) => {
+      const r = indexedDB.open('tactpad', 2);
+      r.onupgradeneeded = () => { for (const n of ['pack', 'themes']) if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n); };
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    }));
+  },
+  async put(k, v, st = 'pack') { const db = await this.open(); await new Promise((res, rej) => { const tx = db.transaction(st, 'readwrite'); tx.objectStore(st).put(v, k); tx.oncomplete = res; tx.onerror = () => rej(tx.error || new Error('Telefon hafızasına yazılamadı')); tx.onabort = () => rej(tx.error || new Error('Telefon hafızasına yazılamadı')); }); },
+  async get(k, st = 'pack') { try { const db = await this.open(); return await new Promise((res) => { const rq = db.transaction(st).objectStore(st).get(k); rq.onsuccess = () => res(rq.result); rq.onerror = () => res(undefined); }); } catch { return undefined; } },
+  async del(k, st = 'pack') { try { const db = await this.open(); await new Promise((res) => { const tx = db.transaction(st, 'readwrite'); tx.objectStore(st).delete(k); tx.oncomplete = res; tx.onerror = res; }); } catch {} },
+  async all(st = 'pack') {
     try {
       const db = await this.open();
-      return await new Promise((res) => { const out = {}; const rq = db.transaction('pack').objectStore('pack').openCursor(); rq.onsuccess = () => { const c = rq.result; if (c) { out[c.key] = c.value; c.continue(); } else res(out); }; rq.onerror = () => res(out); });
+      return await new Promise((res) => { const out = {}; const rq = db.transaction(st).objectStore(st).openCursor(); rq.onsuccess = () => { const c = rq.result; if (c) { out[c.key] = c.value; c.continue(); } else res(out); }; rq.onerror = () => res(out); });
     } catch { return {}; }
   },
 };
@@ -555,7 +565,7 @@ const PK = {
     document.body.classList.add('has-pack', 'pk-' + k);
     applyWord();
   },
-  async boot() { const all = await IDB.all(); for (const k in all) this.apply(k, all[k]); },
+  async boot() { const all = await IDB.all(); for (const k in all) { const v = all[k]; this.apply(k, v instanceof Blob ? v : new Blob([v.b], { type: v.t })); } },
   recv(m) {
     (this.parts[m.k] ||= [])[m.i] = m.d;
     if (this.parts[m.k].filter((x) => x !== undefined).length === m.n) {
@@ -563,14 +573,26 @@ const PK = {
       for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
       const blob = new Blob([u8], { type: m.m });
       delete this.parts[m.k]; this.got++;
-      IDB.put(m.k, blob); this.apply(m.k, blob);
+      IDB.put(m.k, { t: m.m, b: u8.buffer }).catch(() => {}); this.apply(m.k, blob);
     }
   },
   // Bilgisayardaki paketle karşılaştır, yalnızca eksik/değişen görselleri iste
   sync(items) {
-    const have = store.get('packh', {});
-    const keys = Object.keys(items).filter((k) => have[k] !== items[k]);
+    const have = store.get('packh', {}), need = TS.packKeys();
+    const keys = Object.keys(items).filter((k) => need.has(k) && have[k] !== items[k]);
     if (keys.length && link && link.ready) link.sendText(JSON.stringify({ t: 'packreq', keys }));
+  },
+  // Tema kurulurken: gereken logoları iste ve gelene kadar bekle
+  request(keys, timeout = 25000) {
+    return new Promise((res, rej) => {
+      if (!(link && link.ready)) return rej(new Error('Bu temanın logoları bilgisayardaki TactPad uygulamasından gelir. Önce bilgisayara bağlanın.'));
+      link.sendText(JSON.stringify({ t: 'packreq', keys }));
+      const t0 = performance.now();
+      const iv = setInterval(() => {
+        if (keys.every((k) => document.body.classList.contains('pk-' + k))) { clearInterval(iv); res(); }
+        else if (performance.now() - t0 > timeout) { clearInterval(iv); rej(new Error('Logolar bilgisayardan alınamadı. Paneldeki "Tema paketi" hazır mı?')); }
+      }, 150);
+    });
   },
   done(v, items) {
     if (items) store.set('packh', Object.assign(store.get('packh', {}), items));
@@ -580,6 +602,62 @@ const PK = {
   },
 };
 PK.boot();
+
+// =====================================================================
+// Tema mağazası: TactPad Original gömülü gelir; diğer temalar tek tek indirilir.
+// Stil + dokular siteden, gerçek logolar bilgisayardan gelir; hepsi inmeden tema uygulanmaz.
+// =====================================================================
+const TS = {
+  index: null, inst: store.get('thinst', {}), busy: {}, urls: {},
+  packKeys() { const s = new Set(); for (const id in this.inst) for (const k of (this.inst[id].pack || [])) s.add(k); return s; },
+  installed(id) { return id === 'tactpad' || !!this.inst[id]; },
+  async loadIndex() {
+    if (this.index) return this.index;
+    try { this.index = await (await fetch('themes/index.json', { cache: 'no-cache' })).json(); } catch { this.index = null; }
+    return this.index || {};
+  },
+  mount(id, rec) {
+    for (const u of this.urls[id] || []) URL.revokeObjectURL(u);
+    const map = {}; this.urls[id] = [];
+    for (const f in rec.files) { const v = rec.files[f]; const u = URL.createObjectURL(v instanceof Blob ? v : new Blob([v.b], { type: v.t })); map[f] = u; this.urls[id].push(u); }
+    let el = document.getElementById('th-' + id);
+    if (!el) { el = document.createElement('style'); el.id = 'th-' + id; document.head.appendChild(el); }
+    el.textContent = rec.css.replace(/@T\/([\w.-]+)/g, (m, f) => map[f] || '');
+    MOUNTED.add(id);
+  },
+  async boot() {
+    const all = await IDB.all('themes');
+    for (const id in all) if (this.inst[id]) this.mount(id, all[id]);
+    for (const id of Object.keys(this.inst)) if (!all[id]) delete this.inst[id];
+    store.set('thinst', this.inst);
+    if (!MOUNTED.has(cfg.theme)) setCfg('theme', 'tactpad');
+    applyTheme();
+  },
+  async install(id, onp) {
+    const idx = await this.loadIndex(), e = idx[id];
+    if (!e) throw new Error('Tema listesi alınamadı. İnternet bağlantınızı kontrol edin.');
+    const missing = (e.pack || []).filter((k) => !document.body.classList.contains('pk-' + k));
+    if (missing.length && !(link && link.ready)) throw new Error('Bu temanın logoları bilgisayardaki TactPad uygulamasından gelir. Önce bilgisayara bağlanın.');
+    const steps = 1 + e.files.length + (missing.length ? 2 : 0); let done = 0;
+    const tick = () => onp(Math.min(1, ++done / steps));
+    const get = async (u, type) => { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw new Error('İndirme hatası (' + r.status + ')'); return type === 'text' ? r.text() : r.blob(); };
+    const css = await get(`themes/${e.css}?v=${e.v}`, 'text'); tick();
+    const files = {};
+    await Promise.all(e.files.map(async (f) => { const bl = await get(`themes/${id}/${f}`, 'blob'); files[f] = { t: bl.type || 'image/svg+xml', b: await bl.arrayBuffer() }; tick(); }));
+    if (missing.length) { tick(); await PK.request(missing); tick(); }
+    const rec = { css, files, v: e.v };
+    await IDB.put(id, rec, 'themes');
+    this.inst[id] = { v: e.v, pack: e.pack || [] }; store.set('thinst', this.inst);
+    this.mount(id, rec);
+  },
+  async remove(id) {
+    await IDB.del(id, 'themes'); delete this.inst[id]; store.set('thinst', this.inst);
+    MOUNTED.delete(id); const el = document.getElementById('th-' + id); if (el) el.remove();
+    for (const u of this.urls[id] || []) URL.revokeObjectURL(u); delete this.urls[id];
+    if (cfg.theme === id) { setCfg('theme', 'tactpad'); applyTheme(); }
+  },
+};
+TS.boot();
 
 // =====================================================================
 // Canlı vektör efektleri: Hulk gama damarları, Thor şimşekleri (her seferinde yeni desen)
@@ -925,20 +1003,53 @@ function showTab(t) {
 }
 $$('.st-nav [data-tab]').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
 
-function renderThemes() {
-  $('#themes').innerHTML = THEMES.map((t) => `<button class="th-card ${t.id === cfg.theme ? 'on' : ''}" data-th="${t.id}" data-pick="${t.id}">
-    <span class="chk">✓</span>
+function fmtKB(b) { return b > 1024 * 1024 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+async function renderThemes() {
+  const idx = await TS.loadIndex();
+  $('#themes').innerHTML = THEMES.map((t) => {
+    if (TS.installed(t.id)) {
+      const upd = t.id !== 'tactpad' && idx[t.id] && TS.inst[t.id] && idx[t.id].v !== TS.inst[t.id].v;
+      return `<div class="th-card ${t.id === cfg.theme ? 'on' : ''}" data-th="${t.id}" data-pick="${t.id}" role="button">
+    <span class="chk">✓</span>${t.id !== 'tactpad' ? `<button class="th-del" data-del="${t.id}" aria-label="Temayı kaldır">✕</button>` : ''}
     <div class="th-prev"><div class="d" style="background:var(--deco1,none)"></div><div class="d" style="background:var(--deco2,none)"></div><div class="d" style="background:var(--deco3,none)"></div>
       <span class="th-em"></span><span class="shm" style="left:6px"></span><span class="shm" style="right:6px"></span><span class="tpm">TactPad</span>
       <span class="mk ring" style="background:var(--ring);border:1px solid var(--ring-bd)"><span class="mk knob" style="background:var(--knob);border:1px solid var(--knob-bd,rgba(255,255,255,.2))"></span></span>
       <span class="fbm" style="right:30px;top:42px;color:var(--fy)"></span><span class="fbm" style="right:30px;top:72px;color:var(--fa)"></span>
       <span class="fbm" style="right:46px;top:57px;color:var(--fx)"></span><span class="fbm" style="right:14px;top:57px;color:var(--fbb)"></span>
     </div>
-    <div class="th-meta"><b>${t.name}</b><small>${t.tag}</small></div></button>`).join('');
+    <div class="th-meta"><b>${t.name}</b><small>${upd ? '<span class="th-upd">Güncelleme var · dokun</span>' : t.tag}</small></div></div>`;
+    }
+    const e = idx[t.id], busy = TS.busy[t.id];
+    return `<div class="th-card dl ${busy ? 'busy' : ''}" data-dl="${t.id}" role="button" style="--tc:${t.color}">
+    <div class="th-dlbox"><span class="th-dlic"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <b class="th-dlname">${t.name}</b><small>${busy ? 'İndiriliyor…' : (e ? 'İndir · ' + fmtKB(e.bytes) + ((e.pack || []).length ? ' + logolar' : '') : 'İndir')}</small>
+      <i class="th-bar"><i style="width:${Math.round((busy || 0) * 100)}%"></i></i></div>
+    <div class="th-meta"><b>${t.name}</b><small>${t.tag}</small></div></div>`;
+  }).join('');
+}
+async function installTheme(id) {
+  if (TS.busy[id] !== undefined) return;
+  TS.busy[id] = 0.02; renderThemes();
+  const setP = (v) => { TS.busy[id] = v; const c = document.querySelector(`[data-dl="${id}"]`); if (c) { c.querySelector('.th-bar i').style.width = Math.round(v * 100) + '%'; c.querySelector('small').textContent = `İndiriliyor… %${Math.round(v * 100)}`; } };
+  try {
+    await TS.install(id, setP);
+    setP(1); await new Promise((r) => setTimeout(r, 250));
+    delete TS.busy[id];
+    const go = () => { setCfg('theme', id); applyTheme(); renderThemes(); };
+    if (document.startViewTransition && cfg.anim) document.startViewTransition(go); else go();
+    toastMsg((THEMES.find((t) => t.id === id) || {}).name + ' yüklendi'); Hap.tap();
+  } catch (err) {
+    delete TS.busy[id]; renderThemes(); toastMsg((err && err.message) || 'Tema indirilemedi', 3200);
+  }
 }
 $('#themes').addEventListener('click', (e) => {
+  const del = e.target.closest('[data-del]');
+  if (del) { e.stopPropagation(); if (confirm('Bu tema telefondan kaldırılsın mı? İstediğiniz zaman yeniden indirebilirsiniz.')) TS.remove(del.dataset.del).then(renderThemes); return; }
+  const dl = e.target.closest('[data-dl]'); if (dl) { installTheme(dl.dataset.dl); return; }
   const c = e.target.closest('[data-pick]'); if (!c) return;
-  const go = () => { setCfg('theme', c.dataset.pick); applyTheme(); renderThemes(); };
+  const id = c.dataset.pick;
+  if (id !== 'tactpad' && TS.index && TS.index[id] && TS.inst[id] && TS.index[id].v !== TS.inst[id].v) { delete TS.inst[id]; installTheme(id); return; }
+  const go = () => { setCfg('theme', id); applyTheme(); renderThemes(); };
   if (document.startViewTransition && cfg.anim) document.startViewTransition(go); else go();
   Hap.tap();
 });

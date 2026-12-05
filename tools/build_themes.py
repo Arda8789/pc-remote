@@ -7,10 +7,14 @@ ve motif dünyasından özgün olarak tasarlanmıştır.
 
 Çalıştırma:  python3 tools/build_themes.py
 """
+import hashlib
+import json
 import math
 import random
+import re
+import shutil
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 OUT = Path(__file__).resolve().parent.parent / "web" / "themes.css"
 
@@ -961,23 +965,65 @@ ROLES = {
 SWEEP_LAYERS = {"mercedes": ("a3",), "bmw": ("a1",)}
 
 
-def main() -> None:
-    out = ["/* Otomatik üretildi: tools/build_themes.py — elle düzenlemeyin */", COMMON.strip()]
-    for name, t in THEMES.items():
-        decl = ";".join(f"{k}:{v}" for k, v in t["vars"].items())
-        out.append(f"[data-th={name}]{{{decl}}}")
-        for layer, role in ROLES.get(name, {}).items():
-            out.append(f"[data-th={name}] #deco .{layer}{{{ROLE_CSS[role]}}}")
-            if role == "sweep":
-                out.append(f"body:not(.sweep-on)[data-th={name}] #deco .{layer}{{display:none!important}}")
-        for layer in SWEEP_LAYERS.get(name, ()):
+PACK_KEYS = {"mercedes": ["mercedes"], "bmw": ["bmw"], "spider": ["spider", "spidermask"], "iron": ["ironhelm"],
+             "hulk": ["hulkfist"], "thor": ["thorhammer"], "batman": ["batman"], "barbie": ["barbie"],
+             "bjk": ["bjk"], "fb": ["fb"], "gs": ["gs"]}
+DARK_BTN = {"bjk": "#0b0b0d", "fb": "#0b1f4b", "batman": "#141414"}
+DATA_URI = re.compile(r'url\("data:image/svg\+xml,([^"]*)"\)')
+
+
+def theme_css(name, t):
+    out = []
+    decl = ";".join(f"{k}:{v}" for k, v in t["vars"].items())
+    out.append(f"[data-th={name}]{{{decl}}}")
+    for layer, role in ROLES.get(name, {}).items():
+        out.append(f"[data-th={name}] #deco .{layer}{{{ROLE_CSS[role]}}}")
+        if role == "sweep":
             out.append(f"body:not(.sweep-on)[data-th={name}] #deco .{layer}{{display:none!important}}")
-        out.append(t["extra"].strip())
-    for t, col in (("bjk", "#0b0b0d"), ("fb", "#0b1f4b"), ("batman", "#141414")):
-        out.append(f"[data-th={t}] .btn-primary,[data-th={t}] .st-nav .back,[data-th={t}] .st-nav button.on,[data-th={t}] .seg button.on,[data-th={t}] .slot.full .sn i,[data-th={t}] #editbar .btn-primary{{color:{col}}}")
-    out.append("body.noanim #deco *,body.noanim .knob,body.noanim .knob i,body.noanim .tp-brand{animation:none!important}")
-    OUT.write_text("\n".join(out) + "\n", "utf-8")
-    print(f"{OUT} yazıldı ({OUT.stat().st_size/1024:.0f} KB)")
+    for layer in SWEEP_LAYERS.get(name, ()):
+        out.append(f"body:not(.sweep-on)[data-th={name}] #deco .{layer}{{display:none!important}}")
+    out.append(t["extra"].strip())
+    if name in DARK_BTN:
+        c = DARK_BTN[name]
+        out.append(f"[data-th={name}] .btn-primary,[data-th={name}] .st-nav .back,[data-th={name}] .st-nav button.on,[data-th={name}] .seg button.on,[data-th={name}] .slot.full .sn i,[data-th={name}] #editbar .btn-primary{{color:{c}}}")
+    return "\n".join(out) + "\n"
+
+
+def main() -> None:
+    """themes.css: ortak + yalnızca TactPad (gömülü).
+    themes/<id>.css + themes/<id>/*.svg: indirilebilir temalar. Dokular CSS'e gömülmez, ayrı dosyadır
+    (iPhone Safari'de dev data-URI değerleri temanın tamamen yok sayılmasına yol açıyordu)."""
+    base = ["/* Otomatik üretildi: tools/build_themes.py — elle düzenlemeyin */", COMMON.strip(), theme_css("tactpad", THEMES["tactpad"]),
+            "body.noanim #deco *,body.noanim .knob,body.noanim .knob i,body.noanim .tp-brand{animation:none!important}"]
+    OUT.write_text("\n".join(base) + "\n", "utf-8")
+    print(f"{OUT.name}: {OUT.stat().st_size/1024:.0f} KB")
+    tdir = OUT.parent / "themes"
+    if tdir.exists():
+        shutil.rmtree(tdir)
+    tdir.mkdir()
+    index = {}
+    for name, t in THEMES.items():
+        if name == "tactpad":
+            continue
+        css = theme_css(name, t)
+        files = {}
+
+        def sub(m):
+            raw = unquote(m.group(1))
+            fn = hashlib.sha1(raw.encode()).hexdigest()[:10] + ".svg"
+            if fn not in files:
+                files[fn] = raw
+            return f'url("@T/{fn}")'
+        css = DATA_URI.sub(sub, css)
+        (tdir / name).mkdir()
+        for fn, raw in files.items():
+            (tdir / name / fn).write_text(raw, "utf-8")
+        (tdir / f"{name}.css").write_text(css, "utf-8")
+        total = len(css.encode()) + sum(len(r.encode()) for r in files.values())
+        ver = hashlib.sha1((css + "".join(sorted(files))).encode()).hexdigest()[:10]
+        index[name] = {"css": f"{name}.css", "files": sorted(files), "bytes": total, "v": ver, "pack": PACK_KEYS.get(name, [])}
+        print(f"  {name:9s} css {len(css)/1024:5.1f} KB  doku {len(files):2d} dosya  toplam {total/1024:6.1f} KB")
+    (tdir / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=1), "utf-8")
 
 
 if __name__ == "__main__":

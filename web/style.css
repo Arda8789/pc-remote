@@ -298,3 +298,32 @@ body.has-logo .tp-em{background-image:var(--custom-logo);filter:none}
 #fxsvg path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 #fxflash{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(80% 70% at 50% 10%,rgba(190,220,255,.35),rgba(190,220,255,.08) 60%,transparent)}
 body.fx-on[data-th=thor] #deco .a1,body.fx-on[data-th=thor] #deco .a2,body.fx-on[data-th=thor] #deco .a3{display:none!important}
+/* v6: tema mağazası */
+.th-card{cursor:pointer}
+.th-card.dl{background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--tc) 55%,#0d0e17),#0d0e17 80%)}
+.th-dlbox{position:relative;height:98px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:0 12px}
+.th-dlic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff}
+.th-dlic svg{width:18px;height:18px}
+.th-dlname{font-size:13px;letter-spacing:.06em;text-transform:uppercase;opacity:.9}
+.th-dlbox small{font-size:11px;color:rgba(255,255,255,.75)}
+.th-bar{position:absolute;left:12px;right:12px;bottom:10px;height:5px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;opacity:0;transition:opacity .2s}
+.th-bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--acc),var(--acc2));box-shadow:0 0 10px var(--acc);transition:width .25s ease}
+.th-card.busy .th-bar{opacity:1}
+.th-card.busy .th-dlic{animation:dlPulse 1s ease-in-out infinite}
+@keyframes dlPulse{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+.th-del{position:absolute;left:8px;top:8px;z-index:3;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:11px;line-height:22px;padding:0}
+.th-upd{color:var(--warn);font-weight:600}
+/* v6: dikey tutunca yan çevirme ekranı */
+#turn{position:fixed;inset:0;z-index:200;display:none;place-items:center;text-align:center;color:#fff;
+  background:radial-gradient(70% 50% at 50% 35%,rgba(91,140,255,.28),transparent 70%),radial-gradient(60% 50% at 50% 80%,rgba(176,92,255,.18),transparent 70%),#05060b}
+@media (orientation:portrait){body.pad-on #turn{display:grid}}
+.turn-box{display:flex;flex-direction:column;align-items:center;gap:14px}
+.turn-phone{position:relative;width:86px;height:150px;border-radius:22px;border:3px solid rgba(255,255,255,.9);box-shadow:0 0 0 6px rgba(127,168,255,.12),0 0 40px rgba(127,168,255,.35);display:grid;place-items:center;animation:turnIt 2.8s cubic-bezier(.6,0,.2,1) infinite;margin:26px 0}
+.turn-phone::before{content:"";position:absolute;top:8px;left:50%;width:22px;height:5px;margin-left:-11px;border-radius:9px;background:rgba(255,255,255,.6)}
+.turn-phone svg{width:58px;height:58px;color:#fff;filter:drop-shadow(0 0 10px rgba(127,168,255,.8));animation:turnLogo 2.8s cubic-bezier(.6,0,.2,1) infinite}
+.turn-ring{position:absolute;left:50%;top:50%;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;border:2px dashed rgba(127,168,255,.35);animation:tp-spin 8s linear infinite}
+.turn-box b{font-size:21px;letter-spacing:.01em}
+.turn-box small{color:rgba(200,210,240,.75);font-size:14px}
+.turn-brand{margin-top:18px;font-weight:700;letter-spacing:.42em;font-size:12px;color:rgba(255,255,255,.55)}
+@keyframes turnIt{0%,18%{transform:rotate(0)}48%,78%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@keyframes turnLogo{0%,18%{transform:rotate(0)}48%,78%{transform:rotate(90deg)}100%{transform:rotate(0)}}
