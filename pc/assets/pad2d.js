@@ -8,17 +8,17 @@
     ds4: {
       body: 'M150 70C190 62 290 62 330 70C372 74 400 84 418 112C440 150 458 218 456 252C454 282 418 292 398 270C384 254 372 230 356 218C330 204 150 204 124 218C108 230 96 254 82 270C62 292 26 282 24 252C22 218 40 150 62 112C80 84 108 74 150 70Z',
       plate: 'M146 80C200 72 280 72 334 80C372 86 394 108 400 138C388 168 352 182 330 192C290 186 190 186 150 192C128 182 92 168 80 138C86 108 108 86 146 80Z',
-      trigL: 'M114 66C112 30 130 10 160 8H196C212 8 216 22 210 38L198 66Z', trigR: 'M366 66C368 30 350 10 320 8H284C268 8 264 22 270 38L282 66Z',
-      bumpL: 'M92 90C98 62 122 46 152 44L210 42C220 42 222 52 214 56L152 70C128 74 108 82 92 90Z', bumpR: 'M388 90C382 62 358 46 328 44L270 42C260 42 258 52 266 56L328 70C352 74 372 82 388 90Z',
-      tl: [162, 26], tr: [318, 26], bl: [160, 58], br: [320, 58], tb: 60,
+      trigL: 'M88 74C90 46 112 34 142 33H176C188 33 192 42 188 54L180 70Z', trigR: 'M392 74C390 46 368 34 338 33H304C292 33 288 42 292 54L300 70Z',
+      bumpL: 'M70 100C78 74 106 58 150 56L190 55C198 55 200 63 194 66L150 70C120 72 96 84 82 104Z', bumpR: 'M410 100C402 74 374 58 330 56L290 55C282 55 280 63 286 66L330 70C360 72 384 84 398 104Z',
+      tl: [140, 50], tr: [340, 50], bl: [120, 72], br: [360, 72], tb: 70,
       dpad: [116, 134], face: [364, 134], sl: [190, 184], sr: [290, 184], home: [240, 168],
     },
     x360: {
       body: 'M150 74C190 64 290 64 330 74C380 80 408 96 424 130C444 172 454 226 448 254C442 284 408 290 390 268C376 252 366 236 350 226C326 214 154 214 130 226C114 236 104 252 90 268C72 290 38 284 32 254C26 226 36 172 56 130C72 96 100 80 150 74Z',
       plate: null,
-      trigL: 'M112 72C110 36 126 16 154 14H194C208 14 212 26 206 42L192 72Z', trigR: 'M368 72C370 36 354 16 326 14H286C272 14 268 26 274 42L288 72Z',
-      bumpL: 'M84 98C90 70 114 54 150 52L214 50C224 50 226 60 218 63L152 76C126 80 100 90 84 98Z', bumpR: 'M396 98C390 70 366 54 330 52L266 50C256 50 254 60 262 63L328 76C354 80 380 90 396 98Z',
-      tl: [156, 32], tr: [324, 32], bl: [158, 64], br: [322, 64], tb: 64,
+      trigL: 'M88 74C90 46 112 34 142 33H176C188 33 192 42 188 54L180 70Z', trigR: 'M392 74C390 46 368 34 338 33H304C292 33 288 42 292 54L300 70Z',
+      bumpL: 'M70 100C78 74 106 58 150 56L190 55C198 55 200 63 194 66L150 70C120 72 96 84 82 104Z', bumpR: 'M410 100C402 74 374 58 330 56L290 55C282 55 280 63 286 66L330 70C360 72 384 84 398 104Z',
+      tl: [140, 50], tr: [340, 50], bl: [120, 72], br: [360, 72], tb: 70, dy: 6,
       dpad: [188, 186], face: [350, 130], sl: [134, 130], sr: [292, 186], home: [240, 102],
     },
   };
@@ -114,7 +114,7 @@
         ${btn(274, 136, 6.5, 7, `<path d="M270.6 134h6.8M270.6 136h6.8M270.6 138h6.8" stroke="#fff" stroke-opacity=".6" stroke-width=".9"/>`)}
         <g data-b="15" class="b"><rect x="233" y="150" width="14" height="7" rx="3.5" fill="url(#${i}btn)"/><rect class="lit" x="233" y="150" width="14" height="7" rx="3.5" fill="var(--pc)"/></g>
         <text x="240" y="178" class="brand">TACTPAD</text>`;
-      return `<svg viewBox="0 0 480 300" class="pad2d ${this.kind}">
+      return `<svg viewBox="8 22 464 276" class="pad2d ${this.kind}">
 <defs>
   <linearGradient id="${i}body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${ps ? '#30354a' : '#2c3140'}"/><stop offset=".5" stop-color="${ps ? '#1b1e2b' : '#1a1d27'}"/><stop offset="1" stop-color="#0c0d14"/></linearGradient>
   <linearGradient id="${i}plate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3e445c"/><stop offset="1" stop-color="#20232f"/></linearGradient>
@@ -136,13 +136,15 @@
   <filter id="${i}shadow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
 </defs>
 <ellipse cx="240" cy="284" rx="190" ry="12" fill="#000" opacity=".6" filter="url(#${i}shadow)"/>
+<g transform="translate(0 ${d.dy || 0})">
 <!-- tetikler (arkada) -->
-<g data-b="LT" class="b sh"><path d="${d.trigL}" fill="url(#${i}trig)"/><rect data-t="l" class="tfill" x="100" y="0" width="120" height="0" fill="var(--pc)" clip-path="url(#${i}ctl)"/><path d="${d.trigL}" fill="none" stroke="url(#${i}edge)"/></g>
-<g data-b="RT" class="b sh"><path d="${d.trigR}" fill="url(#${i}trig)"/><rect data-t="r" class="tfill" x="260" y="0" width="120" height="0" fill="var(--pc)" clip-path="url(#${i}ctr)"/><path d="${d.trigR}" fill="none" stroke="url(#${i}edge)"/></g>
+<g data-b="LT" class="b sh"><path d="${d.trigL}" fill="url(#${i}trig)"/><rect data-t="l" class="tfill" x="80" y="0" width="120" height="0" fill="var(--pc)" clip-path="url(#${i}ctl)"/><path d="${d.trigL}" fill="none" stroke="url(#${i}edge)"/></g>
+<g data-b="RT" class="b sh"><path d="${d.trigR}" fill="url(#${i}trig)"/><rect data-t="r" class="tfill" x="280" y="0" width="120" height="0" fill="var(--pc)" clip-path="url(#${i}ctr)"/><path d="${d.trigR}" fill="none" stroke="url(#${i}edge)"/></g>
 ${lbl(d.tl, shoulderLabels[0])}${lbl(d.tr, shoulderLabels[1])}
 <!-- omuz tuşları -->
 <g data-b="4" class="b sh"><path d="${d.bumpL}" fill="url(#${i}bump)"/><path class="lit" d="${d.bumpL}" fill="var(--pc)"/><path d="${d.bumpL}" fill="none" stroke="url(#${i}edge)"/></g>
 <g data-b="5" class="b sh"><path d="${d.bumpR}" fill="url(#${i}bump)"/><path class="lit" d="${d.bumpR}" fill="var(--pc)"/><path d="${d.bumpR}" fill="none" stroke="url(#${i}edge)"/></g>
+</g>
 <!-- gövde -->
 <path d="${d.body}" fill="url(#${i}body)"/>
 <g clip-path="url(#${i}clip)">
@@ -151,7 +153,7 @@ ${lbl(d.tl, shoulderLabels[0])}${lbl(d.tr, shoulderLabels[1])}
   <path d="${d.body}" fill="url(#${i}gloss)"/>
 </g>
 <path d="${d.body}" fill="none" stroke="url(#${i}edge)" stroke-width="1.4"/>
-${lbl(d.bl, shoulderLabels[2])}${lbl(d.br, shoulderLabels[3])}
+<g transform="translate(0 ${d.dy || 0})">${lbl(d.bl, shoulderLabels[2])}${lbl(d.br, shoulderLabels[3])}</g>
 ${center}
 ${dpad}
 ${face}
@@ -167,7 +169,7 @@ ${stick('l', d.sl, 8)}${stick('r', d.sr, 9)}
       const m = (v) => (v / 32767 * 8).toFixed(2);
       this.sl.setAttribute('transform', `translate(${m(x.lx)} ${m(-x.ly)})`);
       this.sr.setAttribute('transform', `translate(${m(x.rx)} ${m(-x.ry)})`);
-      const th = (v) => 56 * v / 255, tb = this.tb;
+      const th = (v) => 42 * v / 255, tb = this.tb;
       this.tl.setAttribute('y', tb - th(x.lt)); this.tl.setAttribute('height', th(x.lt));
       this.tr.setAttribute('y', tb - th(x.rt)); this.tr.setAttribute('height', th(x.rt));
       const r = Math.max(x.rumble ? x.rumble[0] : 0, x.rumble ? x.rumble[1] : 0) / 255;

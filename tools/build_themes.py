@@ -307,230 +307,544 @@ def knurl(op=.10):
 KNURL_MASK = "[data-th={t}] .knob i{{-webkit-mask:radial-gradient(circle,transparent 70%,#000 72% 100%);mask:radial-gradient(circle,transparent 70%,#000 72% 100%)}}"
 VIGN = "radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.6))"
 
-# ------------------------------------------------------------------ TEMALAR (premium)
+# ------------------------------------------------------------------ AMBLEMLER (özgün, geometrik / low-poly)
+# Resmi logo değildir; her biri konuyu çağrıştıran özgün çizimdir.
+
+def poly(pts, fill, op=1):
+    return f"<path d='M{'L'.join(f'{x} {y}' for x, y in pts)}Z' fill='{fill}' fill-opacity='{op}'/>"
+
+
+def em_eagle(c="#fff", eye="#000"):
+    f = [((20, 95), (18, 55), (40, 60), .62), ((18, 55), (35, 28), (40, 60), .9), ((35, 28), (58, 26), (40, 60), 1),
+         ((58, 26), (70, 32), (55, 50), (40, 60), .82), ((40, 60), (55, 50), (62, 70), .7), ((20, 95), (40, 60), (62, 70), (52, 95), .55),
+         ((70, 32), (78, 38), (96, 52), (74, 50), 1), ((74, 50), (96, 52), (86, 58), (74, 56), .72), ((55, 50), (70, 32), (74, 50), (74, 56), .86),
+         ((18, 55), (6, 62), (20, 66), .7), ((20, 68), (8, 78), (22, 80), .6), ((22, 82), (12, 92), (26, 92), .5)]
+    body = "".join(poly(p[:-1], c, p[-1]) for p in f)
+    body += f"<path d='M62 35L71 37L65 41Z' fill='{eye}'/><path d='M57 31L73 33' stroke='{eye}' stroke-width='2' stroke-linecap='round' stroke-opacity='.8'/>"
+    return body
+
+
+def em_canary(c="#ffd21f", dark="#0b1f4b", beak="#f29b00"):
+    f = [((22, 34), (30, 22), (44, 24), (48, 36), 1), ((22, 34), (48, 36), (40, 46), (26, 44), .86), ((26, 44), (40, 46), (48, 36), (50, 62), (36, 62), .8),
+         ((48, 36), (70, 44), (78, 62), (50, 62), .95), ((50, 46), (76, 52), (84, 70), (56, 64), .68), ((36, 62), (50, 62), (66, 72), (46, 76), .75),
+         ((76, 62), (96, 82), (88, 86), (70, 70), .62)]
+    body = "".join(poly(p[:-1], c, p[-1]) for p in f)
+    body += poly(((10, 36), (22, 30), (23, 41)), beak) + f"<circle cx='32' cy='32' r='2.6' fill='{dark}'/>"
+    body += f"<path d='M47 76L45 88M56 76L56 88M28 90H82' stroke='{dark}' stroke-width='2.4' stroke-linecap='round'/>"
+    return body
+
+
+def em_lion(face="#fdb912", mane="#c8102e", dark="#3b0a10"):
+    b = ""
+    for i in range(14):
+        a0, a1 = (i / 14) * 2 * math.pi, ((i + 1) / 14) * 2 * math.pi
+        am = (a0 + a1) / 2
+        p = ((50 + 27 * math.cos(a0), 52 + 27 * math.sin(a0)), (50 + 47 * math.cos(am), 52 + 47 * math.sin(am)), (50 + 27 * math.cos(a1), 52 + 27 * math.sin(a1)))
+        b += poly([(round(x, 1), round(y, 1)) for x, y in p], mane if i % 2 else face, .92 if i % 2 else .75)
+    f = [((38, 30), (62, 30), (50, 42), 1), ((38, 30), (50, 42), (32, 48), .85), ((62, 30), (68, 48), (50, 42), .85),
+         ((32, 48), (50, 42), (44, 60), (36, 66), .75), ((68, 48), (64, 66), (56, 60), (50, 42), .75), ((44, 60), (56, 60), (64, 66), (50, 78), (36, 66), .9)]
+    b += "".join(poly(p[:-1], face, p[-1]) for p in f)
+    b += poly(((34, 28), (38, 18), (44, 30)), face, .8) + poly(((66, 28), (62, 18), (56, 30)), face, .8)
+    b += poly(((46, 56), (54, 56), (50, 62)), dark) + poly(((39, 45), (46, 43), (45, 47)), dark) + poly(((61, 45), (54, 43), (55, 47)), dark)
+    b += f"<path d='M50 62V67M50 67L45 70M50 67L55 70' stroke='{dark}' stroke-width='1.6' stroke-linecap='round'/>"
+    return b
+
+
+def em_spider(c="#000"):
+    legs = ""
+    for s in (-1, 1):
+        for (a, b2, c2) in (((6, 32), (22, 20), (30, 4)), ((7, 36), (26, 30), (40, 18)), ((7, 42), (26, 50), (40, 64)), ((6, 46), (22, 62), (28, 84))):
+            pts = [(50 + s * a[0], a[1]), (50 + s * b2[0], b2[1]), (50 + s * c2[0], c2[1])]
+            legs += f"<path d='M{pts[0][0]} {pts[0][1]}L{pts[1][0]} {pts[1][1]}L{pts[2][0]} {pts[2][1]}' fill='none' stroke='{c}' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>"
+    return legs + f"<ellipse cx='50' cy='38' rx='7.5' ry='9' fill='{c}'/><circle cx='50' cy='26' r='4.6' fill='{c}'/><ellipse cx='50' cy='60' rx='9.5' ry='15' fill='{c}'/>"
+
+
+def em_reactor(c="#8ff0ff"):
+    b = f"<circle cx='50' cy='50' r='44' fill='none' stroke='{c}' stroke-width='3' stroke-opacity='.55'/>"
+    b += f"<circle cx='50' cy='50' r='36' fill='none' stroke='{c}' stroke-width='7' stroke-dasharray='15.6 3' stroke-opacity='.8'/>"
+    b += f"<circle cx='50' cy='50' r='24' fill='none' stroke='{c}' stroke-width='2' stroke-opacity='.7'/>"
+    b += f"<circle cx='50' cy='50' r='14' fill='{c}' fill-opacity='.95'/><circle cx='50' cy='50' r='7' fill='#fff'/>"
+    return b
+
+
+def em_gamma(c="#9dff4a"):
+    hexp = " ".join(f"{50 + 44 * math.cos(math.radians(60 * i - 90)):.1f},{50 + 44 * math.sin(math.radians(60 * i - 90)):.1f}" for i in range(6))
+    hexi = " ".join(f"{50 + 36 * math.cos(math.radians(60 * i - 90)):.1f},{50 + 36 * math.sin(math.radians(60 * i - 90)):.1f}" for i in range(6))
+    return (f"<polygon points='{hexp}' fill='none' stroke='{c}' stroke-width='4' stroke-linejoin='round'/>"
+            f"<polygon points='{hexi}' fill='{c}' fill-opacity='.12' stroke='{c}' stroke-opacity='.45' stroke-width='1.5'/>"
+            f"<path d='M30 34Q40 30 47 44L54 64Q57 74 52 80Q46 82 47 72L55 48Q62 32 72 34' fill='none' stroke='{c}' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/>")
+
+
+def em_hammer(c="#d8e2f0", wrap="#7a4a2a", glow="#8fd0ff"):
+    return (f"<path d='M24 18H76L80 24V42L76 48H24L20 42V24Z' fill='{c}'/>"
+            f"<path d='M24 18H76L72 25H28Z' fill='#fff' fill-opacity='.55'/><path d='M28 41H72L76 48H24Z' fill='#000' fill-opacity='.25'/>"
+            f"<path d='M36 25V41M64 25V41' stroke='#000' stroke-opacity='.18' stroke-width='2'/>"
+            f"<rect x='45' y='48' width='10' height='38' rx='2' fill='{wrap}'/>"
+            + "".join(f"<path d='M45 {52 + k * 6}L55 {55 + k * 6}' stroke='#000' stroke-opacity='.35' stroke-width='1.6'/>" for k in range(5))
+            + f"<circle cx='50' cy='91' r='4.5' fill='none' stroke='{c}' stroke-width='2.4'/>"
+            f"<path d='M50 18L46 8M50 18L56 6' stroke='{glow}' stroke-width='1.6' stroke-linecap='round' stroke-opacity='.8'/>")
+
+
+def em_bat(c="#000"):
+    return (f"<path d='M50 36L46 27L44 37C35 35 24 31 6 33C15 39 17 47 15 54C21 49 28 51 32 57C34 51 40 51 44 55C46 59 48 63 50 68C52 63 54 59 56 55C60 51 66 51 68 57C72 51 79 49 85 54C83 47 85 39 94 33C76 31 65 35 56 37L54 27Z' fill='{c}'/>")
+
+
+def em_diamond(c="#fff", tint="#ffd1ec"):
+    return (poly(((24, 36), (38, 22), (62, 22), (76, 36)), c, .95) + poly(((24, 36), (76, 36), (50, 84)), tint, .9)
+            + poly(((38, 22), (44, 36), (50, 22)), "#fff", .8) + poly(((62, 22), (56, 36), (50, 22)), "#fff", .65)
+            + poly(((24, 36), (44, 36), (50, 84)), "#fff", .35) + poly(((76, 36), (56, 36), (50, 84)), "#000", .08)
+            + f"<path d='M84 14L86 20L92 22L86 24L84 30L82 24L76 22L82 20Z' fill='#fff'/><path d='M14 62L15.5 66L19.5 67.5L15.5 69L14 73L12.5 69L8.5 67.5L12.5 66Z' fill='#fff' fill-opacity='.85'/>")
+
+
+def em_tactpad(a="#7fd8ff", b="#a98bff", c="#ff8bd8"):
+    return (f"<defs><linearGradient id='t' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='{a}'/><stop offset='.55' stop-color='{b}'/><stop offset='1' stop-color='{c}'/></linearGradient></defs>"
+            "<path d='M30 30H70C82 30 89 38 91 50L93 62C94 72 84 77 77 70L70 63H30L23 70C16 77 6 72 7 62L9 50C11 38 18 30 30 30Z' fill='url(#t)'/>"
+            "<path d='M26 41V55M19 48H33' stroke='#0b0d1c' stroke-width='4.2' stroke-linecap='round'/>"
+            "<circle cx='74' cy='42' r='3.3' fill='#0b0d1c'/><circle cx='74' cy='54' r='3.3' fill='#0b0d1c'/><circle cx='68' cy='48' r='3.3' fill='#0b0d1c'/><circle cx='80' cy='48' r='3.3' fill='#0b0d1c'/>"
+            "<rect x='44' y='46' width='12' height='4.4' rx='2.2' fill='#0b0d1c'/>")
+
+
+def E(body, glow=None, op=1.0):
+    g = (f"<filter id='f' x='-30%' y='-30%' width='160%' height='160%'><feGaussianBlur stdDeviation='3' result='b'/>"
+         f"<feMerge><feMergeNode in='b'/><feMergeNode in='SourceGraphic'/></feMerge></filter><g filter='url(#f)' opacity='{op}'>{body}</g>") if glow else f"<g opacity='{op}'>{body}</g>"
+    return svg(g, "0 0 100 100")
+
+
+def dots(col, n=40, rmin=.8, rmax=2.4, seed=1, tile=420, opmax=.9):
+    random.seed(seed)
+    b = "".join(f"<circle cx='{random.uniform(0, tile):.0f}' cy='{random.uniform(0, tile):.0f}' r='{random.uniform(rmin, rmax):.1f}' fill='{col}' fill-opacity='{random.uniform(.25, opmax):.2f}'/>" for _ in range(n))
+    return svg(b, f"0 0 {tile} {tile}")
+
+
+def hearts(n=14, seed=2, tile=420):
+    random.seed(seed)
+    h = "M0 6C0 0 8-2 10 4 12-2 20 0 20 6 20 13 10 19 10 19S0 13 0 6Z"
+    b = "".join(f"<path transform='translate({random.uniform(0, tile):.0f} {random.uniform(0, tile):.0f}) scale({random.uniform(.4, 1):.2f})' d='{h}' fill='#fff' fill-opacity='{random.uniform(.12, .4):.2f}'/>" for _ in range(n))
+    b += "".join(f"<circle cx='{random.uniform(0, tile):.0f}' cy='{random.uniform(0, tile):.0f}' r='{random.uniform(3, 9):.0f}' fill='none' stroke='#fff' stroke-opacity='{random.uniform(.15, .4):.2f}' stroke-width='1.2'/>" for _ in range(10))
+    return svg(b, f"0 0 {tile} {tile}")
+
+
+def stripes(c1, c2, w=26, ang=0, op=1):
+    return f"repeating-linear-gradient({90 + ang}deg,{c1} 0 {w}px,{c2} {w}px {w * 2}px)"
+
+
+def beam(col):
+    return f"conic-gradient(from 168deg at 50% 100%,transparent 0deg,{col} 10deg,{col} 14deg,transparent 24deg)"
+
+
+SWEEP = "linear-gradient(105deg,transparent 0 40%,rgba(255,255,255,.10) 47%,rgba(255,255,255,.22) 50%,rgba(255,255,255,.10) 53%,transparent 60% 100%)"
+
+# Ortak animasyonlar (yalnızca transform/opacity: iPhone'da akıcı)
+COMMON = """
+@keyframes tp-rise{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-420px,0)}}
+@keyframes tp-sweep{0%,55%{transform:translate3d(-120%,0,0)}85%,100%{transform:translate3d(120%,0,0)}}
+@keyframes tp-breathe{0%,100%{transform:scale(1);opacity:var(--em-op)}50%{transform:scale(1.06);opacity:calc(var(--em-op)*1.6)}}
+@keyframes tp-ripple{0%{transform:scale(.25);opacity:.7}80%,100%{transform:scale(1.5);opacity:0}}
+@keyframes tp-spin{to{transform:rotate(360deg)}}
+@keyframes tp-spinr{to{transform:rotate(-360deg)}}
+@keyframes tp-pulse{0%,100%{opacity:.45}50%{opacity:1}}
+@keyframes tp-drift{from{transform:translate3d(-4%,0,0)}to{transform:translate3d(4%,0,0)}}
+@keyframes tp-fly{from{transform:translate3d(-60%,0,0)}to{transform:translate3d(160%,-12%,0)}}
+@keyframes tp-beamL{0%,100%{transform:rotate(-28deg)}50%{transform:rotate(6deg)}}
+@keyframes tp-beamR{0%,100%{transform:rotate(26deg)}50%{transform:rotate(-8deg)}}
+@keyframes tp-flash{0%,100%{opacity:0}2%{opacity:1}4%{opacity:.15}6.5%{opacity:.9}10%{opacity:0}}
+@keyframes tp-rain{from{transform:translate3d(0,0,0)}to{transform:translate3d(-60px,240px,0)}}
+@keyframes tp-flicker{0%,100%{opacity:.55}20%{opacity:.85}35%{opacity:.6}55%{opacity:1}75%{opacity:.7}}
+#deco .a{display:none;position:absolute;pointer-events:none;will-change:transform,opacity}
+#deco .em{position:absolute;left:50%;top:52%;width:min(46vh,46vw);height:min(46vh,46vw);margin:calc(min(46vh,46vw)/-2) 0 0 calc(min(46vh,46vw)/-2);background:var(--emblem) center/contain no-repeat;opacity:var(--em-op,.1);animation:tp-breathe 6s ease-in-out infinite;will-change:transform,opacity}
+body.has-logo #deco .em{background-image:var(--custom-logo)}
+"""
 
 THEMES = {}
 
-THEMES["tactpad"] = dict(vars={
-    "--bg": "radial-gradient(90% 70% at 50% -25%,#161c42 0%,transparent 62%),radial-gradient(55% 60% at 105% 105%,#1b1035 0%,transparent 62%),radial-gradient(50% 50% at -5% 105%,#06222e 0%,transparent 60%),#04050a",
-    "--deco1": "radial-gradient(38% 50% at 25% 38%,rgba(70,120,255,.16),transparent 70%),radial-gradient(34% 46% at 76% 60%,rgba(150,90,255,.14),transparent 70%),radial-gradient(30% 40% at 52% 108%,rgba(0,210,255,.10),transparent 70%)",
-    "--deco2": grain(.05),
-    "--deco3": f"{tactpad_lines()} center/cover no-repeat,{VIGN}",
-    "--acc": "#6d8dff", "--acc2": "#a074ff",
+
+def T(name, vars, extra):
+    THEMES[name] = dict(vars=vars, extra=extra)
+
+
+# ---------------- TactPad Original: neon obsidyen, canlı aurora
+T("tactpad", {
+    "--bg": "radial-gradient(90% 70% at 50% -25%,#1d2660 0%,transparent 62%),radial-gradient(55% 60% at 105% 105%,#2a1350 0%,transparent 62%),radial-gradient(50% 50% at -5% 105%,#07324a 0%,transparent 60%),#05060e",
+    "--deco1": "radial-gradient(38% 50% at 25% 38%,rgba(60,130,255,.34),transparent 70%),radial-gradient(34% 46% at 76% 60%,rgba(170,90,255,.30),transparent 70%),radial-gradient(30% 40% at 52% 108%,rgba(0,220,255,.22),transparent 70%),radial-gradient(22% 30% at 90% 8%,rgba(255,90,200,.18),transparent 70%)",
+    "--deco2": grain(.045), "--deco3": f"{tactpad_lines()} center/cover no-repeat",
+    "--emblem": E(em_tactpad(), True), "--em-op": ".06",
+    "--acc": "#6d8dff", "--acc2": "#b074ff",
     "--disp": "'SF Pro Display',-apple-system,'Segoe UI',sans-serif",
-    "--c-bg": "linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.012)),rgba(12,14,28,.78)",
-    "--c-bd": "rgba(255,255,255,.085)", "--c-fg": "rgba(232,237,255,.92)",
-    "--c-sh": "inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(0,0,0,.5),0 14px 30px rgba(0,0,0,.55)",
-    "--c-on": "linear-gradient(180deg,rgba(120,150,255,.26),rgba(150,110,255,.12)),rgba(16,18,36,.9)", "--c-on-bd": "rgba(160,185,255,.55)", "--glow": "rgba(105,140,255,.42)",
-    "--sh-bg": "linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.015)),rgba(14,16,32,.82)",
-    "--tp-bg": "linear-gradient(135deg,rgba(255,255,255,.07),transparent 38%),linear-gradient(180deg,rgba(18,22,44,.85),rgba(8,10,22,.9))", "--tp-fg": "rgba(220,228,255,.9)",
-    "--ring": "radial-gradient(circle,rgba(255,255,255,.012) 56%,rgba(120,150,255,.07) 69%,transparent 70.5%),conic-gradient(from 200deg,rgba(110,170,255,.10),rgba(160,110,255,.02),rgba(110,170,255,.10))", "--ring-bd": "rgba(150,170,255,.14)",
-    "--knob": "radial-gradient(circle at 50% 30%,#3a4166 0%,#1e2238 55%,#11131f 100%)", "--knob-on": "radial-gradient(circle at 50% 38%,#3b4796 0%,#1d2150 62%,#10122a 100%)",
-    "--knob-deco": knurl(.07), "--knob-bd": "rgba(255,255,255,.12)",
-    "--fy": "#74e2cf", "--fbb": "#ff8297", "--fa": "#93b3ff", "--fx": "#e7a7e0",
-    "--sym-fx": "drop-shadow(0 0 2px currentColor)",
-    "--muted": "rgba(170,180,210,.7)", "--menu-bg": "rgba(8,10,20,.72)",
-}, extra=KNURL_MASK.format(t="tactpad") + """
-[data-th=tactpad] #deco .d1{animation:tp-aurora 26s ease-in-out infinite alternate}
-@keyframes tp-aurora{0%{transform:translate(0,0) scale(1)}50%{transform:translate(3%,-2%) scale(1.08)}100%{transform:translate(-3%,2%) scale(1.04)}}
-[data-th=tactpad] .tp-brand{background:linear-gradient(90deg,#9fdcff,#b9a4ff 55%,#f0b6e6);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
-[data-th=tactpad] .stick.live .ring{box-shadow:0 0 calc(var(--k)*6) rgba(105,140,255,.25),inset 0 0 calc(var(--k)*6) rgba(0,0,0,.5)}
+    "--c-bg": "linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.015)),rgba(14,16,34,.72)",
+    "--c-bd": "rgba(150,175,255,.16)", "--c-fg": "rgba(236,240,255,.95)",
+    "--c-sh": "inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(0,0,0,.5),0 14px 30px rgba(0,0,0,.5)",
+    "--c-on": "linear-gradient(180deg,rgba(110,150,255,.45),rgba(170,110,255,.25)),rgba(16,18,40,.9)", "--c-on-bd": "rgba(170,195,255,.8)", "--glow": "rgba(110,150,255,.6)",
+    "--sh-bg": "linear-gradient(180deg,rgba(130,160,255,.22),rgba(255,255,255,.02)),rgba(14,16,34,.8)",
+    "--tp-bg": "linear-gradient(135deg,rgba(255,255,255,.08),transparent 38%),linear-gradient(180deg,rgba(22,26,56,.85),rgba(10,12,28,.9))", "--tp-fg": "#e6ebff",
+    "--ring": "radial-gradient(circle,rgba(255,255,255,.012) 56%,rgba(120,150,255,.09) 69%,transparent 70.5%),conic-gradient(from 200deg,rgba(110,170,255,.16),rgba(170,110,255,.04),rgba(110,170,255,.16))", "--ring-bd": "rgba(150,170,255,.2)",
+    "--knob": "radial-gradient(circle at 50% 30%,#46508a 0%,#232850 55%,#13152b 100%)", "--knob-on": "radial-gradient(circle at 50% 30%,#7f95ff 0%,#3b3fa0 60%,#1b1d48 100%)",
+    "--knob-deco": knurl(.08), "--knob-bd": "rgba(170,190,255,.25)",
+    "--fy": "#5ff0d6", "--fbb": "#ff7a94", "--fa": "#8fb0ff", "--fx": "#f09ae6",
+    "--sym-fx": "drop-shadow(0 0 3px currentColor)",
+    "--muted": "rgba(180,190,225,.75)", "--menu-bg": "rgba(8,10,24,.72)",
+}, KNURL_MASK.format(t="tactpad") + f"""
+[data-th=tactpad] #deco .d1{{animation:tp-aurora 16s ease-in-out infinite alternate}}
+@keyframes tp-aurora{{0%{{transform:translate(0,0) scale(1) rotate(0)}}50%{{transform:translate(4%,-3%) scale(1.12) rotate(4deg)}}100%{{transform:translate(-4%,3%) scale(1.06) rotate(-3deg)}}}}
+[data-th=tactpad] #deco .a1{{display:block;background:{dots('#9fd4ff', 34, .7, 1.8, 3)} 0 0/420px 420px}}
+[data-th=tactpad] #deco .a1{{animation-duration:22s}}
+[data-th=tactpad] #deco .a2{{display:block}}
+[data-th=tactpad] .tp-brand{{background:linear-gradient(90deg,#9fdcff,#c3a8ff 50%,#ffb6e6,#9fdcff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:tp-shine 6s linear infinite}}
+@keyframes tp-shine{{to{{background-position:200% 0}}}}
+[data-th=tactpad] .stick.live .ring{{box-shadow:0 0 calc(var(--k)*7) rgba(110,150,255,.45),inset 0 0 calc(var(--k)*6) rgba(0,0,0,.5)}}
 """)
 
-THEMES["spider"] = dict(vars={
-    "--bg": "radial-gradient(70% 80% at 15% 10%,rgba(150,15,35,.55),transparent 65%),radial-gradient(70% 80% at 92% 95%,rgba(20,40,110,.55),transparent 65%),linear-gradient(125deg,#2a050c 0%,#1a040a 45%,#080b1d 60%,#05081a 100%)",
-    "--deco1": emboss_web(.55, .09) + f",{web_corner('#000', 1.4, .5)} right bottom/58% auto no-repeat",
-    "--deco2": f"{hexmicro('#000', .5, 1.4)} 0 0/9px 15.6px",
-    "--deco3": f"{grain(.05)},{VIGN}",
-    "--acc": "#d42a3c", "--acc2": "#2a4fb8",
+# ---------------- Spider-Man: kırmızı-mavi örgü, ağ, örümcek hissi dalgaları
+T("spider", {
+    "--bg": "radial-gradient(70% 85% at 12% 10%,rgba(235,30,55,.75),transparent 62%),radial-gradient(70% 85% at 92% 95%,rgba(35,75,200,.75),transparent 62%),linear-gradient(122deg,#9c0d22 0%,#6a0818 44%,#13256e 58%,#0b1a55 100%)",
+    "--deco1": emboss_web(.5, .12, "#ffb3bd") + f",{web_corner('#000', 1.4, .45)} right bottom/58% auto no-repeat",
+    "--deco2": f"{hexmicro('#000', .45, 1.4)} 0 0/9px 15.6px",
+    "--deco3": f"{grain(.04)},radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.45))",
+    "--emblem": E(em_spider("#0a0208")), "--em-op": ".22",
+    "--acc": "#e8283f", "--acc2": "#2f5be0",
     "--disp": "'Avenir Next','SF Pro Display','Segoe UI',sans-serif",
-    "--c-bg": f"{hexmicro('#000', .45, 1.3)} 0 0/6px 10.4px,linear-gradient(180deg,rgba(255,255,255,.08),transparent 45%),linear-gradient(180deg,#5a0c18,#33060e)",
-    "--c-bd": "rgba(0,0,0,.65)", "--c-fg": "rgba(255,225,228,.92)",
-    "--c-sh": "inset 0 1px 0 rgba(255,150,160,.16),inset 0 -2px 4px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.03),0 12px 26px rgba(0,0,0,.6)",
-    "--c-on": f"{hexmicro('#000', .4, 1.3)} 0 0/6px 10.4px,linear-gradient(180deg,#8a1626,#561019)", "--c-on-bd": "rgba(255,140,150,.55)", "--glow": "rgba(230,50,70,.45)",
-    "--sh-bg": f"{hexmicro('#000', .45, 1.3)} 0 0/6px 10.4px,linear-gradient(180deg,rgba(255,255,255,.08),transparent 50%),linear-gradient(180deg,#14214e,#0a1230)",
-    "--tp-bg": f"{web_corner('#000', 1.4, .55)} left top/62% auto no-repeat,{hexmicro('#000', .4, 1.3)} 0 0/6px 10.4px,linear-gradient(180deg,#121d46,#080e28)", "--tp-fg": "rgba(235,240,255,.85)",
-    "--dp-bg": f"{hexmicro('#000', .45, 1.3)} 0 0/6px 10.4px,linear-gradient(180deg,#14214e,#0a1230)", "--arrow": "rgba(220,230,255,.7)",
-    "--fb-bg": "radial-gradient(120% 80% at 50% 0%,rgba(255,255,255,.95),rgba(255,255,255,0) 55%),radial-gradient(circle at 50% 60%,#e8ecf3 0%,#b9c0ce 70%,#8c94a6 100%)",
-    "--ring": f"{web_circle('#7f95d8', .7, .22)} center/100% no-repeat,radial-gradient(circle,#0b1433,#070c22)", "--ring-bd": "rgba(0,0,0,.7)",
-    "--knob": f"{web_circle('#000', .9, .55)} center/115% no-repeat,radial-gradient(circle at 50% 35%,#6e1020,#3a0710 75%)",
-    "--knob-on": f"{web_circle('#000', .9, .55)} center/115% no-repeat,radial-gradient(circle at 50% 35%,#a01a2e,#5a0c18 75%)",
-    "--knob-bd": "rgba(0,0,0,.8)",
-    "--fy": "#1b0a12", "--fbb": "#1b0a12", "--fa": "#1b0a12", "--fx": "#1b0a12",
-    "--muted": "rgba(240,200,206,.6)", "--menu-bg": "rgba(6,8,22,.75)",
-}, extra="""
-[data-th=spider] .fb{border:1.5px solid #050507;box-shadow:inset 0 -2px 3px rgba(0,0,0,.25),0 0 0 2px rgba(255,255,255,.05),0 10px 22px rgba(0,0,0,.6)}
-[data-th=spider] .fb.on{filter:brightness(.92);box-shadow:0 0 calc(var(--k)*5) rgba(255,255,255,.35)}
-[data-th=spider] #deco .d2{-webkit-mask:linear-gradient(125deg,#000 20%,transparent 50%,#000 85%);mask:linear-gradient(125deg,#000 20%,transparent 50%,#000 85%);opacity:.7}
+    "--c-bg": f"{hexmicro('#000', .4, 1.3)} 0 0/6px 10.4px,linear-gradient(180deg,rgba(255,255,255,.14),transparent 45%),linear-gradient(180deg,#c8172e,#7d0a1a)",
+    "--c-bd": "rgba(0,0,0,.7)", "--c-fg": "#fff",
+    "--c-sh": "inset 0 1px 0 rgba(255,170,180,.35),inset 0 -2px 4px rgba(0,0,0,.45),0 12px 26px rgba(0,0,0,.5)",
+    "--c-on": f"{hexmicro('#000', .35, 1.3)} 0 0/6px 10.4px,linear-gradient(180deg,#ff3d55,#c8172e)", "--c-on-bd": "#fff", "--glow": "rgba(255,255,255,.75)",
+    "--sh-bg": f"{hexmicro('#000', .4, 1.3)} 0 0/6px 10.4px,linear-gradient(180deg,rgba(255,255,255,.14),transparent 50%),linear-gradient(180deg,#2a52d0,#14297a)",
+    "--tp-bg": f"{web_corner('#000', 1.4, .5)} left top/62% auto no-repeat,{hexmicro('#000', .35, 1.3)} 0 0/6px 10.4px,linear-gradient(180deg,#2448bd,#112468)", "--tp-fg": "#fff",
+    "--dp-bg": f"{hexmicro('#000', .4, 1.3)} 0 0/6px 10.4px,linear-gradient(180deg,#2a52d0,#14297a)", "--arrow": "#fff",
+    "--fb-bg": "radial-gradient(120% 80% at 50% 0%,rgba(255,255,255,1),rgba(255,255,255,0) 55%),radial-gradient(circle at 50% 60%,#f1f4f9 0%,#c4cad7 70%,#959eb0 100%)",
+    "--ring": f"{web_circle('#9fb4ff', .8, .4)} center/100% no-repeat,radial-gradient(circle,#13256e,#0a1648)", "--ring-bd": "rgba(0,0,0,.7)",
+    "--knob": f"{web_circle('#000', .9, .6)} center/115% no-repeat,radial-gradient(circle at 50% 30%,#ff3d55,#a3102a 75%)",
+    "--knob-on": f"{web_circle('#000', .9, .6)} center/115% no-repeat,radial-gradient(circle at 50% 30%,#ff7a8c,#d81a36 75%)",
+    "--knob-bd": "#000",
+    "--fy": "#15101a", "--fbb": "#15101a", "--fa": "#15101a", "--fx": "#15101a",
+    "--muted": "rgba(255,225,230,.75)", "--menu-bg": "rgba(8,12,40,.7)",
+}, """
+[data-th=spider] .fb{border:1.5px solid #050507;box-shadow:inset 0 -2px 3px rgba(0,0,0,.2),0 10px 22px rgba(0,0,0,.5)}
+[data-th=spider] .fb.on{box-shadow:0 0 calc(var(--k)*6) rgba(255,255,255,.7)}
+[data-th=spider] #deco .d2{-webkit-mask:linear-gradient(122deg,#000 25%,transparent 50%,#000 80%);mask:linear-gradient(122deg,#000 25%,transparent 50%,#000 80%);opacity:.6}
+[data-th=spider] #deco .a1{display:block;border:2px solid rgba(255,255,255,.35);box-shadow:0 0 30px rgba(255,255,255,.25),inset 0 0 30px rgba(255,255,255,.15)}
+[data-th=spider] #deco .a2{display:block;border:2px solid rgba(255,255,255,.25);animation-delay:2s}
+[data-th=spider] #deco .a3{display:block}
+[data-th=spider] .tp-brand{text-shadow:2px 2px 0 rgba(0,0,0,.55)}
 """)
 
-THEMES["iron"] = dict(vars={
-    "--bg": "radial-gradient(60% 55% at 50% 45%,rgba(90,20,14,.30),transparent 70%),radial-gradient(40% 40% at 50% 48%,rgba(80,200,230,.06),transparent 70%),linear-gradient(160deg,#141012 0%,#0a090b 55%,#120d09 100%)",
+# ---------------- Iron-Man: dönen HUD, parlayan ark reaktörü
+T("iron", {
+    "--bg": "radial-gradient(60% 60% at 50% 48%,rgba(60,190,230,.16),transparent 65%),radial-gradient(80% 70% at 50% 0%,rgba(200,30,20,.30),transparent 65%),linear-gradient(160deg,#2a0d0b 0%,#140c0d 55%,#2a1608 100%)",
     "--deco1": f"{armor_seams()} center/cover no-repeat",
-    "--deco2": f"{iron_hud()} center/cover no-repeat",
-    "--deco3": f"{grain(.045)},{VIGN}",
-    "--acc": "#c8322a", "--acc2": "#c89a4a",
+    "--deco2": f"{HEX} 0 0/26px 45px",
+    "--deco3": f"{grain(.04)},radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.5))",
+    "--emblem": E(em_reactor(), True), "--em-op": ".16",
+    "--acc": "#e0352b", "--acc2": "#e0a94e",
     "--disp": "'Avenir Next','SF Pro Display','Segoe UI',sans-serif",
-    "--c-bg": f"{brushed(.07)},linear-gradient(180deg,#8a1a14 0%,#5a0e0a 46%,#3a0806 52%,#4c0b08 100%)",
-    "--c-bd": "rgba(214,170,95,.55)", "--c-fg": "#f6e3c6",
-    "--c-sh": "inset 0 1px 0 rgba(255,210,180,.30),inset 0 -2px 6px rgba(0,0,0,.55),0 12px 28px rgba(0,0,0,.65)",
-    "--c-on": f"{brushed(.07)},linear-gradient(180deg,#b0241b 0%,#7a120c 50%,#5a0d09 100%)", "--c-on-bd": "rgba(150,235,255,.75)", "--glow": "rgba(120,225,255,.45)",
-    "--sh-bg": f"{brushed(.16)},linear-gradient(180deg,#e2bd78 0%,#b08340 46%,#7c5823 54%,#a07438 100%)",
-    "--tp-bg": f"{HEX} 0 0/12px 20.8px,linear-gradient(180deg,rgba(14,26,34,.95),rgba(6,10,14,.97))", "--tp-fg": "rgba(150,235,255,.9)",
-    "--dp-bg": f"{brushed(.06)},linear-gradient(180deg,#2a2426,#151214)", "--arrow": "rgba(150,235,255,.85)",
-    "--fb-bg": f"{brushed(.05)},radial-gradient(circle at 50% 35%,#2a2224,#120e10)",
-    "--ring": "radial-gradient(circle,#100c0d 0 70%,transparent 70.5%),repeating-conic-gradient(rgba(150,235,255,.28) 0 1.2deg,transparent 1.2deg 10deg),#0c0a0b", "--ring-bd": "rgba(214,170,95,.45)",
-    "--knob": "radial-gradient(circle,#effdff 0 7%,#9af0ff 12%,#2aa3c4 22%,#0c394b 34%,#17191e 48%,#26282e 100%)",
-    "--knob-on": "radial-gradient(circle,#fff 0 10%,#c2f8ff 17%,#46c9ec 28%,#0f4a61 42%,#17191e 54%)",
-    "--knob-deco": "repeating-conic-gradient(from 8deg,rgba(150,240,255,.55) 0 10deg,transparent 10deg 30deg)",
-    "--knob-bd": "rgba(214,170,95,.7)",
-    "--fy": "#9af0ff", "--fbb": "#9af0ff", "--fa": "#9af0ff", "--fx": "#9af0ff",
-    "--sym-fx": "drop-shadow(0 0 2px rgba(120,230,255,.8))",
-    "--muted": "rgba(220,190,135,.75)", "--menu-bg": "rgba(12,8,8,.78)",
-}, extra="""
-[data-th=iron] .shoulder{color:#2e1806;text-shadow:0 1px 0 rgba(255,235,190,.45)}
-[data-th=iron] .shoulder.on{color:#fff;text-shadow:none}
-[data-th=iron] .fb{border-color:rgba(214,170,95,.6)}
-[data-th=iron] .knob i{-webkit-mask:radial-gradient(circle,transparent 50%,#000 51% 63%,transparent 64%);mask:radial-gradient(circle,transparent 50%,#000 51% 63%,transparent 64%)}
-[data-th=iron] .knob{animation:iron-pulse 3.2s ease-in-out infinite}
-@keyframes iron-pulse{0%,100%{box-shadow:0 0 calc(var(--k)*2) rgba(130,235,255,.30),0 calc(var(--k)*2) calc(var(--k)*5) rgba(0,0,0,.6)}50%{box-shadow:0 0 calc(var(--k)*5) rgba(130,235,255,.6),0 calc(var(--k)*2) calc(var(--k)*5) rgba(0,0,0,.6)}}
-[data-th=iron] #deco .d2{opacity:.38;-webkit-mask:radial-gradient(55% 75% at 50% 50%,#000 30%,transparent 75%);mask:radial-gradient(55% 75% at 50% 50%,#000 30%,transparent 75%)}
-[data-th=iron] .tp-brand{letter-spacing:.42em;font-weight:500}
+    "--c-bg": f"{brushed(.07)},linear-gradient(180deg,#c8251c 0%,#8a140e 46%,#5e0c08 52%,#7a110c 100%)",
+    "--c-bd": "rgba(235,190,105,.7)", "--c-fg": "#fff4e2",
+    "--c-sh": "inset 0 1px 0 rgba(255,215,180,.45),inset 0 -2px 6px rgba(0,0,0,.5),0 12px 28px rgba(0,0,0,.6)",
+    "--c-on": f"{brushed(.07)},linear-gradient(180deg,#ff4436,#c01d14)", "--c-on-bd": "#9ff3ff", "--glow": "rgba(120,230,255,.75)",
+    "--sh-bg": f"{brushed(.16)},linear-gradient(180deg,#f3d185 0%,#c99a48 46%,#946823 54%,#b8873f 100%)",
+    "--tp-bg": f"{HEX} 0 0/12px 20.8px,linear-gradient(180deg,rgba(14,40,52,.95),rgba(6,14,20,.97))", "--tp-fg": "#9ff3ff",
+    "--dp-bg": f"{brushed(.06)},linear-gradient(180deg,#3a2c2a,#1c1515)", "--arrow": "#9ff3ff",
+    "--fb-bg": f"{brushed(.05)},radial-gradient(circle at 50% 35%,#3a2a2a,#170f10)",
+    "--ring": "radial-gradient(circle,#140d0e 0 70%,transparent 70.5%),repeating-conic-gradient(rgba(150,240,255,.45) 0 1.4deg,transparent 1.4deg 10deg),#100b0c", "--ring-bd": "rgba(235,190,105,.6)",
+    "--knob": "radial-gradient(circle,#effdff 0 8%,#9af0ff 14%,#2aa3c4 25%,#0c394b 37%,#1d1f25 50%,#2c2e35 100%)",
+    "--knob-on": "radial-gradient(circle,#fff 0 12%,#c2f8ff 20%,#46c9ec 32%,#0f4a61 46%,#1d1f25 58%)",
+    "--knob-deco": "repeating-conic-gradient(from 8deg,rgba(150,240,255,.7) 0 10deg,transparent 10deg 30deg)",
+    "--knob-bd": "rgba(235,190,105,.8)",
+    "--fy": "#9ff3ff", "--fbb": "#9ff3ff", "--fa": "#9ff3ff", "--fx": "#9ff3ff",
+    "--sym-fx": "drop-shadow(0 0 3px rgba(120,230,255,.9))",
+    "--muted": "rgba(240,205,150,.8)", "--menu-bg": "rgba(20,8,6,.72)",
+}, f"""
+[data-th=iron] .shoulder{{color:#3a1d05;text-shadow:0 1px 0 rgba(255,240,200,.5)}}
+[data-th=iron] .shoulder.on{{color:#fff;text-shadow:none}}
+[data-th=iron] .fb{{border-color:rgba(235,190,105,.75)}}
+[data-th=iron] .knob i{{-webkit-mask:radial-gradient(circle,transparent 50%,#000 51% 63%,transparent 64%);mask:radial-gradient(circle,transparent 50%,#000 51% 63%,transparent 64%);animation:tp-spin 6s linear infinite}}
+[data-th=iron] .ring{{box-shadow:0 0 calc(var(--k)*5) rgba(120,230,255,.25),inset 0 0 calc(var(--k)*6) rgba(0,0,0,.5)}}
+[data-th=iron] #deco .d2{{opacity:.5;-webkit-mask:radial-gradient(60% 75% at 50% 50%,transparent 25%,#000 85%);mask:radial-gradient(60% 75% at 50% 50%,transparent 25%,#000 85%)}}
+[data-th=iron] #deco .a1{{display:block;left:50%;top:52%;width:120vh;height:120vh;margin:-60vh 0 0 -60vh;background:{iron_hud()} center/contain no-repeat;opacity:.55;animation:tp-spin 60s linear infinite}}
+[data-th=iron] #deco .a2{{display:block;left:50%;top:52%;width:80vh;height:80vh;margin:-40vh 0 0 -40vh;border-radius:50%;border:2px dashed rgba(140,235,255,.25);animation:tp-spinr 24s linear infinite}}
+[data-th=iron] #deco .a3{{display:block;background:linear-gradient(180deg,transparent 0 46%,rgba(140,235,255,.12) 50%,transparent 54% 100%);inset:-50% 0;animation:tp-scan 5s linear infinite}}
+@keyframes tp-scan{{from{{transform:translate3d(0,-30%,0)}}to{{transform:translate3d(0,30%,0)}}}}
+[data-th=iron] #deco .em{{animation:tp-breathe 2.6s ease-in-out infinite}}
+[data-th=iron] .tp-brand{{letter-spacing:.42em;font-weight:500;text-shadow:0 0 8px rgba(120,230,255,.6)}}
 """)
 
-THEMES["hulk"] = dict(vars={
-    "--bg": "radial-gradient(70% 55% at 50% 118%,rgba(70,170,45,.22),transparent 65%),radial-gradient(55% 55% at 0% 0%,rgba(70,30,95,.30),transparent 62%),radial-gradient(50% 50% at 100% 0%,rgba(30,60,20,.4),transparent 60%),linear-gradient(180deg,#0a0e0a,#050705)",
-    "--deco1": f"{cracks(.6, .16, 3, .7, 8)} center/cover no-repeat",
-    "--deco2": f"{gamma_dots(36, .45, 1.6)} center/cover no-repeat",
-    "--deco3": f"{grain(.06, False)},{grain(.035)},{VIGN}",
-    "--acc": "#5fc93a", "--acc2": "#6b3d94",
+# ---------------- Hulk: gama enerjisi, yükselen parçacıklar
+T("hulk", {
+    "--bg": "radial-gradient(75% 60% at 50% 118%,rgba(110,255,60,.38),transparent 65%),radial-gradient(55% 55% at 0% 0%,rgba(110,45,160,.45),transparent 62%),radial-gradient(50% 50% at 100% 0%,rgba(40,110,30,.5),transparent 60%),linear-gradient(180deg,#0f1a0d,#071007)",
+    "--deco1": f"{cracks(.55, .35, 3, .9, 9)} center/cover no-repeat",
+    "--deco2": f"{gamma_dots(40, .7, 1.8)} center/cover no-repeat",
+    "--deco3": f"{grain(.05, False)},radial-gradient(ellipse at center,transparent 55%,rgba(20,0,30,.45))",
+    "--emblem": E(em_gamma(), True), "--em-op": ".18",
+    "--acc": "#62d62f", "--acc2": "#8a45c4",
     "--disp": "'Avenir Next Condensed','Avenir Next','Segoe UI',sans-serif",
-    "--c-bg": f"{grain(.10, False, 1.2, 90)},linear-gradient(180deg,rgba(255,255,255,.05),transparent 45%),linear-gradient(180deg,#263f1b,#132210)",
-    "--c-bd": "rgba(150,240,100,.16)", "--c-fg": "rgba(225,245,210,.9)",
-    "--c-sh": "inset 0 1px 0 rgba(200,255,160,.10),inset 0 -2px 5px rgba(0,0,0,.5),0 12px 26px rgba(0,0,0,.6)",
-    "--c-on": f"{grain(.10, False, 1.2, 90)},linear-gradient(180deg,#3d6e22,#1f3a10)", "--c-on-bd": "rgba(170,255,100,.6)", "--glow": "rgba(130,240,60,.45)",
-    "--sh-bg": f"{grain(.10, False, 1.2, 90)},linear-gradient(180deg,rgba(255,255,255,.06),transparent 50%),linear-gradient(180deg,#33194a,#1a0c27)",
-    "--tp-bg": f"{cracks(.5, .2, 2, .6, 5)} center/180% no-repeat,linear-gradient(180deg,#1c1028,#0e0816)", "--tp-fg": "rgba(170,255,110,.85)",
-    "--dp-bg": f"{grain(.10, False, 1.2, 90)},linear-gradient(180deg,#22371a,#11200d)",
-    "--fb-bg": f"{grain(.08, False, 1.2, 90)},radial-gradient(circle at 50% 35%,#21331a,#0d170a)",
-    "--ring": f"{cracks(.5, .25, 2, .6, 5)} center/240% no-repeat,radial-gradient(circle,#0e170b,#080d06)", "--ring-bd": "rgba(110,60,150,.45)",
-    "--knob": f"{VEINS} center/100% no-repeat,radial-gradient(circle at 50% 35%,#4a7e2c,#1f3d12 72%)",
-    "--knob-on": f"{VEINS} center/100% no-repeat,radial-gradient(circle at 50% 35%,#6fb43c,#2e5a17 72%)",
-    "--knob-bd": "rgba(110,60,150,.6)",
-    "--fy": "#a6f06a", "--fbb": "#f0a458", "--fa": "#78e8c8", "--fx": "#bf98f0",
-    "--sym-fx": "drop-shadow(0 0 1.5px currentColor)",
-    "--muted": "rgba(160,200,140,.65)", "--menu-bg": "rgba(8,12,6,.78)",
-}, extra="""
-[data-th=hulk] #deco .d2{animation:hulk-flicker 5s ease-in-out infinite}
-@keyframes hulk-flicker{0%,100%{opacity:.5}45%{opacity:.9}60%{opacity:.65}}
-[data-th=hulk] .shoulder,[data-th=hulk] .tp-brand{letter-spacing:.2em}
+    "--c-bg": f"{grain(.10, False, 1.2, 90)},linear-gradient(180deg,rgba(255,255,255,.10),transparent 45%),linear-gradient(180deg,#3f7a22,#1d3d10)",
+    "--c-bd": "rgba(170,255,110,.3)", "--c-fg": "#efffe2",
+    "--c-sh": "inset 0 1px 0 rgba(210,255,170,.2),inset 0 -2px 5px rgba(0,0,0,.45),0 12px 26px rgba(0,0,0,.55)",
+    "--c-on": f"{grain(.10, False, 1.2, 90)},linear-gradient(180deg,#7bd43f,#3f7a22)", "--c-on-bd": "#d4ffae", "--glow": "rgba(150,255,70,.7)",
+    "--sh-bg": f"{grain(.10, False, 1.2, 90)},linear-gradient(180deg,rgba(255,255,255,.1),transparent 50%),linear-gradient(180deg,#5d2a86,#2e1245)",
+    "--tp-bg": f"{cracks(.5, .35, 2, .7, 5)} center/180% no-repeat,linear-gradient(180deg,#2c1640,#160a22)", "--tp-fg": "#b9ff7a",
+    "--dp-bg": f"{grain(.10, False, 1.2, 90)},linear-gradient(180deg,#345f1d,#18300d)",
+    "--fb-bg": f"{grain(.08, False, 1.2, 90)},radial-gradient(circle at 50% 35%,#2f4f20,#12210c)",
+    "--ring": f"{cracks(.5, .4, 2, .8, 5)} center/240% no-repeat,radial-gradient(circle,#132510,#0a1408)", "--ring-bd": "rgba(140,70,200,.6)",
+    "--knob": f"{VEINS} center/100% no-repeat,radial-gradient(circle at 50% 30%,#6fbf38,#2c5e15 72%)",
+    "--knob-on": f"{VEINS} center/100% no-repeat,radial-gradient(circle at 50% 30%,#a8f060,#4c9a20 72%)",
+    "--knob-bd": "rgba(140,70,200,.7)",
+    "--fy": "#b8ff6e", "--fbb": "#ffb060", "--fa": "#7ff5d2", "--fx": "#d3a6ff",
+    "--sym-fx": "drop-shadow(0 0 3px currentColor)",
+    "--muted": "rgba(185,230,160,.8)", "--menu-bg": "rgba(10,18,6,.72)",
+}, f"""
+[data-th=hulk] #deco .d1{{animation:tp-pulse 3s ease-in-out infinite}}
+[data-th=hulk] #deco .a1{{display:block;background:{dots('#b6ff5a', 46, .8, 2.6, 7)} 0 0/420px 420px;animation-duration:11s}}
+[data-th=hulk] #deco .a2{{display:block;inset:auto 0 0 0;height:55%;background:radial-gradient(60% 90% at 50% 100%,rgba(140,255,60,.35),transparent 70%);animation:tp-flicker 2.4s ease-in-out infinite}}
+[data-th=hulk] .ctl.on{{transform:scale(.9)}}
+[data-th=hulk] .shoulder,[data-th=hulk] .tp-brand{{letter-spacing:.2em}}
+[data-th=hulk] .stick.live .ring{{box-shadow:0 0 calc(var(--k)*8) rgba(150,255,70,.6),inset 0 0 calc(var(--k)*6) rgba(0,0,0,.5)}}
 """)
 
-THEMES["thor"] = dict(vars={
-    "--bg": "radial-gradient(50% 42% at 70% 12%,rgba(120,150,215,.16),transparent 65%),radial-gradient(45% 40% at 18% 25%,rgba(70,90,140,.14),transparent 62%),linear-gradient(180deg,#0e131e 0%,#080b12 60%,#05060a 100%)",
-    "--deco1": "radial-gradient(30% 20% at 22% 16%,rgba(190,205,235,.07),transparent 70%),radial-gradient(34% 18% at 56% 9%,rgba(190,205,235,.06),transparent 70%),radial-gradient(26% 16% at 86% 28%,rgba(190,205,235,.05),transparent 70%)",
-    "--deco2": f"{lightning(.5, .55, 1.2, 6)} center/cover no-repeat",
-    "--deco3": f"{rune_band('#c9a35a', .22)} center bottom/100% 18px no-repeat,{grain(.045)},{VIGN}",
-    "--acc": "#7fa8e8", "--acc2": "#9b1b24",
+# ---------------- Thor: sık ve canlı şimşek, fırtına, rünler
+T("thor", {
+    "--bg": "radial-gradient(55% 45% at 70% 12%,rgba(130,170,255,.30),transparent 65%),radial-gradient(45% 40% at 18% 25%,rgba(90,120,200,.24),transparent 62%),linear-gradient(180deg,#16203a 0%,#0c1222 60%,#070a14 100%)",
+    "--deco1": "radial-gradient(30% 20% at 22% 16%,rgba(200,215,245,.13),transparent 70%),radial-gradient(34% 18% at 56% 9%,rgba(200,215,245,.11),transparent 70%),radial-gradient(26% 16% at 86% 28%,rgba(200,215,245,.10),transparent 70%),radial-gradient(40% 22% at 40% 30%,rgba(160,180,230,.08),transparent 70%)",
+    "--deco2": "none",
+    "--deco3": f"{rune_band('#e3c27a', .35)} center bottom/100% 18px no-repeat,{grain(.04)}",
+    "--emblem": E(em_hammer(), True), "--em-op": ".16",
+    "--acc": "#7fb2ff", "--acc2": "#c0262e",
     "--disp": "'Optima','Avenir Next','Segoe UI',serif",
-    "--c-bg": f"{brushed(.09)},linear-gradient(180deg,rgba(255,255,255,.07),transparent 50%),linear-gradient(180deg,#323949,#1a1f2a)",
-    "--c-bd": "rgba(200,215,240,.13)", "--c-fg": "rgba(232,238,248,.92)",
-    "--c-sh": "inset 0 1px 0 rgba(230,240,255,.16),inset 0 -2px 5px rgba(0,0,0,.5),0 12px 28px rgba(0,0,0,.6)",
-    "--c-on": f"{brushed(.09)},linear-gradient(180deg,#465672,#283246)", "--c-on-bd": "rgba(160,205,255,.65)", "--glow": "rgba(130,185,255,.5)",
-    "--sh-bg": f"{grain(.07, False, 1.1, 90)},radial-gradient(120% 90% at 50% 0%,#7e1820,#3e080e)",
-    "--tp-bg": f"{rune_band('#c9a35a', .42)} center/86% 34% no-repeat,linear-gradient(180deg,#1b2131,#0e121c)", "--tp-fg": "rgba(225,205,160,.9)",
-    "--dp-bg": f"{brushed(.09)},linear-gradient(180deg,#323949,#1a1f2a)", "--arrow": "rgba(200,215,240,.7)",
-    "--fb-bg": f"{brushed(.06)},radial-gradient(circle at 50% 35%,#2a3142,#12161f)",
-    "--ring": f"{rune_ring('#c9a35a', .55)} center/100% no-repeat,radial-gradient(circle,#0c1019,#141a26)", "--ring-bd": "rgba(201,163,90,.3)",
-    "--knob": "radial-gradient(circle at 42% 30%,#f2f4f8 0%,#b3bbc8 38%,#6a7383 75%,#444b58 100%)",
-    "--knob-on": "radial-gradient(circle at 42% 30%,#ffffff 0%,#cfe2ff 38%,#7b95c4 75%,#4b5a78 100%)",
+    "--c-bg": f"{brushed(.10)},linear-gradient(180deg,rgba(255,255,255,.10),transparent 50%),linear-gradient(180deg,#4a5368,#272d3c)",
+    "--c-bd": "rgba(210,225,250,.2)", "--c-fg": "#f2f6ff",
+    "--c-sh": "inset 0 1px 0 rgba(235,245,255,.22),inset 0 -2px 5px rgba(0,0,0,.45),0 12px 28px rgba(0,0,0,.5)",
+    "--c-on": f"{brushed(.10)},linear-gradient(180deg,#6f8fd0,#3d4f78)", "--c-on-bd": "#cfe4ff", "--glow": "rgba(140,195,255,.8)",
+    "--sh-bg": f"{grain(.07, False, 1.1, 90)},radial-gradient(120% 90% at 50% 0%,#b0232c,#5e0c13)",
+    "--tp-bg": f"{rune_band('#e3c27a', .55)} center/86% 34% no-repeat,linear-gradient(180deg,#26304a,#131a2a)", "--tp-fg": "#f0d79c",
+    "--dp-bg": f"{brushed(.10)},linear-gradient(180deg,#4a5368,#272d3c)", "--arrow": "#dbe6fa",
+    "--fb-bg": f"{brushed(.06)},radial-gradient(circle at 50% 35%,#3a4560,#182030)",
+    "--ring": f"{rune_ring('#e3c27a', .7)} center/100% no-repeat,radial-gradient(circle,#0f1524,#1a2236)", "--ring-bd": "rgba(227,194,122,.4)",
+    "--knob": "radial-gradient(circle at 42% 30%,#ffffff 0%,#c3cbd8 38%,#77819a 75%,#4c5468 100%)",
+    "--knob-on": "radial-gradient(circle at 42% 30%,#ffffff 0%,#d8e8ff 38%,#86a8e0 75%,#56688f 100%)",
     "--knob-deco": "repeating-conic-gradient(rgba(30,40,60,.22) 0 2deg,transparent 2deg 22.5deg)",
-    "--knob-bd": "rgba(201,163,90,.55)",
-    "--fy": "#dcc07a", "--fbb": "#d9645c", "--fa": "#a3c6f5", "--fx": "#cfd5e2",
-    "--muted": "rgba(170,185,210,.65)", "--menu-bg": "rgba(6,8,14,.76)",
-}, extra="""
-[data-th=thor] .shoulder{color:rgba(255,235,230,.92)}
-[data-th=thor] #deco .d1{animation:thor-clouds 50s ease-in-out infinite alternate}
-@keyframes thor-clouds{from{transform:translateX(-3%)}to{transform:translateX(3%)}}
-[data-th=thor] #deco .d2{opacity:0;animation:thor-flash 9s linear infinite}
-@keyframes thor-flash{0%,88%,100%{opacity:0}89%{opacity:.8}90%{opacity:.15}91.2%{opacity:.6}93.5%{opacity:0}}
-[data-th=thor] #pad::after{content:"";position:absolute;inset:0;pointer-events:none;animation:thor-sky 9s linear infinite}
-@keyframes thor-sky{0%,88%,100%{background:rgba(170,200,255,0)}89%{background:rgba(170,200,255,.06)}91.2%{background:rgba(170,200,255,.04)}93.5%{background:rgba(170,200,255,0)}}
-[data-th=thor] .tp-brand{letter-spacing:.38em;font-weight:500}
+    "--knob-bd": "rgba(227,194,122,.7)",
+    "--fy": "#f0cf7f", "--fbb": "#ff6b62", "--fa": "#9fd0ff", "--fx": "#dde3f0",
+    "--sym-fx": "drop-shadow(0 0 2px currentColor)",
+    "--muted": "rgba(190,205,235,.75)", "--menu-bg": "rgba(8,12,24,.7)",
+}, f"""
+[data-th=thor] .shoulder{{color:#fff}}
+[data-th=thor] #deco .d1{{animation:tp-drift 18s ease-in-out infinite alternate}}
+[data-th=thor] #deco .a1{{display:block;inset:0;background:{lightning(.9, 1, 1.8, 8)} center/cover no-repeat;opacity:0;animation:tp-flash 3.4s linear infinite}}
+[data-th=thor] #deco .a2{{display:block;inset:0;background:{lightning(.8, .9, 1.4, 7).replace('%3Csvg', '%3Csvg', 1)} center/cover no-repeat;transform:scaleX(-1);opacity:0;animation:tp-flash2 4.7s linear 1.3s infinite}}
+@keyframes tp-flash2{{0%,100%{{opacity:0}}2%{{opacity:.9}}4%{{opacity:.1}}6%{{opacity:.7}}9%{{opacity:0}}}}
+[data-th=thor] #deco .a3{{display:block;inset:0;background:rgba(180,210,255,.10);opacity:0;animation:tp-flash 3.4s linear infinite}}
+[data-th=thor] #deco .a4{{display:block;background:{dots('#cfe6ff', 26, .6, 1.6, 9)} 0 0/420px 420px;animation-duration:9s}}
+[data-th=thor] #deco .em{{animation:tp-thor-em 3.4s linear infinite}}
+@keyframes tp-thor-em{{0%,100%{{opacity:var(--em-op)}}2%{{opacity:.45}}10%{{opacity:var(--em-op)}}}}
+[data-th=thor] .stick.live .ring{{box-shadow:0 0 calc(var(--k)*9) rgba(140,200,255,.85),inset 0 0 calc(var(--k)*6) rgba(140,200,255,.35)}}
+[data-th=thor] .tp-brand{{letter-spacing:.38em;font-weight:500;text-shadow:0 0 8px rgba(240,215,156,.5)}}
 """)
 
-THEMES["batman"] = dict(vars={
-    "--bg": "radial-gradient(60% 75% at 50% 125%,rgba(90,100,130,.16),transparent 65%),radial-gradient(35% 40% at 24% 22%,rgba(200,205,220,.05),transparent 70%),linear-gradient(180deg,#09090d,#040406)",
-    "--deco1": f"linear-gradient(180deg,transparent 55%,rgba(30,34,48,.35) 78%,transparent 100%),{skyline('#0e1016', '#08090c', .35)} center bottom/100% 55% no-repeat",
-    "--deco2": f"{bats()} center/cover no-repeat,radial-gradient(circle at 25% 30%,rgba(250,248,240,.92) 0 1.25%,rgba(230,228,220,.35) 1.45%,rgba(220,220,210,.07) 2.4%,transparent 11%)",
-    "--deco3": f"repeating-linear-gradient(100deg,transparent 0 9px,rgba(170,185,220,.022) 9px 10px) 0 0/200% 200%,{grain(.05)},{VIGN}",
-    "--acc": "#c9a24c", "--acc2": "#5a4a26",
+# ---------------- Batman: ay ışığında Gotham, gezen ışıklar, uçan yarasalar
+T("batman", {
+    "--bg": "radial-gradient(60% 70% at 50% 120%,rgba(255,190,90,.22),transparent 65%),radial-gradient(45% 50% at 24% 22%,rgba(170,190,255,.18),transparent 70%),linear-gradient(180deg,#141a2e 0%,#0b0e1a 60%,#07080e 100%)",
+    "--deco1": f"{skyline('#1a2034', '#0c0f18', .9)} center bottom/100% 55% no-repeat",
+    "--deco2": "radial-gradient(circle at 24% 26%,rgba(255,252,240,.98) 0 2.6%,rgba(240,240,230,.45) 3%,rgba(200,210,240,.12) 6%,transparent 14%)",
+    "--deco3": f"{grain(.04)},linear-gradient(180deg,transparent 55%,rgba(40,48,80,.35) 80%,transparent)",
+    "--emblem": E(em_bat("#000")), "--em-op": ".28",
+    "--acc": "#f2c14e", "--acc2": "#6b5524",
     "--disp": "'Avenir Next Condensed','Avenir Next','Segoe UI',sans-serif",
-    "--c-bg": f"linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.25)),{carbon(.42)}",
-    "--c-bd": "rgba(201,162,76,.26)", "--c-fg": "rgba(222,196,130,.92)",
-    "--c-sh": "inset 0 1px 0 rgba(255,255,255,.06),inset 0 -2px 4px rgba(0,0,0,.6),0 14px 30px rgba(0,0,0,.75)",
-    "--c-on": f"linear-gradient(180deg,rgba(201,162,76,.22),rgba(0,0,0,.2)),{carbon(.42)}", "--c-on-bd": "rgba(230,195,110,.75)", "--glow": "rgba(220,180,90,.35)",
-    "--sh-bg": f"linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.3)),{carbon(.42)}",
-    "--tp-bg": f"linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.35)),{carbon(.42)}", "--tp-fg": "rgba(222,196,130,.85)",
-    "--dp-bg": f"linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.25)),{carbon(.42)}", "--arrow": "rgba(222,196,130,.8)",
-    "--fb-bg": "radial-gradient(circle at 50% 30%,#1d1e23,#0b0b0e)",
-    "--ring": "radial-gradient(circle,#09090c 0 66%,rgba(201,162,76,.22) 67%,#09090c 68.5%)", "--ring-bd": "rgba(201,162,76,.22)",
-    "--knob": f"radial-gradient(circle at 45% 25%,rgba(255,255,255,.10),transparent 55%),{carbon(.3)}",
-    "--knob-on": f"radial-gradient(circle at 45% 25%,rgba(230,195,110,.25),transparent 60%),{carbon(.3)}",
-    "--knob-deco": "radial-gradient(circle,transparent 64%,rgba(201,162,76,.5) 66%,transparent 68%)",
-    "--knob-bd": "rgba(201,162,76,.45)",
-    "--fy": "#c9a24c", "--fbb": "#c9a24c", "--fa": "#c9a24c", "--fx": "#c9a24c",
-    "--muted": "rgba(160,150,125,.7)", "--menu-bg": "rgba(4,4,6,.82)",
-}, extra="""
-[data-th=batman] .fb{border-color:rgba(201,162,76,.38)}
-[data-th=batman] .fb.on{box-shadow:0 0 calc(var(--k)*5) rgba(220,180,90,.4),inset 0 0 0 1px rgba(230,195,110,.7);filter:none}
-[data-th=batman] #deco .d3{animation:bat-rain .7s linear infinite}
-@keyframes bat-rain{from{background-position:0 0,0 0,0 0}to{background-position:-30px 120px,0 0,0 0}}
-[data-th=batman] .tp-brand{letter-spacing:.5em;font-weight:500}
-[data-th=batman] .shoulder{letter-spacing:.2em}
+    "--c-bg": f"linear-gradient(180deg,rgba(255,255,255,.09),rgba(0,0,0,.2)),{carbon(.42)}",
+    "--c-bd": "rgba(242,193,78,.45)", "--c-fg": "#f2c14e",
+    "--c-sh": "inset 0 1px 0 rgba(255,255,255,.08),inset 0 -2px 4px rgba(0,0,0,.6),0 14px 30px rgba(0,0,0,.65)",
+    "--c-on": "linear-gradient(180deg,#ffd76a,#c9971f)", "--c-on-bd": "#fff1c2", "--glow": "rgba(242,193,78,.6)",
+    "--sh-bg": f"linear-gradient(180deg,rgba(255,255,255,.10),rgba(0,0,0,.25)),{carbon(.42)}",
+    "--tp-bg": f"linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.3)),{carbon(.42)}", "--tp-fg": "#f2c14e",
+    "--dp-bg": f"linear-gradient(180deg,rgba(255,255,255,.08),rgba(0,0,0,.2)),{carbon(.42)}", "--arrow": "#f2c14e",
+    "--fb-bg": "radial-gradient(circle at 50% 30%,#2a2c34,#0f1014)",
+    "--ring": "radial-gradient(circle,#0c0d12 0 66%,rgba(242,193,78,.35) 67%,#0c0d12 68.5%)", "--ring-bd": "rgba(242,193,78,.35)",
+    "--knob": f"radial-gradient(circle at 45% 25%,rgba(255,255,255,.14),transparent 55%),{carbon(.3)}",
+    "--knob-on": f"radial-gradient(circle at 45% 25%,rgba(255,215,110,.4),transparent 60%),{carbon(.3)}",
+    "--knob-deco": "radial-gradient(circle,transparent 64%,rgba(242,193,78,.6) 66%,transparent 68%)",
+    "--knob-bd": "rgba(242,193,78,.6)",
+    "--fy": "#f2c14e", "--fbb": "#f2c14e", "--fa": "#f2c14e", "--fx": "#f2c14e",
+    "--sym-fx": "drop-shadow(0 0 2px rgba(242,193,78,.6))",
+    "--muted": "rgba(205,190,150,.8)", "--menu-bg": "rgba(6,6,10,.75)",
+}, f"""
+[data-th=batman] .ctl.on{{color:#141414}}
+[data-th=batman] .fb{{border-color:rgba(242,193,78,.55)}}
+[data-th=batman] .fb.on{{color:#141414;filter:none}}
+[data-th=batman] #deco .a1{{display:block;left:18%;bottom:0;width:26%;height:130%;transform-origin:50% 100%;background:{beam('rgba(255,235,170,.13)')};animation:tp-beamL 9s ease-in-out infinite}}
+[data-th=batman] #deco .a2{{display:block;left:58%;bottom:0;width:26%;height:130%;transform-origin:50% 100%;background:{beam('rgba(200,215,255,.10)')};animation:tp-beamR 11s ease-in-out infinite}}
+[data-th=batman] #deco .a3{{display:block;inset:0;background:{bats()} center/cover no-repeat;animation:tp-fly 16s linear infinite}}
+[data-th=batman] #deco .a4{{display:block;top:-260px;bottom:-260px;left:-80px;right:-80px;background:repeating-linear-gradient(100deg,transparent 0 9px,rgba(190,205,240,.05) 9px 10px);animation:tp-rain .5s linear infinite}}
+[data-th=batman] .tp-brand{{letter-spacing:.5em;font-weight:500}}
 """)
 
-THEMES["barbie"] = dict(vars={
-    "--bg": "radial-gradient(70% 60% at 18% -5%,rgba(255,200,222,.32),transparent 60%),radial-gradient(60% 65% at 100% 105%,rgba(90,10,50,.65),transparent 65%),linear-gradient(160deg,#b8336d 0%,#86194f 50%,#4e0b2e 100%)",
-    "--deco1": f"{glitter(.75)},{sparkles(18, .45, .6)} center/cover no-repeat",
-    "--deco2": "linear-gradient(115deg,transparent 30%,rgba(255,255,255,.07) 44%,rgba(255,255,255,.12) 48%,rgba(255,255,255,.07) 52%,transparent 66%) 0 0/250% 100% no-repeat",
-    "--deco3": f"{grain(.04)},radial-gradient(ellipse at center,transparent 55%,rgba(50,0,25,.55))",
-    "--acc": "#e05a93", "--acc2": "#c9927a",
-    "--disp": "'Didot','Bodoni 72','Avenir Next',serif",
-    "--c-bg": "linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 48%),linear-gradient(180deg,#f3cfc4 0%,#dea596 50%,#c58372 56%,#dca293 100%)",
-    "--c-bd": "rgba(255,240,236,.65)", "--c-fg": "#6e1b3d",
-    "--c-sh": "inset 0 1px 0 rgba(255,255,255,.75),inset 0 -2px 4px rgba(120,40,50,.3),0 12px 24px rgba(60,0,25,.45)",
-    "--c-on": "linear-gradient(180deg,rgba(255,255,255,.65),rgba(255,255,255,0) 50%),linear-gradient(180deg,#fbe3ea,#efbccb)", "--c-on-bd": "#fff", "--glow": "rgba(255,225,238,.6)",
-    "--sh-bg": "radial-gradient(130% 80% at 50% 0%,#fffafc 0%,#f4d6e0 55%,#e3b2c4 100%)",
-    "--tp-bg": f"{glitter(.6, 120, '#fff')},linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0) 50%),linear-gradient(180deg,#e9b6a8,#c98676)", "--tp-fg": "#6e1b3d",
-    "--dp-bg": "radial-gradient(130% 80% at 50% 0%,#fffafc 0%,#f4d6e0 55%,#e3b2c4 100%)", "--arrow": "#9c3a62",
-    "--fb-bg": "radial-gradient(circle at 40% 28%,#ffffff 0%,#fdf2f6 30%,#efd3de 70%,#dcaabd 100%)",
-    "--ring": "radial-gradient(circle,rgba(255,255,255,.06) 0 62%,rgba(240,195,180,.55) 66%,rgba(255,255,255,.08) 70%)", "--ring-bd": "rgba(240,200,185,.55)",
-    "--knob": "radial-gradient(circle at 38% 28%,#ffffff 0 12%,#fbeef3 34%,#eccbd7 68%,#d6a0b5 100%)",
-    "--knob-on": "radial-gradient(circle at 38% 28%,#ffffff 0 12%,#ffd6e5 40%,#e98fb3 100%)",
-    "--knob-bd": "rgba(225,175,160,.9)",
-    "--fy": "#b0245f", "--fbb": "#7a3b8f", "--fa": "#2a8c95", "--fx": "#d8507f",
-    "--muted": "rgba(255,225,236,.78)", "--menu-bg": "rgba(70,5,35,.55)",
-}, extra="""
-[data-th=barbie] .shoulder{color:#7a2347;letter-spacing:.16em}
-[data-th=barbie] .thumb,[data-th=barbie] .home{color:#9c3a62}
-[data-th=barbie] .small svg{color:#6e1b3d}
-[data-th=barbie] .fb{border-color:rgba(214,160,140,.85)}
-[data-th=barbie] #deco .d2{animation:bb-sheen 9s ease-in-out infinite}
-@keyframes bb-sheen{0%{background-position:120% 0}100%{background-position:-120% 0}}
-[data-th=barbie] #deco .d1{animation:bb-twinkle 3.5s ease-in-out infinite alternate}
-@keyframes bb-twinkle{from{opacity:.55}to{opacity:1}}
-[data-th=barbie] .tp-brand{font-style:italic;letter-spacing:.3em;font-weight:500;text-shadow:0 1px 0 rgba(255,255,255,.4)}
-[data-th=barbie] .knob{box-shadow:0 calc(var(--k)*2) calc(var(--k)*5) rgba(60,0,25,.5),inset 0 1px 0 #fff}
+# ---------------- Barbie: modern pembe, inci cam tuşlar, yükselen kalpler, ışıltı
+T("barbie", {
+    "--bg": "radial-gradient(60% 60% at 15% 0%,rgba(255,170,220,.85),transparent 60%),radial-gradient(60% 70% at 100% 100%,rgba(160,60,255,.65),transparent 65%),linear-gradient(140deg,#ff4fa8 0%,#e3197f 45%,#a8158a 100%)",
+    "--deco1": f"{glitter(.85)},{sparkles(22, .55, .9)} center/cover no-repeat",
+    "--deco2": "radial-gradient(40% 40% at 70% 30%,rgba(255,255,255,.25),transparent 70%)",
+    "--deco3": f"{grain(.035)}",
+    "--emblem": E(em_diamond(), True), "--em-op": ".13",
+    "--acc": "#ff3d9a", "--acc2": "#a855f7",
+    "--disp": "'Avenir Next','SF Pro Display','Segoe UI',sans-serif",
+    "--c-bg": "linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.12) 55%,rgba(255,255,255,.22)),rgba(255,230,245,.28)",
+    "--c-bd": "rgba(255,255,255,.75)", "--c-fg": "#fff",
+    "--c-sh": "inset 0 1px 0 rgba(255,255,255,.9),inset 0 -3px 8px rgba(180,0,90,.25),0 10px 24px rgba(120,0,70,.35)",
+    "--c-on": "linear-gradient(180deg,#ffffff,#ffd3ea)", "--c-on-bd": "#fff", "--glow": "rgba(255,255,255,.9)",
+    "--sh-bg": "linear-gradient(180deg,rgba(255,255,255,.65),rgba(255,255,255,.18) 60%),rgba(255,120,190,.35)",
+    "--tp-bg": f"{glitter(.7, 120, '#fff')},linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.12) 60%),rgba(255,140,200,.3)", "--tp-fg": "#fff",
+    "--dp-bg": "linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.15) 60%),rgba(255,230,245,.3)", "--arrow": "#fff",
+    "--fb-bg": "radial-gradient(circle at 38% 28%,#ffffff 0%,#fff2f8 35%,#ffd0e6 75%,#f7a9cf 100%)",
+    "--ring": "radial-gradient(circle,rgba(255,255,255,.10) 0 60%,rgba(255,255,255,.55) 66%,rgba(255,255,255,.12) 70%)", "--ring-bd": "rgba(255,255,255,.7)",
+    "--knob": "radial-gradient(circle at 38% 28%,#ffffff 0 14%,#fff0f7 36%,#ffc6e2 70%,#f490c2 100%)",
+    "--knob-on": "radial-gradient(circle at 38% 28%,#ffffff 0 14%,#ff9fd0 50%,#e3197f 100%)",
+    "--knob-bd": "#fff",
+    "--fy": "#e3197f", "--fbb": "#9b3ff0", "--fa": "#14b3c9", "--fx": "#ff5aa8",
+    "--muted": "rgba(255,240,248,.95)", "--menu-bg": "rgba(120,0,70,.35)",
+}, f"""
+[data-th=barbie] .ctl{{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);text-shadow:0 1px 3px rgba(160,0,90,.45)}}
+[data-th=barbie] .ctl.on{{color:#e3197f;text-shadow:none}}
+[data-th=barbie] .fb{{text-shadow:none}}
+[data-th=barbie] .thumb,[data-th=barbie] .home,[data-th=barbie] .small svg{{color:#fff}}
+[data-th=barbie] #deco .d1{{animation:tp-pulse 2.6s ease-in-out infinite}}
+[data-th=barbie] #deco .a1{{display:block;background:{hearts()} 0 0/420px 420px;animation-duration:18s}}
+[data-th=barbie] #deco .a2{{display:block}}
+[data-th=barbie] .tp-brand{{letter-spacing:.34em;font-weight:600;text-shadow:0 0 10px rgba(255,255,255,.6)}}
+[data-th=barbie] .knob{{box-shadow:0 calc(var(--k)*2) calc(var(--k)*5) rgba(120,0,70,.4),inset 0 1px 0 #fff}}
 """)
+
+# ---------------- Beşiktaş: siyah-beyaz çubuklu, Kara Kartal
+T("bjk", {
+    "--bg": f"radial-gradient(70% 70% at 50% 45%,rgba(255,255,255,.10),transparent 70%),{stripes('#0b0b0d', '#141417', 34)}",
+    "--deco1": "linear-gradient(115deg,transparent 0 30%,rgba(255,255,255,.06) 30% 46%,transparent 46%),linear-gradient(115deg,transparent 0 58%,rgba(255,255,255,.04) 58% 66%,transparent 66%)",
+    "--deco2": f"{grain(.05)}",
+    "--deco3": "radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.65))",
+    "--emblem": E(em_eagle("#ffffff", "#0b0b0d")), "--em-op": ".16",
+    "--acc": "#e8e8ec", "--acc2": "#8b8b96",
+    "--disp": "'Avenir Next Condensed','Avenir Next','Segoe UI',sans-serif",
+    "--c-bg": "linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 50%),linear-gradient(180deg,#1c1c20,#08080a)",
+    "--c-bd": "rgba(255,255,255,.4)", "--c-fg": "#ffffff",
+    "--c-sh": "inset 0 1px 0 rgba(255,255,255,.25),inset 0 -2px 5px rgba(0,0,0,.6),0 12px 26px rgba(0,0,0,.6)",
+    "--c-on": "linear-gradient(180deg,#ffffff,#d6d6dc)", "--c-on-bd": "#fff", "--glow": "rgba(255,255,255,.7)",
+    "--sh-bg": "linear-gradient(180deg,#ffffff 0%,#e4e4e9 55%,#bdbdc6 100%)",
+    "--tp-bg": f"linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 50%),{stripes('#101013', '#1a1a1e', 6)}", "--tp-fg": "#ffffff",
+    "--dp-bg": "linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 50%),linear-gradient(180deg,#1c1c20,#08080a)", "--arrow": "#fff",
+    "--fb-bg": "radial-gradient(circle at 50% 30%,#2a2a30,#0a0a0c)",
+    "--ring": f"{stripes('rgba(255,255,255,.05)', 'transparent', 5)},radial-gradient(circle,#0c0c0e,#151518)", "--ring-bd": "rgba(255,255,255,.35)",
+    "--knob": "radial-gradient(circle at 45% 28%,#ffffff 0%,#dedee4 45%,#9a9aa4 100%)",
+    "--knob-on": "radial-gradient(circle at 45% 28%,#ffffff 0%,#f2f2f6 50%,#c8c8d0 100%)",
+    "--knob-deco": E(em_eagle("#000", "#fff"), False, .22).replace('")', '")') + " center/76% no-repeat",
+    "--knob-bd": "#fff",
+    "--fy": "#ffffff", "--fbb": "#ffffff", "--fa": "#ffffff", "--fx": "#ffffff",
+    "--sym-fx": "drop-shadow(0 0 2px rgba(255,255,255,.6))",
+    "--muted": "rgba(230,230,236,.8)", "--menu-bg": "rgba(0,0,0,.6)",
+}, """
+[data-th=bjk] .shoulder{color:#0b0b0d}
+[data-th=bjk] .shoulder.on{color:#0b0b0d}
+[data-th=bjk] .ctl.on{color:#0b0b0d}
+[data-th=bjk] .fb{border-color:rgba(255,255,255,.55)}
+[data-th=bjk] .fb.on{color:#0b0b0d}
+[data-th=bjk] #deco .d1{animation:tp-drift 10s ease-in-out infinite alternate}
+[data-th=bjk] #deco .a1{display:block;background:""" + dots('#ffffff', 36, .6, 1.6, 11) + """ 0 0/420px 420px;animation-duration:14s}
+[data-th=bjk] #deco .a2{display:block}
+[data-th=bjk] #deco .a3{display:block;left:10%;bottom:0;width:30%;height:130%;transform-origin:50% 100%;background:""" + beam('rgba(255,255,255,.10)') + """;animation:tp-beamL 8s ease-in-out infinite}
+[data-th=bjk] #deco .a4{display:block;left:60%;bottom:0;width:30%;height:130%;transform-origin:50% 100%;background:""" + beam('rgba(255,255,255,.08)') + """;animation:tp-beamR 10s ease-in-out infinite}
+[data-th=bjk] .tp-brand{letter-spacing:.42em}
+""")
+
+# ---------------- Fenerbahçe: lacivert-sarı çubuklu, Sarı Kanarya
+T("fb", {
+    "--bg": f"radial-gradient(70% 70% at 50% 45%,rgba(255,210,31,.16),transparent 70%),{stripes('#0b1f4b', '#0e2659', 34)}",
+    "--deco1": "repeating-linear-gradient(90deg,transparent 0 62px,rgba(255,210,31,.10) 62px 68px)",
+    "--deco2": f"{grain(.045)}",
+    "--deco3": "radial-gradient(ellipse at center,transparent 50%,rgba(0,8,30,.6))",
+    "--emblem": E(em_canary("#ffd21f", "#0b1f4b"), True), "--em-op": ".2",
+    "--acc": "#ffd21f", "--acc2": "#1e47a8",
+    "--disp": "'Avenir Next','SF Pro Display','Segoe UI',sans-serif",
+    "--c-bg": "linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 50%),linear-gradient(180deg,#183a86,#0a1c48)",
+    "--c-bd": "rgba(255,210,31,.6)", "--c-fg": "#ffd21f",
+    "--c-sh": "inset 0 1px 0 rgba(255,255,255,.22),inset 0 -2px 5px rgba(0,0,0,.45),0 12px 26px rgba(0,0,20,.55)",
+    "--c-on": "linear-gradient(180deg,#ffe066,#f2b705)", "--c-on-bd": "#fff4b8", "--glow": "rgba(255,210,31,.7)",
+    "--sh-bg": "linear-gradient(180deg,#ffe46b 0%,#ffd21f 50%,#e0ae00 100%)",
+    "--tp-bg": "linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 50%),linear-gradient(90deg,transparent 0 8%,rgba(255,210,31,.9) 8% 9.5%,transparent 9.5% 90.5%,rgba(255,210,31,.9) 90.5% 92%,transparent 92%),linear-gradient(180deg,#183a86,#0a1c48)", "--tp-fg": "#ffffff",
+    "--dp-bg": "linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 50%),linear-gradient(180deg,#183a86,#0a1c48)", "--arrow": "#ffd21f",
+    "--fb-bg": "radial-gradient(circle at 50% 30%,#1d438f,#0a1a40)",
+    "--ring": "radial-gradient(circle,#081638 0 64%,rgba(255,210,31,.45) 66%,#081638 69%)", "--ring-bd": "rgba(255,210,31,.5)",
+    "--knob": "radial-gradient(circle at 45% 28%,#fff3a6 0%,#ffd21f 45%,#d39d00 100%)",
+    "--knob-on": "radial-gradient(circle at 45% 28%,#ffffff 0%,#ffe680 50%,#ffc400 100%)",
+    "--knob-deco": E(em_canary("#0b1f4b", "#ffd21f", "#0b1f4b"), False, .35) + " center/72% no-repeat",
+    "--knob-bd": "#0b1f4b",
+    "--fy": "#ffd21f", "--fbb": "#ffd21f", "--fa": "#ffd21f", "--fx": "#ffd21f",
+    "--sym-fx": "drop-shadow(0 0 2px rgba(255,210,31,.7))",
+    "--muted": "rgba(255,232,140,.85)", "--menu-bg": "rgba(4,14,40,.7)",
+}, """
+[data-th=fb] .shoulder{color:#0b1f4b}
+[data-th=fb] .ctl.on{color:#0b1f4b}
+[data-th=fb] .fb.on{color:#0b1f4b}
+[data-th=fb] .tp-brand{text-shadow:0 1px 3px rgba(0,0,0,.7)}
+[data-th=fb] #deco .d1{animation:tp-drift 7s ease-in-out infinite alternate}
+[data-th=fb] #deco .a1{display:block;background:""" + dots('#ffd21f', 44, .8, 2.4, 13) + """ 0 0/420px 420px;animation-duration:12s}
+[data-th=fb] #deco .a2{display:block}
+[data-th=fb] #deco .a3{display:block;border:2px solid rgba(255,210,31,.35);box-shadow:0 0 30px rgba(255,210,31,.25)}
+[data-th=fb] .stick.live .ring{box-shadow:0 0 calc(var(--k)*8) rgba(255,210,31,.6),inset 0 0 calc(var(--k)*6) rgba(0,0,0,.5)}
+""")
+
+# ---------------- Galatasaray: sarı-kırmızı yarım, Aslan, alev ışığı
+T("gs", {
+    "--bg": "radial-gradient(70% 70% at 50% 48%,rgba(255,200,60,.18),transparent 70%),linear-gradient(90deg,#f2a900 0%,#e08a00 49.6%,#a90432 50.4%,#7d0224 100%)",
+    "--deco1": "linear-gradient(90deg,rgba(0,0,0,.0) 46%,rgba(0,0,0,.35) 50%,rgba(0,0,0,0) 54%),repeating-linear-gradient(135deg,transparent 0 22px,rgba(255,255,255,.05) 22px 24px)",
+    "--deco2": f"{grain(.05)}",
+    "--deco3": "radial-gradient(ellipse at center,transparent 48%,rgba(40,0,10,.6))",
+    "--emblem": E(em_lion("#fdb912", "#c8102e", "#3b0a10"), True), "--em-op": ".3",
+    "--acc": "#fdb912", "--acc2": "#c8102e",
+    "--disp": "'Avenir Next','SF Pro Display','Segoe UI',sans-serif",
+    "--c-bg": "linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 50%),linear-gradient(180deg,#b3082f,#6d0220)",
+    "--c-bd": "rgba(253,185,18,.75)", "--c-fg": "#ffd46a",
+    "--c-sh": "inset 0 1px 0 rgba(255,220,180,.35),inset 0 -2px 5px rgba(0,0,0,.45),0 12px 26px rgba(60,0,10,.55)",
+    "--c-on": "linear-gradient(180deg,#ffd35a,#f2a900)", "--c-on-bd": "#fff1c4", "--glow": "rgba(255,190,40,.75)",
+    "--sh-bg": "linear-gradient(180deg,#ffd66b 0%,#fdb912 50%,#d98c00 100%)",
+    "--tp-bg": "linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,0) 50%),linear-gradient(90deg,#f2a900 0 50%,#a90432 50% 100%)", "--tp-fg": "#ffffff",
+    "--dp-bg": "linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 50%),linear-gradient(180deg,#b3082f,#6d0220)", "--arrow": "#ffd46a",
+    "--fb-bg": "radial-gradient(circle at 50% 30%,#c10a35,#62021c)",
+    "--ring": "radial-gradient(circle,#4a0216 0 64%,rgba(253,185,18,.55) 66%,#4a0216 69%)", "--ring-bd": "rgba(253,185,18,.6)",
+    "--knob": "radial-gradient(circle at 45% 28%,#ffe9a3 0%,#fdb912 45%,#c47f00 100%)",
+    "--knob-on": "radial-gradient(circle at 45% 28%,#fff 0%,#ffd35a 50%,#f2a900 100%)",
+    "--knob-deco": E(em_lion("#7d0224", "#7d0224", "#fdb912"), False, .3) + " center/80% no-repeat",
+    "--knob-bd": "#7d0224",
+    "--fy": "#ffd46a", "--fbb": "#ffd46a", "--fa": "#ffd46a", "--fx": "#ffd46a",
+    "--sym-fx": "drop-shadow(0 0 2px rgba(255,200,60,.8))",
+    "--muted": "rgba(255,240,210,.9)", "--menu-bg": "rgba(60,0,15,.6)",
+}, """
+[data-th=gs] .shoulder{color:#7d0224}
+[data-th=gs] .ctl.on{color:#7d0224}
+[data-th=gs] .fb.on{color:#7d0224}
+[data-th=gs] .tp-brand{text-shadow:0 1px 4px rgba(0,0,0,.6)}
+[data-th=gs] #deco .a1{display:block;background:""" + dots('#ffd35a', 50, .8, 2.6, 17) + """ 0 0/420px 420px;animation-duration:9s}
+[data-th=gs] #deco .a2{display:block;inset:auto 0 0 0;height:60%;background:radial-gradient(70% 90% at 50% 105%,rgba(255,170,30,.45),rgba(255,60,30,.15) 50%,transparent 75%);animation:tp-flicker 1.8s ease-in-out infinite}
+[data-th=gs] #deco .a3{display:block}
+[data-th=gs] .stick.live .ring{box-shadow:0 0 calc(var(--k)*8) rgba(255,190,40,.7),inset 0 0 calc(var(--k)*6) rgba(0,0,0,.5)}
+""")
+
+
+ROLE_CSS = {
+    "rise": "top:-420px;bottom:-420px;left:0;right:0;animation:tp-rise 16s linear infinite",
+    "sweep": "inset:0;background:" + SWEEP + ";animation:tp-sweep 7s ease-in-out infinite",
+    "ripple": "left:50%;top:52%;width:80vh;height:80vh;margin:-40vh 0 0 -40vh;border-radius:50%;animation:tp-ripple 4s ease-out infinite",
+}
+ROLES = {
+    "tactpad": {"a1": "rise", "a2": "sweep"}, "spider": {"a1": "ripple", "a2": "ripple", "a3": "sweep"},
+    "hulk": {"a1": "rise"}, "thor": {"a4": "rise"}, "barbie": {"a1": "rise", "a2": "sweep"},
+    "bjk": {"a1": "rise", "a2": "sweep"}, "fb": {"a1": "rise", "a2": "sweep", "a3": "ripple"}, "gs": {"a1": "rise", "a3": "sweep"},
+}
 
 
 def main() -> None:
-    out = ["/* Otomatik üretildi: tools/build_themes.py — elle düzenlemeyin */"]
+    out = ["/* Otomatik üretildi: tools/build_themes.py — elle düzenlemeyin */", COMMON.strip()]
     for name, t in THEMES.items():
         decl = ";".join(f"{k}:{v}" for k, v in t["vars"].items())
         out.append(f"[data-th={name}]{{{decl}}}")
+        for layer, role in ROLES.get(name, {}).items():
+            out.append(f"[data-th={name}] #deco .{layer}{{{ROLE_CSS[role]}}}")
         out.append(t["extra"].strip())
+    for t, col in (("bjk", "#0b0b0d"), ("fb", "#0b1f4b"), ("batman", "#141414")):
+        out.append(f"[data-th={t}] .btn-primary,[data-th={t}] .st-nav .back,[data-th={t}] .st-nav button.on,[data-th={t}] .seg button.on,[data-th={t}] .slot.full .sn i,[data-th={t}] #editbar .btn-primary{{color:{col}}}")
+    out.append("body.noanim #deco *,body.noanim .knob,body.noanim .knob i,body.noanim .tp-brand{animation:none!important}")
     OUT.write_text("\n".join(out) + "\n", "utf-8")
     print(f"{OUT} yazıldı ({OUT.stat().st_size/1024:.0f} KB)")
 

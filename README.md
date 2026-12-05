@@ -16,17 +16,19 @@ gerçek bir **Xbox 360** ya da **DualShock 4 (PS4)** kolu olarak görür, yani k
           ▲  yalnızca ilk eşleşme için: açık PeerJS sunucusu (0.peerjs.com)
 ```
 
-## Öne çıkanlar (v2.0)
+## Öne çıkanlar (v3.0)
 
-* **Her zaman yatay:** Telefon dik tutulsa bile kol yatay çizilir; döndürünce tuşlar kaymaz.
-* **7 tema:** TactPad Original, Spider-Man, Iron-Man, Hulk, Thor, Batman, Barbie. Tuş yerlerine dokunmadan
-  tüm görünüm değişir. Desenler (ağ, HUD, çatlak, şimşek, rün, şehir silüeti, ışıltı) özgün olarak çizilmiştir;
-  resmi logo veya telifli görsel kullanılmaz.
-* **Tuş düzenleyici + 3 düzen slotu:** Sürükle, boyutlandır, kaydet, tek dokunuşla geri yükle. Tuşlar üst üste binmez.
-* **Titreşim:** Oyundan gelen titreşim telefona aktarılır (FIFA / Genel / Güçlü profilleri) + ekranda titreşim efekti.
-* **Gecikme:** 60 / 125 / 250 Hz sürekli akış (Wi-Fi radyosunu uyanık tutar), paket kaybı ve gecikme grafiği panelde.
-* **TactPad paneli:** Her oyuncu için gerçek zamanlı **3D kol** (basılan tuş yanar, analoglar eğilir, tetikler iner),
-  gecikme grafiği, paket kaybı, Hz, titreşim testi, tam sayfa olay günlüğü.
+* **10 canlı tema:** TactPad Original, Spider-Man, Iron-Man, Hulk, Thor, Batman, Barbie ve taraftarlar için
+  **Beşiktaş**, **Fenerbahçe**, **Galatasaray**. Her temada hareketli efektler (şimşek, dönen HUD, yükselen
+  kıvılcımlar, ışık geçişleri, gezen projektörler, uçan yarasalar) ve konuya özel özgün amblem
+  (kartal, kanarya, aslan, örümcek, ark reaktörü, çekiç, yarasa, elmas) var. Animasyonlar iPhone'da
+  akıcı olacak şekilde yalnızca GPU ile hareket eder; Ayarlar → Temalar → *Hareketli efektler* ile kapatılabilir.
+* **Kendi logonu ekle:** Takımının armasını ya da istediğin logoyu seç; touchpad'de ve arka planda görünür.
+  Yalnızca telefonunda saklanır. (Resmi logolar marka korumalı olduğu için herkese açık siteye gömülmez.)
+* **Her zaman yatay**, **tuş düzenleyici + 3 düzen slotu**, **titreşim** (Android motor, iPhone ekran efekti).
+* **Gecikme:** 60 / 125 / 250 Hz sürekli akış; durum noktası gecikmeye göre yeşil / sarı / turuncu olur.
+* **TactPad paneli:** Tek pencereye sığar ve oranlı küçülür; kol tipine göre değişen PS / Xbox tarzı canlı kol çizimi,
+  gecikme grafiği, paket kaybı, titreşim testi, tam sayfa olay günlüğü.
 
 ## Neden hızlı?
 

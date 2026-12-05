@@ -245,3 +245,12 @@ body.editing #stage{background:repeating-linear-gradient(0deg,transparent 0 23px
 @media (prefers-reduced-motion:reduce){#deco i{animation:none!important}}
 body.noanim #deco i{animation:none!important}
 #toast.info{background:rgba(12,14,28,.94);border-color:color-mix(in srgb,var(--acc) 50%,transparent);color:#fff}
+/* v3: tema amblemi, kendi logon, gecikme rengi */
+.tp-top{align-self:center;display:flex;align-items:center;gap:calc(var(--k)*1.8)}
+.tp-em{width:calc(var(--k)*8);height:calc(var(--k)*8);flex:none;background:var(--emblem,none) center/contain no-repeat;filter:drop-shadow(0 0 calc(var(--k)*1.2) var(--glow))}
+body.has-logo .tp-em{background-image:var(--custom-logo);filter:none}
+.logo-prev{width:58px;height:58px;flex:none;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.35) var(--custom-logo,none) center/78% no-repeat}
+.logo-box label.btn-primary{cursor:pointer}
+.menu.mid i{background:#ffd34d;box-shadow:0 0 8px #ffd34d}
+.menu.hi i{background:#ff8a3d;box-shadow:0 0 8px #ff8a3d}
+.th-prev .th-em{position:absolute;left:50%;top:52%;width:46px;height:46px;margin:-23px 0 0 -23px;background:var(--emblem,none) center/contain no-repeat;opacity:.55}

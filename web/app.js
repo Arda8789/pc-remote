@@ -6,7 +6,7 @@
  */
 'use strict';
 (() => {
-const VERSION = '2.0.0';
+const VERSION = '3.0.0';
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
 const qs = new URLSearchParams(location.search);
@@ -58,13 +58,19 @@ const isMobile = /iPhone|iPod|Android|iPad/i.test(ua) || (/Macintosh/.test(ua) &
   (matchMedia('(pointer:coarse)').matches && navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 820);
 const force = qs.get('force') === '1';
 
+// Kendi logon: yalnızca bu telefonda (localStorage) saklanır
+function applyLogo() {
+  const d = store.get('logo', null);
+  document.body.classList.toggle('has-logo', !!d);
+  if (d) document.body.style.setProperty('--custom-logo', `url("${d}")`); else document.body.style.removeProperty('--custom-logo');
+}
 function applyTheme() {
   document.body.dataset.th = cfg.theme;
   const t = THEMES.find((x) => x.id === cfg.theme) || THEMES[0];
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t.color;
   document.body.classList.toggle('noanim', !cfg.anim);
 }
-applyTheme();
+applyTheme(); applyLogo();
 
 function show(id) {
   $('#desktop').hidden = id !== 'desktop'; $('#setup').hidden = id !== 'setup'; $('#land').hidden = id !== 'pad';
@@ -576,6 +582,7 @@ function onBin(buf) {
     const rtt = performance.now() - v.getFloat64(4, true);
     rttAvg = rttAvg === null ? rtt : rttAvg * 0.8 + rtt * 0.2;
     setStatus('ok', (rttAvg < 9.95 ? rttAvg.toFixed(1) : Math.round(rttAvg)) + ' ms');
+    menu.classList.toggle('mid', rttAvg >= 12 && rttAvg < 25); menu.classList.toggle('hi', rttAvg >= 25);
     $('#s-rtt').textContent = rtt.toFixed(1) + ' ms · ort. ' + rttAvg.toFixed(1) + ' ms';
   }
 }
@@ -736,7 +743,7 @@ function renderThemes() {
   $('#themes').innerHTML = THEMES.map((t) => `<button class="th-card ${t.id === cfg.theme ? 'on' : ''}" data-th="${t.id}" data-pick="${t.id}">
     <span class="chk">✓</span>
     <div class="th-prev"><div class="d" style="background:var(--deco1,none)"></div><div class="d" style="background:var(--deco2,none)"></div><div class="d" style="background:var(--deco3,none)"></div>
-      <span class="shm" style="left:6px"></span><span class="shm" style="right:6px"></span><span class="tpm">TactPad</span>
+      <span class="th-em"></span><span class="shm" style="left:6px"></span><span class="shm" style="right:6px"></span><span class="tpm">TactPad</span>
       <span class="mk ring" style="background:var(--ring);border:1px solid var(--ring-bd)"><span class="mk knob" style="background:var(--knob);border:1px solid var(--knob-bd,rgba(255,255,255,.2))"></span></span>
       <span class="fbm" style="right:30px;top:42px;color:var(--fy)"></span><span class="fbm" style="right:30px;top:72px;color:var(--fa)"></span>
       <span class="fbm" style="right:46px;top:57px;color:var(--fx)"></span><span class="fbm" style="right:14px;top:57px;color:var(--fbb)"></span>
@@ -796,6 +803,19 @@ $('#a-htest').addEventListener('click', () => {
   closeSettings();
   Rumble.set(255, 160, true); setTimeout(() => Rumble.set(90, 60, true), 450); setTimeout(() => Rumble.set(230, 230, true), 800); setTimeout(() => Rumble.stop(), 1300);
 });
+$('#logo-file').addEventListener('change', (e) => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  const img = new Image(), url = URL.createObjectURL(f);
+  img.onload = () => {
+    const k = Math.min(1, 320 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    try { store.set('logo', c.toDataURL('image/png')); } catch {}
+    URL.revokeObjectURL(url); applyLogo(); Hap.tap(); toastMsg('Logo eklendi');
+  };
+  img.src = url; e.target.value = '';
+});
+$('#logo-del').addEventListener('click', () => { try { localStorage.removeItem('pcr.logo'); } catch {} applyLogo(); });
 $('#a-reconnect').addEventListener('click', () => { closeSettings(); retry = 0; connect(); });
 $('#a-code').addEventListener('click', () => toSetup());
 $('#a-code').hidden = LAN;
