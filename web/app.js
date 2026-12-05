@@ -6,7 +6,7 @@
  */
 'use strict';
 (() => {
-const VERSION = '6.3.0';
+const VERSION = '6.4.0';
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
 const qs = new URLSearchParams(location.search);
@@ -70,7 +70,7 @@ function applyLogo() {
 }
 const MOUNTED = new Set(['tactpad']); // stil dosyası belleğe yüklenmiş temalar
 function applyTheme() {
-  const th = MOUNTED.has(cfg.theme) ? cfg.theme : 'tactpad';
+  const th = MOUNTED.has(cfg.theme) && THEMES.some((x) => x.id === cfg.theme) ? cfg.theme : 'tactpad';
   document.body.dataset.th = th;
   const t = THEMES.find((x) => x.id === th) || THEMES[0];
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t.color;
@@ -89,7 +89,7 @@ function applyWord() {
 applyTheme(); applyLogo();
 
 function show(id) {
-  $('#desktop').hidden = id !== 'desktop'; $('#setup').hidden = id !== 'setup'; $('#land').hidden = id !== 'pad';
+  $('#desktop').hidden = id !== 'desktop'; $('#setup').hidden = id !== 'setup'; $('#land').hidden = id !== 'pad'; $('#home').hidden = id !== 'home';
   orient();
 }
 function qrSvg(text) {
@@ -863,7 +863,7 @@ function setStatus(kind, text, detail) {
   if (kind === 'bad' && detail) lastErr = detail;
   if (kind === 'ok') lastErr = '';
   if (!toast.classList.contains('info')) { toast.hidden = kind === 'ok' || !lastErr || editing; if (!toast.hidden) toast.textContent = lastErr; }
-  refreshSettings();
+  refreshSettings(); homeStatus();
 }
 
 function onCtl(msg) {
@@ -1019,15 +1019,35 @@ function toSetup(err) {
 function toPad() {
   show('pad'); applyStyle(); setTimeout(() => FX.start(cfg.theme), 300);
   relayout();
-  connect();
+  if (!link) connect();
   wake();
 }
+// Ana menü: kol, direksiyon, klavye, touchpad (şimdilik yalnızca kol)
+function toHome() {
+  releaseAll(); closeSettings(); FX.stop();
+  show('home');
+  $('#hm-ver').textContent = VERSION;
+  $('#hm-code-t').textContent = LAN ? 'Wi-Fi' : (code || '—');
+  homeStatus();
+  if (!link && (LAN || code)) connect();
+}
+function homeStatus() {
+  const b = $('#hm-conn'); if (!b) return;
+  const ready = link && link.ready;
+  b.classList.toggle('ok', !!ready); b.classList.toggle('bad', !ready && !!lastErr);
+  $('#hm-conn-t').textContent = ready ? 'Bilgisayara bağlı' : (link ? 'Bağlanıyor…' : 'Bağlı değil');
+}
+$('#m-pad').addEventListener('click', () => { if (cfg.hbtn) Hap.tap(12); toPad(); });
+for (const c of document.querySelectorAll('.hm-card.soon')) c.addEventListener('click', () => { c.classList.remove('nudge'); void c.offsetWidth; c.classList.add('nudge'); });
+$('#hm-code').addEventListener('click', () => toSetup());
+$('#hm-conn').addEventListener('click', () => { if (!(link && link.ready)) connect(); homeStatus(); });
 $('#code-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const c = normCode($('#code-input').value);
   if (c.length !== 6) { $('#setup-err').textContent = 'Kod 6 karakter olmalı'; return; }
   code = c; store.set('code', c); $('#code-input').blur();
-  toPad();
+  if (link) { const l = link; link = null; l.close(true); }
+  toHome();
 });
 $('#code-input').addEventListener('input', (e) => { e.target.value = normCode(e.target.value); });
 
@@ -1048,7 +1068,7 @@ async function renderThemes() {
     if (TS.installed(t.id)) {
       const upd = t.id !== 'tactpad' && idx[t.id] && TS.inst[t.id] && idx[t.id].v !== TS.inst[t.id].v;
       return `<div class="th-card ${t.id === cfg.theme ? 'on' : ''}" data-th="${t.id}" data-pick="${t.id}" role="button">
-    <span class="chk">✓</span>${t.id !== 'tactpad' ? `<button class="th-del" data-del="${t.id}" aria-label="Temayı kaldır">✕</button>` : ''}
+    <span class="chk">✓</span>${t.badge ? `<span class="th-badge">${t.badge}</span>` : ''}${t.id !== 'tactpad' ? `<button class="th-del" data-del="${t.id}" aria-label="Temayı kaldır">✕</button>` : ''}
     <div class="th-prev"><div class="d" style="background:var(--deco1,none)"></div><div class="d" style="background:var(--deco2,none)"></div><div class="d" style="background:var(--deco3,none)"></div>
       <span class="th-em"></span><span class="shm" style="left:6px"></span><span class="shm" style="right:6px"></span><span class="tpm">TactPad</span>
       <span class="mk ring" style="background:var(--ring);border:1px solid var(--ring-bd)"><span class="mk knob" style="background:var(--knob);border:1px solid var(--knob-bd,rgba(255,255,255,.2))"></span></span>
@@ -1058,7 +1078,7 @@ async function renderThemes() {
     <div class="th-meta"><b>${t.name}</b><small>${upd ? '<span class="th-upd">Güncelleme var · dokun</span>' : t.tag}</small></div></div>`;
     }
     const e = idx[t.id], busy = TS.busy[t.id];
-    return `<div class="th-card dl ${busy ? 'busy' : ''}" data-dl="${t.id}" role="button" style="--tc:${t.color}">
+    return `<div class="th-card dl ${busy ? 'busy' : ''}" data-dl="${t.id}" role="button" style="--tc:${t.color}">${t.badge ? `<span class="th-badge">${t.badge}</span>` : ''}
     <div class="th-dlbox"><span class="th-dlic"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       <b class="th-dlname">${t.name}</b><small>${busy ? 'İndiriliyor…' : (e ? 'İndir · ' + fmtKB(e.bytes) + ((e.pack || []).length ? ' + logolar' : '') : 'İndir')}</small>
       <i class="th-bar"><i style="width:${Math.round((busy || 0) * 100)}%"></i></i></div>
@@ -1119,6 +1139,7 @@ function refreshSettings() {
   hapStatus();
 }
 $('#st-close').addEventListener('click', closeSettings);
+$('#st-home').addEventListener('click', () => toHome());
 $$('.seg').forEach((sg) => sg.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   const k = sg.dataset.opt; let v = b.dataset.v;
@@ -1189,5 +1210,5 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 })();
 
 window.__pcr = { L, rectOf, overlaps, toStage, setTheme: (t) => { setCfg('theme', t); applyTheme(); }, get layout() { return layout; }, get rot() { return ROT; } };
-if (LAN || code) toPad(); else toSetup();
+if (LAN || code) toHome(); else toSetup();
 })();

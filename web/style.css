@@ -343,3 +343,84 @@ body.fx-on[data-th=thor] #deco .a1,body.fx-on[data-th=thor] #deco .a2,body.fx-on
 .tps-btns button{height:34px;border-radius:12px;border:1px solid var(--c-bd);background:var(--c-bg);color:var(--c-fg,#fff);font:600 12px/1 var(--disp);letter-spacing:.06em;box-shadow:var(--c-sh);touch-action:manipulation}
 .tps-btns button:active{transform:scale(.96);background:var(--c-on);border-color:var(--c-on-bd)}
 .tps .tp-dot{--k:4.2px}
+/* v6.4: tema etiketleri */
+.th-badge{position:absolute;left:8px;top:8px;z-index:4;padding:4px 9px 4px 8px;border-radius:999px;font:700 10px/1 var(--font);letter-spacing:.08em;text-transform:uppercase;color:#fff;
+  background:linear-gradient(135deg,#ff4f8b,#ff8a3d);box-shadow:0 4px 14px rgba(255,80,120,.45),inset 0 1px 0 rgba(255,255,255,.4);display:inline-flex;align-items:center;gap:5px}
+.th-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff}
+[data-pick=tactpad] .th-badge{background:linear-gradient(135deg,#6d8dff,#b074ff);box-shadow:0 4px 14px rgba(110,130,255,.45),inset 0 1px 0 rgba(255,255,255,.4)}
+/* ===================== v6.4: ANA MENÜ ===================== */
+#home{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;gap:clamp(10px,2.2vmin,18px);overflow:hidden;color:#fff;background:#05060d;font-family:var(--font);
+  padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));animation:hmIn .5s cubic-bezier(.2,.8,.2,1)}
+#home[hidden]{display:none}
+@keyframes hmIn{from{opacity:0;transform:scale(1.02)}to{opacity:1;transform:none}}
+.hm-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.hm-bg i{position:absolute;border-radius:50%;will-change:transform}
+.hm-bg .o1{width:80vmax;height:80vmax;left:-30vmax;top:-40vmax;background:radial-gradient(closest-side,rgba(70,110,255,.42),transparent);animation:hmO1 16s ease-in-out infinite alternate}
+.hm-bg .o2{width:70vmax;height:70vmax;right:-30vmax;bottom:-36vmax;background:radial-gradient(closest-side,rgba(170,90,255,.38),transparent);animation:hmO2 19s ease-in-out infinite alternate}
+.hm-bg .o3{width:46vmax;height:46vmax;left:40%;top:30%;background:radial-gradient(closest-side,rgba(255,90,200,.16),transparent);animation:hmO1 23s ease-in-out infinite alternate-reverse}
+.hm-bg .gr{inset:0;border-radius:0;background:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/34px 34px;
+  -webkit-mask:radial-gradient(80% 70% at 50% 40%,#000,transparent);mask:radial-gradient(80% 70% at 50% 40%,#000,transparent)}
+@keyframes hmO1{to{transform:translate3d(12vmax,8vmax,0) scale(1.15)}}
+@keyframes hmO2{to{transform:translate3d(-10vmax,-8vmax,0) scale(1.1)}}
+.hm-top,.hm-grid,.hm-foot{position:relative;z-index:1}
+.hm-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hm-brand{display:flex;align-items:center;gap:11px}
+.hm-logo{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 24px rgba(60,80,255,.25),inset 0 1px 0 rgba(255,255,255,.2)}
+.hm-logo svg{width:28px;height:28px;color:#fff}
+.hm-brand b{display:block;font-size:19px;font-weight:800;letter-spacing:.32em;background:linear-gradient(90deg,#9fdcff,#c3a8ff 50%,#ffb6e6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hm-brand small{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(200,210,255,.6);margin-top:2px}
+.hm-conn{display:flex;align-items:center;gap:8px;height:34px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:rgba(230,235,255,.85);font:600 12.5px/1 var(--font);white-space:nowrap}
+.hm-conn i{width:8px;height:8px;border-radius:50%;background:#ffd34d;box-shadow:0 0 10px #ffd34d;animation:tp-pulse 1.4s ease-in-out infinite}
+.hm-conn.ok i{background:#3ddc84;box-shadow:0 0 10px #3ddc84;animation:none}
+.hm-conn.bad i{background:#ff5a6a;box-shadow:0 0 10px #ff5a6a}
+.hm-grid{flex:1;min-height:0;display:grid;gap:clamp(10px,2vmin,16px);grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1.6fr) minmax(0,1fr)}
+.hm-card{position:relative;min-width:0;min-height:0;border:1px solid rgba(255,255,255,.10);border-radius:24px;color:#fff;text-align:left;font-family:var(--font);overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);
+  display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:14px;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .3s,border-color .3s}
+.hm-card:active{transform:scale(.97)}
+.hm-tx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.hm-tx b{font-size:16px;font-weight:750;letter-spacing:-.01em}
+.hm-tx em{font-style:normal;font-size:11.5px;color:rgba(220,225,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-tx small{font-size:10.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#9fdcff}
+.hm-ic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;color:rgba(230,235,255,.9);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);margin-bottom:auto}
+.hm-ic svg{width:27px;height:27px}
+.hm-soon{position:absolute;right:12px;top:12px;padding:5px 9px;border-radius:999px;font:700 9.5px/1 var(--font);letter-spacing:.14em;text-transform:uppercase;color:rgba(230,235,255,.75);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.hm-card.soon .hm-ic,.hm-card.soon .hm-tx{opacity:.72}
+.hm-card.nudge{animation:hmNudge .42s cubic-bezier(.3,.7,.3,1)}
+@keyframes hmNudge{20%{transform:translateX(-5px)}45%{transform:translateX(4px)}70%{transform:translateX(-2px)}100%{transform:none}}
+/* kahraman kart: Gamepad */
+.hm-card.hero{grid-column:1/-1;border:0;background:radial-gradient(120% 120% at 100% 0%,rgba(170,110,255,.35),transparent 55%),radial-gradient(110% 120% at 0% 100%,rgba(60,140,255,.35),transparent 60%),linear-gradient(160deg,#141a3e,#0a0c1f);
+  box-shadow:0 24px 60px rgba(40,50,160,.45),inset 0 1px 0 rgba(255,255,255,.16);padding:clamp(16px,3vmin,24px)}
+.hm-card.hero::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--hma,0deg),#7fd8ff,#a98bff,#ff8bd8,#7fd8ff);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:hmBorder 6s linear infinite;pointer-events:none}
+@property --hma{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes hmBorder{to{--hma:360deg}}
+.hm-card.hero::after{content:"";position:absolute;inset:-40% -10%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.10) 50%,transparent 60%);animation:hmShine 5.5s ease-in-out infinite;pointer-events:none}
+@keyframes hmShine{0%,40%{transform:translateX(-60%)}80%,100%{transform:translateX(60%)}}
+.hm-ill{position:absolute;right:4%;top:50%;width:min(56%,330px);transform:translateY(-58%);filter:drop-shadow(0 18px 30px rgba(80,60,255,.45));animation:hmFloat 5s ease-in-out infinite}
+.hm-ill svg{width:100%;height:auto;display:block}
+@keyframes hmFloat{0%,100%{transform:translateY(-58%) rotate(-3deg)}50%{transform:translateY(-64%) rotate(2deg)}}
+.hm-card.hero .hm-tx b{font-size:clamp(26px,6vmin,38px);font-weight:800;letter-spacing:-.02em}
+.hm-card.hero .hm-tx em{font-size:12.5px;white-space:normal;max-width:52%}
+.hm-go{position:relative;z-index:1;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px 0 18px;border-radius:999px;font:700 14px/1 var(--font);color:#0a0c1f;
+  background:linear-gradient(90deg,#9fdcff,#c3a8ff 55%,#ffb6e6);box-shadow:0 8px 22px rgba(160,140,255,.45)}
+.hm-go svg{width:18px;height:18px}
+.hm-foot{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:rgba(200,210,255,.5)}
+.hm-foot button{border:0;background:none;color:rgba(200,210,255,.7);font:500 11.5px/1 var(--font);padding:6px 0}
+.hm-foot b{color:#fff;letter-spacing:.08em}
+/* yatay: kahraman solda, diğerleri sağda alt alta */
+@media (orientation:landscape){
+  .hm-grid{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);grid-template-rows:repeat(3,minmax(0,1fr))}
+  .hm-card.hero{grid-column:1;grid-row:1/span 3}
+  .hm-card.soon{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:10px 14px;border-radius:20px}
+  .hm-card.soon .hm-ic{margin:0;width:42px;height:42px;flex:none}
+  .hm-card.soon .hm-soon{top:50%;transform:translateY(-50%)}
+  .hm-card.soon .hm-tx{padding-right:70px}
+  .hm-ill{width:min(52%,330px);top:40%;right:3%}
+  .hm-card.hero .hm-tx em{max-width:44%}
+}
+@media (orientation:landscape) and (max-height:340px){.hm-card.soon .hm-tx em{display:none}.hm-top .hm-logo{width:36px;height:36px}}
+@media (orientation:portrait){.hm-grid{grid-template-rows:minmax(0,2fr) minmax(0,1fr)}.hm-card.soon{padding:12px}.hm-card.soon .hm-soon{position:static;align-self:flex-start;order:3;margin-top:2px}.hm-card.soon .hm-tx em{white-space:normal;font-size:10.5px}.hm-ill{top:40%;width:72%;right:-4%}.hm-card.hero .hm-tx em{max-width:70%}}
+.st-acts{display:flex;gap:6px;margin-bottom:6px}.st-acts .back{flex:1;margin:0}
+.st-nav .home-btn{flex:none;width:46px;justify-content:center;padding:10px 0;border:1px solid rgba(255,255,255,.16);color:#fff;background:rgba(255,255,255,.06)}

@@ -200,14 +200,13 @@
  "lava": {
   "css": "lava.css",
   "files": [
-   "65d7afc8e4.svg",
    "6689b056d0.svg",
-   "d072637f18.svg",
-   "da9a360d2e.svg",
-   "e16f8ea8d6.svg"
+   "6f8618e2fc.svg",
+   "cef602f2f4.svg",
+   "d072637f18.svg"
   ],
-  "bytes": 23154,
-  "v": "0f16640117",
+  "bytes": 40249,
+  "v": "d17af6becd",
   "pack": []
  },
  "sakura": {
@@ -224,19 +223,6 @@
   ],
   "bytes": 150923,
   "v": "4d62dd3994",
-  "pack": []
- },
- "cyber": {
-  "css": "cyber.css",
-  "files": [
-   "1569416ec1.svg",
-   "44ab5fe408.svg",
-   "80e4223b9f.svg",
-   "8f662edcfc.svg",
-   "b8a28f2a11.svg"
-  ],
-  "bytes": 27324,
-  "v": "d62f8d6ab7",
   "pack": []
  },
  "winter": {

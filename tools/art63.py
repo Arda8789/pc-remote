@@ -566,3 +566,92 @@ def vi_mark():
             "<stop offset='0' stop-color='#5fc8ff'/><stop offset='.35' stop-color='#9b5bff'/><stop offset='.65' stop-color='#ff4f8b'/><stop offset='1' stop-color='#ffb347'/></linearGradient></defs>"
             "<path d='M14 22H34L45 62L56 22H64L50 80H38Z' fill='url(#v)' stroke='#fff' stroke-width='3' stroke-linejoin='round'/>"
             "<path d='M68 22H86V80H68Z' fill='url(#v)' stroke='#fff' stroke-width='3' stroke-linejoin='round'/></svg>")
+
+
+# ================================================================== Lav v2: akan lav şelaleleri, patlamalar, lav gölü
+def volcano2():
+    """Volkan: ağızdan yamaçlara süzülen akıcı lav şelaleleri (SMIL), arada patlamalar, duman."""
+    random.seed(5)
+    cx, cy = 400, 168
+    b = ("<defs>"
+         "<linearGradient id='rk' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#3a1a12'/><stop offset='.5' stop-color='#1e0c08'/><stop offset='1' stop-color='#0c0504'/></linearGradient>"
+         "<linearGradient id='rkl' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='#000' stop-opacity='.55'/><stop offset='.5' stop-color='#000' stop-opacity='0'/><stop offset='1' stop-color='#ff5a00' stop-opacity='.10'/></linearGradient>"
+         "<linearGradient id='lv' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#fff3b0'/><stop offset='.25' stop-color='#ffb020'/><stop offset='.7' stop-color='#ff5a00'/><stop offset='1' stop-color='#d12a00'/></linearGradient>"
+         "<radialGradient id='sky' cx='.5' cy='.42' r='.5'><stop offset='0' stop-color='#ff6a00' stop-opacity='.75'/><stop offset='.5' stop-color='#a31a00' stop-opacity='.25'/><stop offset='1' stop-color='#000' stop-opacity='0'/></radialGradient>"
+         "<radialGradient id='fl' cx='.5' cy='.5' r='.5'><stop offset='0' stop-color='#fff6cc'/><stop offset='.3' stop-color='#ffb020' stop-opacity='.9'/><stop offset='1' stop-color='#ff3a00' stop-opacity='0'/></radialGradient>"
+         "<radialGradient id='sm' cx='.5' cy='.5' r='.5'><stop offset='0' stop-color='#2a1510' stop-opacity='.85'/><stop offset='1' stop-color='#2a1510' stop-opacity='0'/></radialGradient>"
+         "<filter id='gw' x='-30%' y='-10%' width='160%' height='120%'><feGaussianBlur stdDeviation='7'/></filter>"
+         "<filter id='gs' x='-30%' y='-10%' width='160%' height='120%'><feGaussianBlur stdDeviation='2.2'/></filter>"
+         "</defs>")
+    b += "<ellipse cx='400' cy='170' rx='330' ry='190' fill='url(#sky)'/>"
+    # duman bulutları (yavaşça yükselir)
+    for i in range(6):
+        x = cx + random.uniform(-60, 60)
+        r = random.uniform(40, 80)
+        d = random.uniform(9, 15)
+        b += (f"<ellipse cx='{x:.0f}' cy='{cy - 30}' rx='{r:.0f}' ry='{r * .7:.0f}' fill='url(#sm)'>"
+              f"<animate attributeName='cy' values='{cy - 20};{cy - 170}' dur='{d:.1f}s' begin='-{random.uniform(0, d):.1f}s' repeatCount='indefinite'/>"
+              f"<animate attributeName='opacity' values='0;.9;0' dur='{d:.1f}s' begin='-{random.uniform(0, d):.1f}s' repeatCount='indefinite'/>"
+              f"<animate attributeName='rx' values='{r * .6:.0f};{r * 1.5:.0f}' dur='{d:.1f}s' begin='-{random.uniform(0, d):.1f}s' repeatCount='indefinite'/></ellipse>")
+    mount = (f"M20 410C120 360 220 290 300 230C330 206 350 186 362 {cy}C372 {cy - 6} 386 {cy - 4} 400 {cy - 2}C414 {cy - 4} 428 {cy - 6} 438 {cy}"
+             "C450 186 470 206 500 230C580 290 680 360 780 410Z")
+    b += f"<path d='{mount}' fill='url(#rk)'/><path d='{mount}' fill='url(#rkl)'/>"
+    # yumuşak kaya sırtları (çatlak değil, gölge)
+    for (x0, x1) in ((360, 250), (380, 300), (430, 520), (445, 600)):
+        b += f"<path d='M{x0} {cy + 10}C{(x0 + x1) / 2 + random.uniform(-20, 20):.0f} {cy + 90} {x1 + random.uniform(-10, 10):.0f} 280 {x1 - 40 if x1 < 400 else x1 + 40} 380' stroke='#000' stroke-opacity='.28' stroke-width='10' fill='none' filter='url(#gw)'/>"
+    # krater
+    b += (f"<ellipse cx='{cx}' cy='{cy + 1}' rx='40' ry='7' fill='#ffcf6b' filter='url(#gs)'/>"
+          f"<ellipse cx='{cx}' cy='{cy}' rx='34' ry='4.5' fill='#fff3b0'>"
+          "<animate attributeName='opacity' values='.75;1;.8;1;.75' dur='2.4s' repeatCount='indefinite'/></ellipse>")
+    # lav şelaleleri: kraterden yamaç boyunca aşağı
+    streams = [
+        (f"M{cx - 22} {cy + 2}C{cx - 40} {cy + 50} {cx - 70} {cy + 80} {cx - 90} {cy + 130}C{cx - 108} {cy + 172} {cx - 150} {cy + 200} {cx - 170} 400", 9, 4.2),
+        (f"M{cx - 4} {cy + 3}C{cx - 10} {cy + 60} {cx + 6} {cy + 110} {cx - 8} {cy + 160}C{cx - 18} {cy + 196} {cx - 4} 220 {cx - 14} 400", 7, 3.4),
+        (f"M{cx + 18} {cy + 2}C{cx + 36} {cy + 46} {cx + 54} {cy + 92} {cx + 82} {cy + 138}C{cx + 104} {cy + 176} {cx + 140} {cy + 206} {cx + 168} 400", 8, 4.8),
+        (f"M{cx + 30} {cy + 1}C{cx + 60} {cy + 30} {cx + 110} {cy + 70} {cx + 150} {cy + 120}C{cx + 180} {cy + 158} {cx + 230} {cy + 190} {cx + 260} 400", 5, 5.6),
+    ]
+    for d, w, sp in streams:
+        b += f"<path d='{d}' stroke='#ff4a00' stroke-width='{w * 3}' stroke-opacity='.5' fill='none' filter='url(#gw)' stroke-linecap='round'/>"
+        b += (f"<path d='{d}' stroke='url(#lv)' stroke-width='{w}' fill='none' stroke-linecap='round'>"
+              f"<animate attributeName='stroke-width' values='{w};{w * 1.25:.1f};{w * .9:.1f};{w}' dur='{sp * 1.3:.1f}s' repeatCount='indefinite'/></path>")
+        b += (f"<path d='{d}' stroke='#fff1b0' stroke-width='{max(1.6, w * .32):.1f}' stroke-dasharray='26 30' fill='none' stroke-linecap='round' opacity='.9'>"
+              f"<animate attributeName='stroke-dashoffset' from='0' to='-112' dur='{sp:.1f}s' repeatCount='indefinite'/></path>")
+        b += (f"<path d='{d}' stroke='#ffd27a' stroke-width='{max(1, w * .18):.1f}' stroke-dasharray='8 46' fill='none' stroke-linecap='round' opacity='.8'>"
+              f"<animate attributeName='stroke-dashoffset' from='0' to='-108' dur='{sp * .72:.1f}s' repeatCount='indefinite'/></path>")
+    # patlamalar: iki ayrı döngü (8 sn ve 13 sn) → düzensiz görünür
+    for dur, n, h, seed in ((8, 14, 150, 3), (13, 18, 190, 4)):
+        random.seed(seed)
+        t0 = .78
+        b += (f"<circle cx='{cx}' cy='{cy - 6}' r='70' fill='url(#fl)' opacity='0'>"
+              f"<animate attributeName='opacity' values='0;0;1;.4;0' keyTimes='0;{t0};{t0 + .03};{t0 + .1};1' dur='{dur}s' repeatCount='indefinite'/>"
+              f"<animate attributeName='r' values='30;30;90;70;30' keyTimes='0;{t0};{t0 + .04};{t0 + .1};1' dur='{dur}s' repeatCount='indefinite'/></circle>")
+        for i in range(n):
+            dx = random.uniform(-150, 150)
+            hh = random.uniform(h * .5, h)
+            r = random.uniform(2, 5.5)
+            path = f"M0 0Q{dx * .5:.0f} {-hh * 1.6:.0f} {dx:.0f} {random.uniform(10, 60):.0f}"
+            b += (f"<g transform='translate({cx} {cy - 4})'><circle r='{r:.1f}' fill='#ffcf6b' opacity='0'>"
+                  f"<animateMotion path='{path}' keyPoints='0;0;1;1' keyTimes='0;{t0};.99;1' calcMode='linear' dur='{dur}s' repeatCount='indefinite'/>"
+                  f"<animate attributeName='opacity' values='0;0;1;.8;0' keyTimes='0;{t0};{t0 + .02};.96;1' dur='{dur}s' repeatCount='indefinite'/>"
+                  f"<animate attributeName='fill' values='#fff3b0;#fff3b0;#ffb020;#ff4a00' keyTimes='0;{t0};.88;1' dur='{dur}s' repeatCount='indefinite'/></circle></g>")
+    return doc(b, "0 0 800 400", "xMidYMax slice")
+
+
+def lava_lake(w=1200, h=200):
+    """Geniş lav gölü: parlak magma üzerinde yüzen koyu kabuk plakaları, ışıyan kenarlar."""
+    random.seed(17)
+    b = ("<defs><linearGradient id='l' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#ffd27a'/><stop offset='.18' stop-color='#ff8a10'/>"
+         "<stop offset='.55' stop-color='#d63a00'/><stop offset='1' stop-color='#5a0e00'/></linearGradient>"
+         "<radialGradient id='c' cx='.5' cy='.45' r='.55'><stop offset='0' stop-color='#140806'/><stop offset='.75' stop-color='#2a0f08'/><stop offset='1' stop-color='#ff6a00' stop-opacity='0'/></radialGradient>"
+         "<filter id='s'><feGaussianBlur stdDeviation='1.6'/></filter><filter id='h' x='-5%' y='-60%' width='110%' height='220%'><feGaussianBlur stdDeviation='10'/></filter></defs>")
+    top = smooth(wave_path(-40, w + 40, 26, 8, 4, 33, 30))
+    b += f"<path d='{top}V{h}H-40Z' fill='#ff6a00' filter='url(#h)' opacity='.85'/>"
+    b += f"<path d='{top}V{h}H-40Z' fill='url(#l)'/>"
+    for i in range(50):
+        x = random.uniform(0, w)
+        y = random.uniform(48, h - 10)
+        rx = random.uniform(22, 70) * (.6 + y / h)
+        ry = rx * random.uniform(.25, .45)
+        b += f"<ellipse cx='{x:.0f}' cy='{y:.0f}' rx='{rx:.0f}' ry='{ry:.0f}' fill='url(#c)' filter='url(#s)' transform='rotate({random.uniform(-8, 8):.0f} {x:.0f} {y:.0f})'/>"
+    # bağlantı için kenarda ayna kopya (kesintisiz döngü)
+    return doc(b, f"0 0 {w} {h}", "none")

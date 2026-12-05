@@ -20,7 +20,7 @@ OUT = Path(__file__).resolve().parent.parent / "web" / "themes.css"
 
 from art63 import (stars, aurora_curtain, mountains_snow, light_rays, caustics, bubbles, seabed, fish_school, lava_cracks, basalt,  # noqa: E402
                    lava_river, embers, volcano, sakura_branch, petals_fall, fuji_moon, neon_city, neon_grid, glitch_bars, snow, string_lights,
-                   winter_ground, ornament, snowflake, vice_sunset, palms, birds, flapping_bats, spider_emblem, neon_emblem, sakura_flower_svg, vi_mark)
+                   winter_ground, ornament, snowflake, vice_sunset, palms, birds, flapping_bats, spider_emblem, neon_emblem, sakura_flower_svg, vi_mark, volcano2, lava_lake)
 from art62 import f30_grille, mjolnir, spider_chest, spider_mask, spider_city, spider_swing, gs_flare, gs_glow_core  # noqa: E402
 
 
@@ -1049,8 +1049,8 @@ T("ocean", {
 T("lava", {
     "--bg": "radial-gradient(90% 55% at 50% 115%,rgba(255,80,0,.45),transparent 70%),linear-gradient(180deg,#0f0403 0%,#1b0705 55%,#2a0b05 100%)",
     "--deco1": f"{U(basalt())} 0 0/600px 600px",
-    "--deco2": f"{U(volcano())} center bottom/cover no-repeat",
-    "--deco3": f"{U(lava_cracks(8, n=13))} center/cover no-repeat",
+    "--deco2": f"{U(volcano2())} center bottom/cover no-repeat",
+    "--deco3": "radial-gradient(ellipse at 50% 40%,transparent 50%,rgba(8,2,1,.65))",
     "--emblem": "none", "--em-op": "0",
     "--acc": "#ff6a00", "--acc2": "#ffb020",
     "--disp": "'Avenir Next','SF Pro Display','Segoe UI',sans-serif",
@@ -1072,13 +1072,12 @@ T("lava", {
     "--muted": "rgba(255,200,160,.75)", "--menu-bg": "rgba(14,4,2,.78)",
 }, f"""
 [data-th=lava] #deco .d1{{opacity:.9}}
-[data-th=lava] #deco .d3{{mix-blend-mode:screen;animation:lv-glow 4.5s ease-in-out infinite}}
-@keyframes lv-glow{{0%,100%{{opacity:.35}}50%{{opacity:.7}}}}
-[data-th=lava] #deco .a1{{display:block;background:{U(embers())} 0 0/420px 420px;animation-duration:8s}}
-[data-th=lava] #deco .a2{{display:block;left:0;right:-1200px;top:auto;bottom:-2%;height:26%;background:{U(lava_river())} 0 100%/1200px 100% repeat-x;animation:lv-flow 26s linear infinite}}
+[data-th=lava] #deco .a1{{display:block;background:{U(embers())} 0 0/420px 420px;animation-duration:9s}}
+[data-th=lava] #deco .a2{{display:block;left:0;right:-1200px;top:auto;bottom:-1%;height:32%;background:{U(lava_lake())} 0 0/1200px 100% repeat-x;animation:lv-flow 60s linear infinite}}
 @keyframes lv-flow{{from{{transform:translate3d(0,0,0)}}to{{transform:translate3d(-1200px,0,0)}}}}
-[data-th=lava] #deco .a3{{display:block;inset:auto 0 0 0;height:45%;background:radial-gradient(70% 80% at 50% 110%,rgba(255,120,20,.45),transparent 70%);animation:tp-flicker 1.6s ease-in-out infinite}}
-[data-th=lava] #deco .a4{{display:block;left:50%;top:26%;width:60vh;height:40vh;margin:-20vh 0 0 -30vh;background:radial-gradient(closest-side,rgba(255,110,20,.35),transparent);animation:tp-pulse 3s ease-in-out infinite}}
+[data-th=lava] #deco .a3{{display:block;inset:auto 0 0 0;height:60%;background:radial-gradient(80% 70% at 50% 100%,rgba(255,110,20,.40),transparent 70%);animation:tp-flicker 2.2s ease-in-out infinite}}
+[data-th=lava] #deco .a4{{display:block;left:-10%;right:-10%;top:auto;bottom:24%;height:16%;background:linear-gradient(180deg,transparent,rgba(255,120,30,.22) 60%,transparent);animation:lv-haze 5s ease-in-out infinite alternate}}
+@keyframes lv-haze{{from{{transform:translate3d(-2%,0,0) scaleY(1);opacity:.6}}to{{transform:translate3d(2%,-6%,0) scaleY(1.3);opacity:1}}}}
 [data-th=lava] .tp-brand{{letter-spacing:.44em;font-weight:700;background:linear-gradient(180deg,#fff1a8,#ff8a00 60%,#d42a00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 6px rgba(255,100,0,.6))}}
 [data-th=lava] .stick.live .ring{{box-shadow:0 0 calc(var(--k)*9) rgba(255,110,20,.8),inset 0 0 calc(var(--k)*6) rgba(0,0,0,.5)}}
 [data-th=lava] .knob{{box-shadow:0 0 calc(var(--k)*5) rgba(255,100,0,.6),0 calc(var(--k)*2) calc(var(--k)*5) rgba(0,0,0,.6)}}
@@ -1121,52 +1120,6 @@ T("sakura", {
 [data-th=sakura] #deco .a4{{display:block;background:{dots('#fff7c2', 18, .6, 1.4, 41, 420, .8)} 0 0/420px 420px;animation:tp-pulse 4s ease-in-out infinite}}
 [data-th=sakura] .tp-brand{{letter-spacing:.42em;font-weight:600;text-shadow:0 0 10px rgba(255,255,255,.6),0 1px 2px rgba(120,40,90,.5)}}
 [data-th=sakura] .knob{{box-shadow:0 calc(var(--k)*2) calc(var(--k)*5) rgba(100,30,80,.35),inset 0 1px 0 #fff}}
-""")
-
-# ---------------- Cyberpunk Neon Şehir: sarı-cam göbeği-pembe neon, perspektif ızgara, tarama çizgisi, glitch
-T("cyber", {
-    "--bg": "radial-gradient(60% 50% at 50% 100%,rgba(255,42,109,.35),transparent 70%),radial-gradient(50% 40% at 82% 8%,rgba(0,240,255,.22),transparent 70%),linear-gradient(180deg,#0a0614,#130a26 55%,#1d0b26)",
-    "--deco1": f"{U(neon_city())} center bottom/cover no-repeat",
-    "--deco2": f"{U(neon_grid())} center bottom/100% 24% no-repeat",
-    "--deco3": "repeating-linear-gradient(180deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(5,0,12,.7))",
-    "--emblem": U(neon_emblem()), "--em-op": ".3",
-    "--acc": "#fcee0a", "--acc2": "#00f0ff",
-    "--disp": "'Rajdhani','Avenir Next Condensed','DIN Condensed','Segoe UI',sans-serif",
-    "--c-bg": "linear-gradient(180deg,rgba(252,238,10,.10),rgba(252,238,10,0) 50%),linear-gradient(180deg,#171024,#0a0712)",
-    "--c-bd": "rgba(252,238,10,.75)", "--c-fg": "#fcee0a",
-    "--c-sh": "0 0 10px rgba(252,238,10,.18),inset 0 0 10px rgba(252,238,10,.08),0 12px 26px rgba(0,0,0,.6)",
-    "--c-on": "linear-gradient(180deg,#fff27a,#fcee0a)", "--c-on-bd": "#fffbc2", "--glow": "rgba(252,238,10,.75)",
-    "--sh-bg": "repeating-linear-gradient(135deg,#0a0712 0 5px,transparent 5px 10px) 0 100%/100% 5px no-repeat,linear-gradient(180deg,#fff27a,#fcee0a 60%,#cfc200)",
-    "--sh-on": "linear-gradient(180deg,#9ffcff,#00f0ff)",
-    "--tp-bg": "linear-gradient(90deg,rgba(0,240,255,.12) 1px,transparent 1px) 0 0/14px 14px,linear-gradient(0deg,rgba(0,240,255,.12) 1px,transparent 1px) 0 0/14px 14px,linear-gradient(180deg,#140d22,#07040c)", "--tp-fg": "#fcee0a",
-    "--dp-bg": "linear-gradient(180deg,rgba(252,238,10,.10),rgba(252,238,10,0) 50%),linear-gradient(180deg,#171024,#0a0712)", "--arrow": "#00f0ff",
-    "--fb-bg": "radial-gradient(circle at 50% 35%,#1d1430,#07040c)",
-    "--ring": "radial-gradient(circle,#0a0712 0 62%,rgba(0,240,255,.8) 63.5%,#0a0712 65.5%),repeating-conic-gradient(rgba(0,240,255,.35) 0 4deg,transparent 4deg 15deg)", "--ring-bd": "rgba(0,240,255,.45)",
-    "--knob": "radial-gradient(circle at 45% 30%,#3a2e55 0%,#171024 60%,#07040c 100%)",
-    "--knob-on": "radial-gradient(circle at 45% 30%,#5a4a00 0%,#2a2400 60%,#0a0800 100%)",
-    "--knob-deco": f"{U(neon_emblem())} center/70% no-repeat", "--knob-bd": "#00f0ff",
-    "--fy": "#fcee0a", "--fbb": "#ff2a6d", "--fa": "#00f0ff", "--fx": "#b026ff",
-    "--sym-fx": "drop-shadow(0 0 3px currentColor)",
-    "--muted": "rgba(160,250,255,.75)", "--menu-bg": "rgba(8,4,16,.8)",
-}, f"""
-[data-th=cyber] .shoulder{{color:#0a0712;letter-spacing:.2em;font-weight:700;border-radius:2px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}}
-[data-th=cyber] .ctl.on{{color:#0a0712}}
-[data-th=cyber] .touchpad,[data-th=cyber] .small,[data-th=cyber] .arm{{border-radius:3px}}
-[data-th=cyber] .fb{{border-width:1.5px}}
-[data-th=cyber] #deco .d1{{animation:cy-flick 5s steps(1) infinite}}
-@keyframes cy-flick{{0%,100%{{opacity:1}}31%{{opacity:.82}}32%{{opacity:1}}71%{{opacity:.9}}72%{{opacity:1}}}}
-[data-th=cyber] #deco .d2{{animation:tp-pulse 3s ease-in-out infinite}}
-[data-th=cyber] #deco .em{{animation:cy-em 4s steps(1) infinite;filter:drop-shadow(0 0 20px rgba(252,238,10,.4))}}
-@keyframes cy-em{{0%,100%{{opacity:var(--em-op);transform:none}}40%{{opacity:.5;transform:translate3d(-6px,0,0) skewX(-6deg)}}41%{{opacity:var(--em-op);transform:none}}77%{{opacity:.08}}78%{{opacity:var(--em-op);transform:translate3d(4px,0,0)}}79%{{transform:none}}}}
-[data-th=cyber] #deco .a1{{display:block;inset:0;background:{U(glitch_bars(2))} center/100% 100% no-repeat;opacity:0;animation:cy-glitch 3.6s steps(1) infinite}}
-[data-th=cyber] #deco .a2{{display:block;inset:0;background:{U(glitch_bars(9))} center/100% 100% no-repeat;opacity:0;animation:cy-glitch 5.3s steps(1) 1.4s infinite}}
-@keyframes cy-glitch{{0%,100%{{opacity:0}}12%{{opacity:.9;transform:translate3d(-14px,0,0)}}13%{{opacity:0}}14%{{opacity:.7;transform:translate3d(10px,2px,0)}}15%{{opacity:0}}}}
-[data-th=cyber] #deco .a3{{display:block;top:-260px;bottom:-260px;left:-80px;right:-80px;background:repeating-linear-gradient(100deg,transparent 0 13px,rgba(0,240,255,.07) 13px 14px);animation:tp-rain .45s linear infinite}}
-[data-th=cyber] #deco .a4{{display:block;inset:0;background:linear-gradient(180deg,transparent 0 48%,rgba(0,240,255,.10) 50%,transparent 52%);animation:cy-scan 6s linear infinite}}
-@keyframes cy-scan{{from{{transform:translate3d(0,-60%,0)}}to{{transform:translate3d(0,60%,0)}}}}
-[data-th=cyber] .tp-brand{{letter-spacing:.5em;font-weight:700;color:#fcee0a;text-shadow:2px 0 0 rgba(255,42,109,.85),-2px 0 0 rgba(0,240,255,.85);animation:cy-txt 3s steps(1) infinite}}
-@keyframes cy-txt{{0%,100%{{text-shadow:2px 0 0 rgba(255,42,109,.85),-2px 0 0 rgba(0,240,255,.85)}}48%{{text-shadow:-3px 0 0 rgba(255,42,109,.9),3px 0 0 rgba(0,240,255,.9)}}50%{{text-shadow:2px 0 0 rgba(255,42,109,.85),-2px 0 0 rgba(0,240,255,.85)}}}}
-[data-th=cyber] .stick.live .ring{{box-shadow:0 0 calc(var(--k)*8) rgba(0,240,255,.7),inset 0 0 calc(var(--k)*6) rgba(0,0,0,.5)}}
 """)
 
 # ---------------- Kış / Yılbaşı: yıldızlı gece, kar yağışı, renkli yılbaşı ışıkları, karlı çamlar, süs topu analoglar
