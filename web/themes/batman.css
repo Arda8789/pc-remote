@@ -4,7 +4,7 @@
 [data-th=batman] .fb.on{color:#141414;filter:none}
 [data-th=batman] #deco .a1{display:block;left:18%;bottom:0;width:26%;height:130%;transform-origin:50% 100%;background:conic-gradient(from 168deg at 50% 100%,transparent 0deg,rgba(255,235,170,.13) 10deg,rgba(255,235,170,.13) 14deg,transparent 24deg);animation:tp-beamL 9s ease-in-out infinite}
 [data-th=batman] #deco .a2{display:block;left:58%;bottom:0;width:26%;height:130%;transform-origin:50% 100%;background:conic-gradient(from 168deg at 50% 100%,transparent 0deg,rgba(200,215,255,.10) 10deg,rgba(200,215,255,.10) 14deg,transparent 24deg);animation:tp-beamR 11s ease-in-out infinite}
-[data-th=batman] #deco .a3{display:block;inset:0;background:url("@T/446a197258.svg") center/cover no-repeat;animation:tp-fly 16s linear infinite}
+[data-th=batman] #deco .a3{display:block;inset:0;background:url("@T/cce4f166be.svg") center/cover no-repeat;animation:tp-fly 16s linear infinite}
 [data-th=batman] #deco .a4{display:block;top:-260px;bottom:-260px;left:-80px;right:-80px;background:repeating-linear-gradient(100deg,transparent 0 9px,rgba(190,205,240,.05) 9px 10px);animation:tp-rain .5s linear infinite}
 [data-th=batman] .tp-brand{letter-spacing:.5em;font-weight:500}
 body.pk-batman[data-th=batman] #deco .d2{background:radial-gradient(circle at 24% 26%,rgba(255,250,225,.55) 0 7%,rgba(255,230,150,.18) 10%,transparent 20%)}

@@ -8,7 +8,7 @@ body:not(.sweep-on)[data-th=barbie] #deco .a2{display:none!important}
 [data-th=barbie] .thumb,[data-th=barbie] .home,[data-th=barbie] .small svg{color:#fff}
 [data-th=barbie] #deco .d1{animation:tp-pulse 2.6s ease-in-out infinite}
 body.pk-barbie[data-th=barbie] #deco .em{top:50%;width:min(54vw,100vh);height:min(22vw,40vh);margin:calc(min(22vw,40vh)/-2) 0 0 calc(min(54vw,100vh)/-2);background:linear-gradient(180deg,#ffffff,#ffe3f1);-webkit-mask:var(--pk-barbie) center/contain no-repeat;mask:var(--pk-barbie) center/contain no-repeat;filter:drop-shadow(0 3px 0 rgba(180,0,100,.35)) drop-shadow(0 0 22px rgba(255,255,255,.55));animation:bb-glow 4s ease-in-out infinite}
-@keyframes bb-glow{0%,100%{opacity:.8;transform:scale(1)}50%{opacity:.95;transform:scale(1.03)}}
+@keyframes bb-glow{0%,100%{opacity:.58;transform:scale(1)}50%{opacity:.7;transform:scale(1.03)}}
 [data-th=barbie] #deco .a1{display:block;background:url("@T/307e3e5fae.svg") 0 0/420px 420px;animation-duration:18s}
 [data-th=barbie] #deco .a2{display:block}
 [data-th=barbie] .tp-brand{letter-spacing:.34em;font-weight:600;text-shadow:0 0 10px rgba(255,255,255,.6)}

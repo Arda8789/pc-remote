@@ -2,22 +2,18 @@
  "spider": {
   "css": "spider.css",
   "files": [
-   "0c4649d89f.svg",
+   "04d7728ca2.svg",
    "0ebb916ad4.svg",
-   "1977398398.svg",
-   "2f3b4382f7.svg",
-   "8901030cc9.svg",
-   "ae046034bb.svg",
-   "b0e5e58519.svg",
-   "b1a7148543.svg",
-   "b7bec71a2a.svg",
-   "bf7b53ade5.svg",
-   "c36997f1b7.svg",
-   "c4c48bc40e.svg",
-   "d2ceafe411.svg"
+   "3d7a4ab2e1.svg",
+   "43832307c8.svg",
+   "508fda70cd.svg",
+   "60e56dc1d6.svg",
+   "7ca8352866.svg",
+   "919ac4bf32.svg",
+   "9fe80cb859.svg"
   ],
-  "bytes": 46191,
-  "v": "b6393f3ed3",
+  "bytes": 16368,
+  "v": "3569497e45",
   "pack": []
  },
  "iron": {
@@ -75,19 +71,19 @@
    "efecf4ea64.svg",
    "f7210d2a75.svg"
   ],
-  "bytes": 25169,
-  "v": "20475061bb",
+  "bytes": 25170,
+  "v": "19964d1209",
   "pack": []
  },
  "batman": {
   "css": "batman.css",
   "files": [
    "1c348c9fec.svg",
-   "446a197258.svg",
+   "cce4f166be.svg",
    "d2ceafe411.svg"
   ],
-  "bytes": 22202,
-  "v": "1c8569a048",
+  "bytes": 26978,
+  "v": "51adf1fe80",
   "pack": [
    "batman"
   ]
@@ -102,7 +98,7 @@
    "ec2ef24203.svg"
   ],
   "bytes": 11067,
-  "v": "dd03e29dbb",
+  "v": "fb732c0dff",
   "pack": [
    "barbie"
   ]
@@ -110,14 +106,14 @@
  "bjk": {
   "css": "bjk.css",
   "files": [
-   "18a3de3868.svg"
+   "18a3de3868.svg",
+   "3348888207.svg"
   ],
-  "bytes": 4956,
-  "v": "c3298ff2f3",
+  "bytes": 7081,
+  "v": "72ca164f81",
   "pack": [
    "bjk",
-   "bjkeagle",
-   "eaglefly"
+   "bjkeagle"
   ]
  },
  "fb": {
@@ -135,17 +131,14 @@
  "gs": {
   "css": "gs.css",
   "files": [
-   "01fad58b4c.svg",
-   "50ed04a318.svg",
-   "6e0bf5290f.svg",
-   "a4301bff86.svg",
+   "0d8c520ed8.svg",
+   "33517ab981.svg",
    "f283f85b58.svg"
   ],
-  "bytes": 10691,
-  "v": "69aac90082",
+  "bytes": 7232,
+  "v": "de4926fa4f",
   "pack": [
-   "gs",
-   "gslion"
+   "gs"
   ]
  },
  "mercedes": {
@@ -169,10 +162,115 @@
    "5327bf7d36.svg",
    "8545977cc0.svg"
   ],
-  "bytes": 13226,
-  "v": "1e6e3a27a4",
+  "bytes": 13228,
+  "v": "0b28a77208",
   "pack": [
    "bmw"
+  ]
+ },
+ "aurora": {
+  "css": "aurora.css",
+  "files": [
+   "04d7728ca2.svg",
+   "072c87a5d9.svg",
+   "5941e3693e.svg",
+   "5ba892f159.svg",
+   "9d9ac6b18b.svg"
+  ],
+  "bytes": 63651,
+  "v": "9edc3296ec",
+  "pack": []
+ },
+ "ocean": {
+  "css": "ocean.css",
+  "files": [
+   "121a14574c.svg",
+   "24803fe62a.svg",
+   "3854ac7c27.svg",
+   "4deea0795d.svg",
+   "5e8ebc31da.svg",
+   "8761c94107.svg",
+   "95de78116c.svg",
+   "af7755096c.svg"
+  ],
+  "bytes": 23068,
+  "v": "df0eb81b5d",
+  "pack": []
+ },
+ "lava": {
+  "css": "lava.css",
+  "files": [
+   "65d7afc8e4.svg",
+   "6689b056d0.svg",
+   "d072637f18.svg",
+   "da9a360d2e.svg",
+   "e16f8ea8d6.svg"
+  ],
+  "bytes": 23154,
+  "v": "0f16640117",
+  "pack": []
+ },
+ "sakura": {
+  "css": "sakura.css",
+  "files": [
+   "5cc3e93237.svg",
+   "6a09a71ae8.svg",
+   "830620965c.svg",
+   "8bacb8e4af.svg",
+   "a434f0a2df.svg",
+   "a90803147a.svg",
+   "d1dd9b876e.svg",
+   "f480f60e3a.svg"
+  ],
+  "bytes": 150923,
+  "v": "4d62dd3994",
+  "pack": []
+ },
+ "cyber": {
+  "css": "cyber.css",
+  "files": [
+   "1569416ec1.svg",
+   "44ab5fe408.svg",
+   "80e4223b9f.svg",
+   "8f662edcfc.svg",
+   "b8a28f2a11.svg"
+  ],
+  "bytes": 27324,
+  "v": "d62f8d6ab7",
+  "pack": []
+ },
+ "winter": {
+  "css": "winter.css",
+  "files": [
+   "0a0c7e4f1c.svg",
+   "0b811764ca.svg",
+   "1b31f149a2.svg",
+   "3e63bef96e.svg",
+   "409300abad.svg",
+   "a79af1bfe4.svg",
+   "af471608de.svg",
+   "bba7da050f.svg",
+   "f480f60e3a.svg",
+   "fca09307d7.svg"
+  ],
+  "bytes": 53106,
+  "v": "6dea2f2ab5",
+  "pack": []
+ },
+ "gta6": {
+  "css": "gta6.css",
+  "files": [
+   "04d7728ca2.svg",
+   "1cb2ca6e18.svg",
+   "2ddbf35286.svg",
+   "657a7c2477.svg",
+   "709e14d9f1.svg",
+   "9fa2e359ba.svg"
+  ],
+  "bytes": 183012,
+  "v": "9c5d5c71c3",
+  "pack": [
+   "gta6"
   ]
  }
 }
