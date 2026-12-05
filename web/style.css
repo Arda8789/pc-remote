@@ -65,21 +65,21 @@ body.rot{--sl:max(14px,env(safe-area-inset-top));--sr:max(14px,env(safe-area-ins
   box-shadow:0 0 calc(var(--k)*5) var(--glow),inset 0 1px 0 rgba(255,255,255,.25)}
 .round{border-radius:50%}
 
-.shoulder{border-radius:calc(var(--k)*4) calc(var(--k)*4) calc(var(--k)*2.5) calc(var(--k)*2.5);font-weight:800;font-size:calc(var(--k)*4.6);letter-spacing:.05em;background:var(--sh-bg,var(--c-bg))}
+.shoulder{border-radius:calc(var(--k)*4) calc(var(--k)*4) calc(var(--k)*2.5) calc(var(--k)*2.5);font-weight:600;font-size:calc(var(--k)*4.1);letter-spacing:.14em;background:var(--sh-bg,var(--c-bg))}
 .shoulder.trig{border-top-left-radius:calc(var(--k)*7)}
 .shoulder.trig.r{border-top-left-radius:calc(var(--k)*4);border-top-right-radius:calc(var(--k)*7)}
 .shoulder.on{background:var(--c-on)}
 
 .touchpad{border-radius:calc(var(--k)*4.5);background:var(--tp-bg,var(--c-bg));grid-template-rows:1fr auto;padding:calc(var(--k)*1.4) 0;overflow:hidden}
 .touchpad.on{transform:scale(.97)}
-.tp-brand{align-self:center;font:800 calc(var(--k)*4.4)/1 var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--tp-fg,rgba(255,255,255,.75));text-shadow:0 0 calc(var(--k)*3) var(--glow)}
-.touchpad em{font-weight:600;font-size:calc(var(--k)*2.4);font-style:normal;color:var(--muted);letter-spacing:.16em;text-transform:uppercase}
+.tp-brand{align-self:center;font:600 calc(var(--k)*3.9)/1 var(--disp);letter-spacing:.32em;text-transform:uppercase;color:var(--tp-fg,rgba(255,255,255,.75));padding-left:.32em}
+.touchpad em{font-weight:500;font-size:calc(var(--k)*2.1);font-style:normal;color:var(--muted);letter-spacing:.24em;text-transform:uppercase}
 .small{border-radius:calc(var(--k)*3.4)}
 .small svg{width:45%;height:45%}
-.small em{position:absolute;top:100%;margin-top:calc(var(--k)*.8);font-weight:650;font-size:calc(var(--k)*2.4);font-style:normal;color:var(--muted);letter-spacing:.08em;white-space:nowrap}
+.small em{position:absolute;top:100%;margin-top:calc(var(--k)*.9);font-weight:500;font-size:calc(var(--k)*2.2);font-style:normal;color:var(--muted);letter-spacing:.18em;white-space:nowrap}
 .home svg{width:46%;height:46%}
 .home{color:var(--home-fg,var(--fg))}
-.thumb{font-weight:800;font-size:calc(var(--k)*3.2);color:var(--muted)}
+.thumb{font-weight:600;font-size:calc(var(--k)*3);letter-spacing:.08em;color:var(--muted)}
 
 .menu{display:flex;align-items:center;justify-content:center;gap:calc(var(--k)*1.6);border-radius:99px;background:var(--menu-bg,rgba(0,0,0,.5));
   color:var(--fg);font-weight:700;font-size:calc(var(--k)*3.2);white-space:nowrap;z-index:6;font-family:var(--font)}
@@ -120,9 +120,9 @@ body.rot{--sl:max(14px,env(safe-area-inset-top));--sr:max(14px,env(safe-area-ins
 .fb{position:absolute;width:35.4%;height:35.4%;font-size:calc(var(--k)*7.5);background:var(--fb-bg,var(--c-bg))}
 #b-Y{left:32.3%;top:0} #b-A{left:32.3%;bottom:0} #b-X{left:0;top:32.3%} #b-B{right:0;top:32.3%}
 .fb span{display:grid;place-items:center;width:100%;height:100%}
-.fb svg{width:52%;height:52%;filter:drop-shadow(0 0 calc(var(--k)*1.2) currentColor)}
+.fb svg{width:48%;height:48%;filter:var(--sym-fx,none)}
 #b-Y{color:var(--fy)} #b-B{color:var(--fbb)} #b-A{color:var(--fa)} #b-X{color:var(--fx)}
-body.xb .fb{font-weight:850;font-size:calc(var(--k)*7);text-shadow:0 0 calc(var(--k)*1.5) currentColor}
+body.xb .fb{font-weight:600;font-size:calc(var(--k)*6.4)}
 .fb.on{filter:brightness(1.35)}
 
 /* Ekranda titreşim efekti */

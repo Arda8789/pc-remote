@@ -836,7 +836,7 @@ def open_app_window(url: str) -> None:
             p = os.path.expandvars(c)
             if os.path.exists(p):
                 try:
-                    subprocess.Popen([p, f"--app={url}", "--window-size=1180,800"])
+                    subprocess.Popen([p, f"--app={url}", "--window-size=1600,900", "--start-maximized"])
                     return
                 except Exception:
                     pass

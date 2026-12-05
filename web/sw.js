@@ -1,6 +1,6 @@
 // Uygulama kabuğunu önbellekte tutar: ana ekrandan anında açılır, arka planda güncellenir.
-const CACHE = 'tactpad-v20';
-const FILES = ['./', 'index.html', 'style.css?v=20', 'themes.css?v=20', 'themes.js?v=20', 'app.js?v=20', 'qrcode.js', 'env.js', 'icon.svg', 'icon-180.png', 'manifest.webmanifest'];
+const CACHE = 'tactpad-v21';
+const FILES = ['./', 'index.html', 'style.css?v=21', 'themes.css?v=21', 'themes.js?v=21', 'app.js?v=21', 'qrcode.js', 'env.js', 'icon.svg', 'icon-180.png', 'manifest.webmanifest'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
