@@ -34,7 +34,7 @@ try:
 except Exception as e:  # pragma: no cover
     RTC_ERR = f"{type(e).__name__}: {e}"
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT.parent / "web"
 CFG_PATH = ROOT / "config.json"
@@ -45,6 +45,28 @@ FAILSAFE_S = 0.35          # bu sürede paket gelmezse kol nötre çekilir (tak�
 KEEP_PAD_S = 90            # bağlantı koparsa sanal kol bu kadar süre tutulur (oyun "kol çıkarıldı" demesin)
 
 log = logging.getLogger("pcremote")
+
+
+class RingLog(logging.Handler):
+    """Son olayları yönetim panelinde göstermek için bellekte tutar."""
+
+    def __init__(self, size: int = 80):
+        super().__init__(logging.INFO)
+        self.items: list[dict] = []
+        self.rev = 0
+        self.size = size
+
+    def emit(self, record: logging.LogRecord) -> None:
+        try:
+            self.items.append({"t": time.strftime("%H:%M:%S", time.localtime(record.created)),
+                               "lvl": record.levelname, "msg": record.getMessage()})
+            del self.items[:-self.size]
+            self.rev += 1
+        except Exception:
+            pass
+
+
+RING = RingLog()
 
 # --------------------------------------------------------------------------- ayarlar
 
@@ -223,6 +245,7 @@ class Session:
         self.last_rx = time.monotonic()
         self.detached_at: float | None = None
         self.rtt: float | None = None
+        self.rumble = (0, 0)
         self.pkts = 0
         self.rate = 0.0
         self._rate_n = 0
@@ -246,7 +269,7 @@ class Session:
         return {"id": self.cid, "name": self.name, "slot": self.slot,
                 "connected": self.link is not None and time.monotonic() - self.last_rx < 3,
                 "transport": getattr(self.link, "kind", None),
-                "rtt": self.rtt, "rate": round(self.rate), "pad_ok": bool(self.pad and self.pad.ok),
+                "rtt": self.rtt, "rate": round(self.rate), "rumble": list(self.rumble), "pad_ok": bool(self.pad and self.pad.ok),
                 "pad_err": (self.pad.error if self.pad and not self.pad.ok else None),
                 "b": b, "lx": lx, "ly": ly, "rx": rx, "ry": ry, "lt": lt, "rt": rt}
 
@@ -297,6 +320,7 @@ class Hub:
         if s and s.link is link:
             s.link = None
             s.detached_at = time.monotonic()
+            s.rumble = (0, 0)
             s.set_state(NEUTRAL)
             log.info("Bağlantı kesildi: %s (oyuncu %d)", s.name, s.slot)
 
@@ -312,7 +336,19 @@ class Hub:
 
     def _rumble(self, s: Session, large: int, small: int) -> None:
         if self.loop:
-            self.loop.call_soon_threadsafe(s.send_json, {"t": "rumble", "l": large, "r": small})
+            self.loop.call_soon_threadsafe(self.send_rumble, s, large, small)
+
+    def send_rumble(self, s: Session, large: int, small: int) -> None:
+        """Oyunun kola gönderdiği titreşimi telefona aktar (yalnızca değiştiğinde)."""
+        if (large, small) == s.rumble:
+            return
+        s.rumble = (large, small)
+        s.send_json({"t": "rumble", "l": large, "r": small})
+
+    async def test_rumble(self, s: Session) -> None:
+        for l, r, d in ((230, 120, 0.35), (0, 0, 0.25), (120, 255, 0.2), (0, 0, 0)):
+            self.send_rumble(s, l, r)
+            await asyncio.sleep(d)
 
     # -- veri
     def on_binary(self, link, data: bytes) -> None:
@@ -422,6 +458,43 @@ class RtcLink:
         if not self.closed:
             self.closed = True
             asyncio.ensure_future(self.pc.close())
+
+
+async def resolve_mdns_candidates(sdp: str) -> str:
+    """iPhone/Safari yerel IP'yi 'xxxx.local' adıyla gizler. aiortc bunu çözmek için 5353 portunu
+    açmaya çalışır; Windows bu portu kendine ayırdığı için teklif işlenemez. Adları Windows'un
+    kendi çözücüsüyle önceden çözüyoruz; çözülemeyen aday atılır (bağlantı yine de
+    'peer-reflexive' adayla kurulur)."""
+    lines = sdp.split("\r\n") if "\r\n" in sdp else sdp.split("\n")
+    loop = asyncio.get_running_loop()
+    hosts = {}
+    for ln in lines:
+        if ln.startswith("a=candidate:"):
+            parts = ln.split()
+            if len(parts) > 5 and parts[4].endswith(".local"):
+                hosts[parts[4]] = None
+
+    async def res(h):
+        try:
+            info = await asyncio.wait_for(loop.getaddrinfo(h, None, family=socket.AF_INET), 1.5)
+            hosts[h] = info[0][4][0] if info else None
+        except Exception:
+            hosts[h] = None
+    if hosts:
+        await asyncio.gather(*(res(h) for h in list(hosts)))
+    out = []
+    for ln in lines:
+        if ln.startswith("a=candidate:"):
+            parts = ln.split()
+            if len(parts) > 5 and parts[4].endswith(".local"):
+                ip = hosts.get(parts[4])
+                if not ip:
+                    log.info("Telefonun gizli yerel adresi çözülemedi (%s), yedek yöntemle devam", parts[4][:12] + "…")
+                    continue
+                parts[4] = ip
+                ln = " ".join(parts)
+        out.append(ln)
+    return "\r\n".join(out)
 
 
 class Signaling:
@@ -539,6 +612,8 @@ class Signaling:
 
         @pc.on("connectionstatechange")
         async def on_state():
+            if pc.connectionState == "failed":
+                log.warning("Doğrudan bağlantı kurulamadı (%s). Telefon ve PC aynı Wi-Fi'da mı? Güvenlik duvarı?", name)
             if pc.connectionState in ("failed", "closed"):
                 hub.detach(link)
                 self.links.discard(link)
@@ -546,12 +621,20 @@ class Signaling:
                     link.closed = True
                     await pc.close()
 
+        log.info("Bağlantı isteği: %s", name)
+        t0 = time.monotonic()
         try:
-            await pc.setRemoteDescription(RTCSessionDescription(sdp=p["sdp"], type="offer"))
+            sdp = await resolve_mdns_candidates(p["sdp"])
+            await pc.setRemoteDescription(RTCSessionDescription(sdp=sdp, type="offer"))
             await pc.setLocalDescription(await pc.createAnswer())
             await self.send("ANSWER", src, {"sdp": pc.localDescription.sdp})
+            log.info("Cevap gönderildi (%.0f ms), doğrudan bağlantı kuruluyor…", (time.monotonic() - t0) * 1000)
         except Exception as e:
-            log.error("WebRTC teklif işlenemedi: %s", e)
+            log.error("WebRTC teklif işlenemedi: %s: %s", type(e).__name__, e)
+            try:
+                await self.send("ANSWER", src, {"error": f"Bilgisayar bağlantıyı kuramadı ({type(e).__name__})"})
+            except Exception:
+                pass
             self.links.discard(link)
             await pc.close()
 
@@ -571,8 +654,15 @@ class App:
     def web_url(self) -> str:
         return self.cfg["web_url"].rstrip("/") + "/#pc=" + self.cfg["code"]
 
-    def panel_state(self) -> dict:
-        return {"t": "state", "v": VERSION, "code": self.cfg["code"], "pad_type": self.cfg["pad_type"],
+    def panel_state(self, with_logs: bool = False) -> dict:
+        st = self._panel_state()
+        if with_logs:
+            st["logs"] = RING.items
+        st["log_rev"] = RING.rev
+        return st
+
+    def _panel_state(self) -> dict:
+        return {"t": "state", "v": VERSION, "ip": self.ip, "port": PORT, "code": self.cfg["code"], "pad_type": self.cfg["pad_type"],
                 "web_url": self.cfg["web_url"], "pair_url": self.web_url(), "lan_url": self.lan_url(),
                 "sig": self.sig.status, "vg_ok": vg is not None, "vg_err": VG_ERR, "rtc_err": RTC_ERR,
                 "sessions": sorted((s.info() for s in self.hub.sessions.values()), key=lambda x: x["slot"])}
@@ -628,9 +718,12 @@ class App:
         await ws.prepare(req)
 
         async def pusher():
+            rev = -1
             while not ws.closed:
                 try:
-                    await ws.send_str(json.dumps(self.panel_state()))
+                    with_logs = RING.rev != rev
+                    rev = RING.rev
+                    await ws.send_str(json.dumps(self.panel_state(with_logs)))
                 except Exception:
                     return
                 await asyncio.sleep(1 / 20)
@@ -658,6 +751,10 @@ class App:
                     s = self.hub.sessions.get(m.get("id"))
                     if s:
                         self.hub.remove(s)
+                elif t == "test_rumble":
+                    s = self.hub.sessions.get(m.get("id"))
+                    if s:
+                        asyncio.ensure_future(self.hub.test_rumble(s))
                 elif t == "quit":
                     self.stop.set()
         finally:
@@ -734,6 +831,7 @@ def open_app_window(url: str) -> None:
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s  %(message)s", datefmt="%H:%M:%S")
+    log.addHandler(RING)
     logging.getLogger("aioice").setLevel(logging.WARNING)
     logging.getLogger("aiortc").setLevel(logging.WARNING)
     if os.name == "nt":

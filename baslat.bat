@@ -48,7 +48,8 @@ if not exist "%VPY%" (
 
 rem ---------- 3) Paketler ----------
 echo [3/4] Paketler yukleniyor ^(ilk seferde 1-2 dakika surebilir^)...
-echo     Not: Sanal kol surucusu ^(ViGEmBus^) kurulum penceresi acilirsa "Next" ve "Install" deyin.
+rem vgamepad'in kendi surucu kurulumunu kapat (hatali "ended prematurely" penceresi); surucuyu asagida biz kuruyoruz
+set "VGAMEPAD_SKIP_VIGEMBUS_INSTALL=true"
 "%VPY%" -m pip install --disable-pip-version-check -q --upgrade pip
 "%VPY%" -m pip install --disable-pip-version-check -r "%~dp0pc\requirements.txt"
 if errorlevel 1 (
@@ -61,8 +62,11 @@ rem ---------- 4) ViGEmBus surucusu ----------
 echo [4/4] Sanal kol surucusu kontrol ediliyor...
 sc query ViGEmBus >nul 2>&1
 if errorlevel 1 (
+  echo     Sanal kol surucusu kuruluyor: acilan pencerede "Next" ve "Install" deyin.
   set "MSI=%VENV%\Lib\site-packages\vgamepad\win\vigem\install\x64\ViGEmBusSetup_x64.msi"
   call :surucu
+) else (
+  echo     Surucu zaten kurulu.
 )
 echo ok> "%VENV%\.kurulum-tamam"
 

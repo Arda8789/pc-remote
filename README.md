@@ -41,6 +41,9 @@ gerçek bir **Xbox 360** ya da **DualShock 4 (PS4)** kolu olarak görür, yani k
 
 Sonraki açılışlarda `baslat.bat` doğrudan uygulamayı açar (birkaç saniye).
 
+**Güncelleme:** PC Remote penceresini kapatıp **`guncelle.bat`**'ı çalıştırın. En son sürüm GitHub'dan indirilir;
+kurulumunuz ve bağlantı kodunuz korunur.
+
 ### 2. Telefon (iPhone)
 
 1. Telefon ile bilgisayar **aynı Wi-Fi ağında** olsun (mümkünse 5 GHz).
@@ -65,8 +68,23 @@ Sonraki açılışlarda `baslat.bat` doğrudan uygulamayı açar (birkaç saniye
 | Orta | SHARE · **Touchpad** · OPTIONS · **PS/Home** · L3 · R3 · bağlantı durumu ⚙️ |
 | Sağ | △ ○ ✕ □ (parmağı kaydırarak tuşlar arasında geçilebilir), altında **sağ analog** |
 
-⚙️ Ayarlar (bağlantı durumuna dokunun): PlayStation / Xbox tuş görünümü, serbest / sabit analog,
-ölü bölge, titreşim, kodu değiştir.
+⚙️ **Ayarlar** (ortadaki bağlantı göstergesine dokunun, tam ekran açılır):
+
+* **Tuş düzeni:** *Düzenle* ile her tuşu sürükleyip taşıyın ve boyutunu %60–160 arasında ayarlayın.
+  Tuşlar **üst üste binemez**: çakışacak yere taşınan tuş kenar boyunca kayar. *Varsayılan* ile sıfırlanır.
+* **Görünüm:** PlayStation / Xbox simgeleri, tuş saydamlığı.
+* **Analog:** dokunduğun yerde açılan / sabit, doğrusal / hassas tepki, ölü bölge.
+* **Titreşim:** oyundan gelen titreşim (profil: **FIFA / EA FC**, Genel, Güçlü + güç ayarı),
+  tuşa basınca tık, bağlanınca titreşim, test butonu.
+
+### Titreşim hakkında
+Oyun kola titreşim gönderdiğinde (FIFA'da şut, sert müdahale, direk, gol…) bilgisayar bunu telefona aktarır.
+**FIFA / EA FC** profili kısa ve net vuruşlar verir, zayıf arka plan titreşimini yok sayar.
+
+* **Android:** gerçek titreşim motoru kullanılır.
+* **iPhone:** Safari web sitelerine titreşim motoru erişimi vermez. iOS 18 ve üzerinde sistemin hafif
+  "tık" geri bildirimi kullanılır; güçlü titreşimde tıklar sıklaşır. Sessiz modda veya Düşük Güç Modu'nda
+  çalışmayabilir.
 
 ## Wi-Fi doğrudan mod (yedek yol)
 
@@ -77,7 +95,8 @@ Telefon sayfayı doğrudan bilgisayardan açar ve WebSocket ile bağlanır. İnt
 
 | Belirti | Çözüm |
 |---|---|
-| Telefonda "Bilgisayara ulaşılamadı" | `baslat.bat` açık mı? Paneldeki "Eşleşme: çevrimiçi" yeşil mi? Kod doğru mu? |
+| Telefonda "Bilgisayar cevap vermedi / çevrimdışı" | `baslat.bat` açık mı? Paneldeki "Eşleşme: çevrimiçi" yeşil mi? Kod doğru mu? |
+| "Bilgisayar bulundu ama doğrudan bağlantı kurulamadı" | Aynı Wi-Fi ağında olun (misafir ağı ve VPN engeller), güvenlik duvarında Python'a izin verin. Paneldeki *Olay günlüğü* ayrıntı gösterir. |
 | Bağlanıyor ama hiç bağlanmıyor | Telefon ile PC aynı Wi-Fi'da mı? Misafir ağlarında cihazlar birbirini göremez. Güvenlik duvarında Python'a izin verin. |
 | Panelde "Sanal kol sürücüsü yok" | Uygulamayı kapatıp `baslat.bat`'ı yeniden çalıştırın; ViGEmBus kurulumu açılır. |
 | Oyun kolu görmüyor | Steam Input'u kapatın; panelde kol tipini Xbox 360 yapın. |

@@ -3,131 +3,183 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PC Remote · Panel</title>
+<title>PC Remote</title>
 <link rel="icon" href="/icon.svg">
 <style>
-:root{--bg:#07080d;--card:#10121f;--line:rgba(255,255,255,.09);--fg:#eef1ff;--muted:#8b91a8;--accent:#5b8cff;--accent2:#a46bff;--ok:#33e39a;--warn:#ffb547;--bad:#ff5470;color-scheme:dark}
+:root{--bg:#06070c;--panel:#0d0f1a;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--fg:#eef1ff;--muted:#8a90a8;--dim:#5b6078;
+  --accent:#5b8cff;--accent2:#a46bff;--ok:#33e39a;--warn:#ffb547;--bad:#ff5470;
+  --p1:#5b8cff;--p2:#ff5c8a;--p3:#33e39a;--p4:#ffb547;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;color:var(--fg);font:14px/1.5 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;
-  background:radial-gradient(90% 70% at 50% -20%,#1b2145 0%,transparent 60%),radial-gradient(60% 60% at 110% 110%,#26143d 0%,transparent 60%),var(--bg)}
-header{display:flex;align-items:center;gap:14px;padding:18px 28px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(7,8,13,.75);backdrop-filter:blur(16px);z-index:5}
-header img{width:34px;height:34px;border-radius:9px}
-header h1{font-size:17px;margin:0;letter-spacing:-.01em}
-header .sp{flex:1}
-.chip{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:12.5px;color:var(--muted);white-space:nowrap}
-.chip i{width:8px;height:8px;border-radius:50%;background:var(--warn);box-shadow:0 0 8px currentColor}
-.chip.ok i{background:var(--ok)} .chip.bad i{background:var(--bad)}
-main{display:grid;grid-template-columns:360px 1fr;gap:20px;padding:22px 28px;max-width:1400px;margin:0 auto}
-@media (max-width:900px){main{grid-template-columns:1fr}}
-.card{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:20px;padding:20px}
-.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0 0 14px;font-weight:600}
-.code{font:800 44px/1 "Cascadia Code",Consolas,monospace;letter-spacing:.18em;text-align:center;margin:4px 0 14px;
-  background:linear-gradient(135deg,#fff,#b9c8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.qr{background:#fff;border-radius:16px;padding:12px;width:220px;height:220px;margin:0 auto}
-.qr svg{width:100%;height:100%;display:block}
-.hint{color:var(--muted);font-size:12.5px;text-align:center;margin:10px 0 0}
-.tabs{display:flex;gap:6px;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px}
-.tabs button{flex:1;border:0;background:none;color:var(--muted);padding:8px;border-radius:9px;font-weight:600;font-size:13px;font-family:inherit;cursor:pointer}
-.tabs button.on{background:rgba(91,140,255,.18);color:var(--fg)}
-.url{font:12px Consolas,monospace;color:var(--muted);word-break:break-all;text-align:center;margin-top:8px}
-.field{display:flex;flex-direction:column;gap:6px;margin-top:14px}
-.field label{font-size:12px;color:var(--muted)}
-input,select{background:rgba(0,0,0,.35);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;width:100%}
-input:focus,select:focus{outline:none;border-color:var(--accent)}
-.row{display:flex;gap:8px}
-.btn{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--fg);border-radius:10px;padding:9px 14px;font-weight:600;font-size:13px;font-family:inherit;cursor:pointer;white-space:nowrap}
-.btn:hover{background:rgba(255,255,255,.1)}
-.btn.pri{border:0;background:linear-gradient(135deg,var(--accent),var(--accent2))}
-.btn.danger{color:#ffb3c0;border-color:rgba(255,84,112,.35)}
-.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
-.slot{border:1px solid var(--line);border-radius:18px;padding:16px;background:rgba(0,0,0,.25);min-height:240px;display:flex;flex-direction:column}
-.slot.empty{display:grid;place-items:center;color:var(--muted);border-style:dashed}
-.slot .top{display:flex;align-items:center;gap:10px}
-.pn{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2))}
-.slot .nm{font-weight:650}
-.slot .meta{font-size:12px;color:var(--muted)}
-.slot .sp{flex:1}
-.stats{display:flex;gap:18px;margin:12px 0 6px}
-.stat b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
-.stat span{font-size:11.5px;color:var(--muted)}
-.viz{display:flex;align-items:center;gap:14px;margin-top:auto}
-.st{width:64px;height:64px;border-radius:50%;border:1px solid var(--line);position:relative;background:radial-gradient(circle,rgba(255,255,255,.04),transparent 70%)}
-.st i{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--accent);left:50%;top:50%;margin:-7px;box-shadow:0 0 10px var(--accent)}
-.btns{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;flex:1}
-.btns span{font-size:10px;text-align:center;padding:4px 0;border-radius:6px;background:rgba(255,255,255,.05);color:var(--muted)}
-.btns span.on{background:var(--accent);color:#fff}
-.trg{display:flex;flex-direction:column;gap:6px;width:16px}
-.trg div{height:28px;border-radius:5px;background:rgba(255,255,255,.06);position:relative;overflow:hidden}
-.trg div i{position:absolute;left:0;right:0;bottom:0;background:var(--accent2)}
-.alert{border:1px solid rgba(255,181,71,.35);background:rgba(255,181,71,.08);border-radius:14px;padding:12px 14px;margin-bottom:16px;font-size:13px}
+html,body{margin:0;height:100%}
+body{color:var(--fg);font:14px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;background:var(--bg);overflow:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:
+  radial-gradient(60% 50% at 15% -10%,rgba(91,140,255,.18),transparent 70%),
+  radial-gradient(50% 50% at 100% 0%,rgba(164,107,255,.14),transparent 70%),
+  radial-gradient(60% 60% at 60% 120%,rgba(51,227,154,.06),transparent 70%)}
+.app{position:relative;display:grid;grid-template-rows:auto 1fr;height:100%}
+/* üst çubuk */
+.top{display:flex;align-items:center;gap:14px;padding:14px 24px;border-bottom:1px solid var(--line);background:rgba(6,7,12,.6);backdrop-filter:blur(18px)}
+.logo{width:36px;height:36px;border-radius:10px;box-shadow:0 6px 20px rgba(91,140,255,.35)}
+.title b{display:block;font-size:16px;letter-spacing:-.01em}
+.title span{font-size:12px;color:var(--muted)}
+.sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:12.5px;color:var(--muted);white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--warn);box-shadow:0 0 10px var(--warn)}
+.pill.ok i{background:var(--ok);box-shadow:0 0 10px var(--ok)} .pill.bad i{background:var(--bad);box-shadow:0 0 10px var(--bad)}
+.pill b{color:var(--fg);font-weight:600}
+.btn{border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--fg);border-radius:10px;padding:8px 14px;font:inherit;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap;transition:.15s}
+.btn:hover{background:rgba(255,255,255,.09)}
+.btn.pri{border:0;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 6px 20px rgba(91,140,255,.3)}
+.btn.danger{color:#ffb3c0;border-color:rgba(255,84,112,.3)}
+.btn.danger:hover{background:rgba(255,84,112,.12)}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+/* ana yerleşim */
+.main{display:grid;grid-template-columns:350px 1fr;gap:18px;padding:18px 24px;min-height:0}
+.col{display:flex;flex-direction:column;gap:18px;min-height:0}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:20px;padding:18px}
+.card h2{display:flex;align-items:center;gap:8px;margin:0 0 14px;font-size:11.5px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-weight:650}
+.card h2 .sp{flex:1}
+.scroll{overflow:auto}
+/* eşleşme */
+.seg{display:flex;gap:4px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:4px}
+.seg button{flex:1;border:0;background:none;color:var(--muted);padding:8px 6px;border-radius:9px;font:inherit;font-weight:600;font-size:12.5px;cursor:pointer}
+.seg button.on{background:linear-gradient(135deg,rgba(91,140,255,.32),rgba(164,107,255,.22));color:var(--fg)}
+.code{display:flex;justify-content:center;gap:6px;margin:16px 0 14px}
+.code span{width:40px;height:50px;display:grid;place-items:center;border-radius:11px;background:rgba(0,0,0,.4);border:1px solid var(--line2);
+  font:700 26px/1 "Cascadia Code",Consolas,monospace;color:#dfe6ff}
+.qrw{position:relative;width:200px;height:200px;margin:0 auto;padding:12px;background:#fff;border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.qrw svg{width:100%;height:100%;display:block}
+.url{font:11.5px Consolas,monospace;color:var(--muted);word-break:break-all;text-align:center;margin-top:10px}
+.hint{color:var(--muted);font-size:12.5px;text-align:center;margin:6px 0 0}
+.field{margin-top:14px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+.field .row{display:flex;gap:8px}
+input{background:rgba(0,0,0,.35);color:var(--fg);border:1px solid var(--line2);border-radius:10px;padding:8px 11px;font:inherit;width:100%;min-width:0}
+input:focus{outline:none;border-color:var(--accent)}
+.types{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.type{border:1px solid var(--line2);border-radius:14px;padding:12px;background:rgba(0,0,0,.25);cursor:pointer;text-align:left;color:var(--fg);font:inherit;transition:.15s}
+.type b{display:block;font-size:13.5px}
+.type small{color:var(--muted);font-size:11.5px}
+.type.on{border-color:rgba(91,140,255,.7);background:linear-gradient(135deg,rgba(91,140,255,.18),rgba(164,107,255,.1));box-shadow:0 0 0 3px rgba(91,140,255,.12)}
+/* kollar */
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.slot{--pc:var(--p1);position:relative;border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:rgba(0,0,0,.28);display:flex;flex-direction:column;gap:8px;min-height:250px;overflow:hidden}
+.slot::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--pc),transparent)}
+.slot[data-n="2"]{--pc:var(--p2)} .slot[data-n="3"]{--pc:var(--p3)} .slot[data-n="4"]{--pc:var(--p4)}
+.slot.empty{display:grid;place-items:center;text-align:center;color:var(--dim);border-style:dashed}
+.slot.empty svg{width:46px;height:46px;opacity:.35;margin-bottom:6px}
+.slot.off{opacity:.55}
+.sh{display:flex;align-items:center;gap:10px}
+.pn{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:800;color:#0b0c14;background:var(--pc);box-shadow:0 0 18px color-mix(in srgb,var(--pc) 45%,transparent)}
+.nm{font-weight:650}
+.meta{font-size:11.5px;color:var(--muted)}
+.stats{display:flex;gap:16px;margin-left:auto;text-align:right}
+.stat b{display:block;font-size:19px;font-variant-numeric:tabular-nums;line-height:1.1}
+.stat span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.pad{width:100%;height:auto;max-height:150px}
+.pad .body{fill:#151829;stroke:rgba(255,255,255,.12)}
+.pad .k{fill:#22263b;stroke:rgba(255,255,255,.1);transition:fill .05s}
+.pad .k.on{fill:var(--pc);filter:drop-shadow(0 0 6px var(--pc))}
+.pad .t{fill:var(--muted);font:700 9px "Segoe UI",sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.pad .well{fill:#0b0d18;stroke:rgba(255,255,255,.1)}
+.pad .dot{fill:var(--pc)}
+.pad .trg{fill:var(--pc);opacity:.85}
+.foot{display:flex;align-items:center;gap:10px}
+.rum{flex:1;display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)}
+.rum .bar{flex:1;height:6px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden}
+.rum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--warn),var(--bad));transition:width .08s}
+/* günlük */
+.logs{font:12px/1.55 "Cascadia Code",Consolas,monospace;max-height:190px;overflow:auto;color:#c8cde0}
+.logs div{display:flex;gap:10px;padding:1px 0}
+.logs time{color:var(--dim);flex:none}
+.logs .WARNING{color:var(--warn)} .logs .ERROR{color:var(--bad)}
+.alert{border:1px solid rgba(255,181,71,.35);background:rgba(255,181,71,.08);border-radius:14px;padding:12px 14px;font-size:13px}
 .alert b{color:var(--warn)}
-.steps{margin:0;padding-left:18px;color:var(--muted);font-size:13px}
-.steps li{margin:4px 0}
-.steps b{color:var(--fg)}
-footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 0 24px}
-#offline{position:fixed;inset:0;background:rgba(7,8,13,.92);display:none;place-items:center;font-size:16px;z-index:20}
+#offline{position:fixed;inset:0;background:rgba(6,7,12,.94);display:none;place-items:center;font-size:16px;z-index:20;text-align:center}
+@media (max-width:1050px){.main{grid-template-columns:1fr}.slots{grid-template-columns:1fr}body{overflow:auto}}
 </style>
 </head>
 <body>
-<header>
-  <img src="/icon-192.png" alt="">
-  <h1>PC Remote</h1>
-  <span class="sp"></span>
-  <span class="chip" id="c-sig"><i></i><span>Eşleşme sunucusu</span></span>
-  <span class="chip" id="c-vg"><i></i><span>Sanal kol sürücüsü</span></span>
-  <button class="btn danger" id="quit">Kapat</button>
-</header>
-<main>
-  <section>
-    <div class="card">
-      <h2>Telefonu bağla</h2>
-      <div class="tabs"><button class="on" data-tab="web">İnternetten (önerilen)</button><button data-tab="lan">Wi-Fi doğrudan</button></div>
-      <div class="code" id="code">······</div>
-      <div class="qr" id="qr"></div>
-      <div class="url" id="qr-url"></div>
-      <p class="hint" id="qr-hint">iPhone kamerasıyla okutun ya da sitede kodu girin.</p>
-      <div class="field">
-        <label for="weburl">Sitenin adresi (Vercel)</label>
-        <div class="row"><input id="weburl" spellcheck="false"><button class="btn" id="save-url">Kaydet</button></div>
-      </div>
-      <div class="field">
-        <label for="padtype">Bilgisayara görünecek kol</label>
-        <select id="padtype">
-          <option value="x360">Xbox 360 kolu (en geniş oyun uyumu)</option>
-          <option value="ds4">DualShock 4 (PS4) kolu</option>
-        </select>
-      </div>
-      <div class="field"><div class="row"><button class="btn" id="newcode">Yeni kod oluştur</button></div></div>
+<div class="app">
+  <header class="top">
+    <img class="logo" src="/icon-192.png" alt="">
+    <div class="title"><b>PC Remote</b><span>Telefonun, oyun kolun · <span id="ver"></span></span></div>
+    <span class="sp"></span>
+    <span class="pill" id="p-sig"><i></i><span>Eşleşme</span></span>
+    <span class="pill" id="p-vg"><i></i><span>Sürücü</span></span>
+    <span class="pill" id="p-ip"><i style="background:var(--accent);box-shadow:0 0 10px var(--accent)"></i><span>IP</span></span>
+    <button class="btn danger" id="quit">Uygulamayı kapat</button>
+  </header>
+
+  <div class="main">
+    <div class="col scroll">
+      <section class="card">
+        <h2>Telefonu bağla</h2>
+        <div class="seg" id="tabs"><button class="on" data-tab="web">İnternetten (önerilen)</button><button data-tab="lan">Wi-Fi doğrudan</button></div>
+        <div class="code" id="code"></div>
+        <div class="qrw" id="qr"></div>
+        <div class="url" id="qr-url"></div>
+        <p class="hint" id="qr-hint"></p>
+      </section>
+      <section class="card">
+        <h2>Ayarlar</h2>
+        <div class="field"><label>Bilgisayara görünecek kol</label>
+          <div class="types">
+            <button class="type" data-pad="x360"><b>Xbox 360</b><small>En geniş oyun uyumu</small></button>
+            <button class="type" data-pad="ds4"><b>DualShock 4</b><small>PS simgeleri gösteren oyunlar</small></button>
+          </div></div>
+        <div class="field"><label for="weburl">Sitenin adresi</label>
+          <div class="row"><input id="weburl" spellcheck="false"><button class="btn" id="save-url">Kaydet</button></div></div>
+        <div class="field"><label>Güvenlik</label>
+          <button class="btn" id="newcode">Yeni bağlantı kodu oluştur</button></div>
+      </section>
     </div>
-  </section>
-  <section>
-    <div id="alerts"></div>
-    <div class="card">
-      <h2>Bağlı kollar</h2>
-      <div class="slots" id="slots"></div>
+
+    <div class="col scroll">
+      <div id="alerts"></div>
+      <section class="card">
+        <h2>Bağlı kollar <span class="sp"></span><span id="count" style="letter-spacing:0;text-transform:none"></span></h2>
+        <div class="slots" id="slots"></div>
+      </section>
+      <section class="card">
+        <h2>Olay günlüğü</h2>
+        <div class="logs" id="logs"></div>
+      </section>
     </div>
-    <div class="card" style="margin-top:20px">
-      <h2>Nasıl kullanılır?</h2>
-      <ol class="steps">
-        <li>Telefon ve bilgisayar <b>aynı Wi-Fi</b> ağında olsun (en düşük gecikme için 5 GHz).</li>
-        <li>Soldaki QR kodu iPhone kamerasıyla okutun ya da sitede <b>6 haneli kodu</b> girin.</li>
-        <li>Safari'de <b>Paylaş → Ana Ekrana Ekle</b>; sonra uygulamayı ana ekrandan açın, telefonu yan çevirin.</li>
-        <li>Oyunu açın. Kol Windows'a <b>gerçek bir oyun kolu</b> olarak görünür; oyunun ayarlarından kol seçin.</li>
-      </ol>
-    </div>
-  </section>
-</main>
-<footer>PC Remote <span id="ver"></span> · Bu pencereyi kapatsanız da arka plandaki uygulama çalışmaya devam eder.</footer>
-<div id="offline">Uygulama kapalı. Yeniden açmak için <b>&nbsp;baslat.bat&nbsp;</b> çalıştırın.</div>
+  </div>
+</div>
+<div id="offline"><div>PC Remote kapalı.<br><span style="color:var(--muted);font-size:14px">Yeniden açmak için <b>baslat.bat</b> dosyasını çalıştırın.</span></div></div>
+
+<template id="tpl-pad">
+<svg class="pad" viewBox="0 0 320 170">
+  <rect class="k" data-b="LT" x="40" y="4" width="62" height="14" rx="7"/><rect class="trg" data-tr="lt" x="40" y="4" width="0" height="14" rx="7"/><text class="t" data-n="LT" x="71" y="11"></text>
+  <rect class="k" data-b="4" x="46" y="22" width="56" height="11" rx="5"/><text class="t" data-n="LB" x="74" y="27.5"></text>
+  <rect class="k" data-b="RT" x="218" y="4" width="62" height="14" rx="7"/><rect class="trg" data-tr="rt" x="218" y="4" width="0" height="14" rx="7"/><text class="t" data-n="RT" x="249" y="11"></text>
+  <rect class="k" data-b="5" x="218" y="22" width="56" height="11" rx="5"/><text class="t" data-n="RB" x="246" y="27.5"></text>
+  <path class="body" d="M70 38h180c30 0 46 18 52 46l10 50c5 26-22 40-40 22l-26-24H74l-26 24c-18 18-45 4-40-22l10-50c6-28 22-46 52-46z"/>
+  <rect class="k" data-b="15" x="122" y="46" width="76" height="30" rx="8"/>
+  <rect class="k" data-b="6" x="104" y="50" width="12" height="16" rx="4"/>
+  <rect class="k" data-b="7" x="204" y="50" width="12" height="16" rx="4"/>
+  <circle class="k" data-b="10" cx="160" cy="92" r="8"/>
+  <g transform="translate(72 74)"><rect class="k" data-b="11" x="-7" y="-23" width="14" height="17" rx="3"/><rect class="k" data-b="12" x="-7" y="6" width="14" height="17" rx="3"/>
+    <rect class="k" data-b="13" x="-23" y="-7" width="17" height="14" rx="3"/><rect class="k" data-b="14" x="6" y="-7" width="17" height="14" rx="3"/></g>
+  <g transform="translate(250 74)"><circle class="k" data-b="3" cx="0" cy="-17" r="9"/><circle class="k" data-b="0" cx="0" cy="17" r="9"/><circle class="k" data-b="2" cx="-17" cy="0" r="9"/><circle class="k" data-b="1" cx="17" cy="0" r="9"/>
+    <text class="t" data-n="Y" x="0" y="-17"></text><text class="t" data-n="A" x="0" y="17"></text><text class="t" data-n="X" x="-17" y="0"></text><text class="t" data-n="B" x="17" y="0"></text></g>
+  <circle class="well" cx="118" cy="118" r="20"/><circle class="k" data-b="8" cx="118" cy="118" r="9" data-st="l"/>
+  <circle class="well" cx="202" cy="118" r="20"/><circle class="k" data-b="9" cx="202" cy="118" r="9" data-st="r"/>
+</svg>
+</template>
+
 <script src="/qrcode.js"></script>
 <script>
-const $ = (s) => document.querySelector(s);
-let ws, S = null, tab = 'web', lastQR = '';
-const BN = ['A','B','X','Y','LB','RB','BACK','START','L3','R3','HOME','↑','↓','←','→','TP'];
-const PSN = ['✕','○','□','△','L1','R1','SHARE','OPT','L3','R3','PS','↑','↓','←','→','TP'];
+const $ = (s, r = document) => r.querySelector(s);
+let ws, S = null, tab = 'web', lastQR = '', slotSig = '', logRev = -1;
+const LBL = { x360: { LT: 'LT', LB: 'LB', RT: 'RT', RB: 'RB', Y: 'Y', A: 'A', X: 'X', B: 'B' }, ds4: { LT: 'L2', LB: 'L1', RT: 'R2', RB: 'R1', Y: '△', A: '✕', X: '□', B: '○' } };
 
 function qr(text) { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 5, margin: 0, scalable: true }); }
 function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
+function esc(t) { return String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function pill(sel, cls, html) { const p = $(sel); p.className = 'pill ' + cls; p.querySelector('span').innerHTML = html; }
 
 function connect() {
   ws = new WebSocket('ws://' + location.host + '/panel-ws');
@@ -138,58 +190,88 @@ function connect() {
 
 function render(s) {
   const first = !S; S = s;
-  $('#code').textContent = s.code;
   $('#ver').textContent = 'v' + s.v;
+  $('#code').innerHTML = s.code.split('').map((c) => `<span>${c}</span>`).join('');
   const url = tab === 'web' ? s.pair_url : s.lan_url;
   if (url !== lastQR) { $('#qr').innerHTML = qr(url); $('#qr-url').textContent = url; lastQR = url; }
+  $('#qr-hint').textContent = tab === 'web' ? 'iPhone kamerasıyla okutun ya da sitede kodu girin.' : 'İnternetsiz yedek yol: telefon aynı Wi-Fi\'da olmalı.';
   if (first || document.activeElement !== $('#weburl')) $('#weburl').value = s.web_url;
-  if (document.activeElement !== $('#padtype')) $('#padtype').value = s.pad_type;
+  document.querySelectorAll('.type').forEach((b) => b.classList.toggle('on', b.dataset.pad === s.pad_type));
+
   const sigOk = s.sig === 'çevrimiçi';
-  chip('#c-sig', sigOk ? 'ok' : (s.sig.startsWith('bağlan') ? '' : 'bad'), 'Eşleşme: ' + s.sig);
-  chip('#c-vg', s.vg_ok ? 'ok' : 'bad', s.vg_ok ? 'Sanal kol sürücüsü hazır' : 'Sanal kol sürücüsü yok');
+  pill('#p-sig', sigOk ? 'ok' : (s.sig.startsWith('bağlan') ? '' : 'bad'), 'Eşleşme: <b>' + esc(s.sig) + '</b>');
+  pill('#p-vg', s.vg_ok ? 'ok' : 'bad', 'Sürücü: <b>' + (s.vg_ok ? 'hazır' : 'yok') + '</b>');
+  pill('#p-ip', '', 'IP: <b>' + esc(s.ip) + '</b>');
 
   let al = '';
-  if (!s.vg_ok) al += `<div class="alert"><b>Sanal kol sürücüsü yüklenemedi.</b> ViGEmBus kurulu değil olabilir. Uygulamayı kapatıp <b>baslat.bat</b>'ı yeniden çalıştırın; sürücü kurulumu otomatik açılır. Ayrıntı: ${esc(s.vg_err || '')}</div>`;
+  if (!s.vg_ok) al += `<div class="alert"><b>Sanal kol sürücüsü yüklenemedi.</b> ViGEmBus kurulu olmayabilir. Uygulamayı kapatıp <b>baslat.bat</b>'ı yeniden çalıştırın. <span style="color:var(--muted)">${esc(s.vg_err || '')}</span></div>`;
   if (s.rtc_err) al += `<div class="alert"><b>WebRTC kullanılamıyor.</b> Wi-Fi doğrudan modunu kullanın. ${esc(s.rtc_err)}</div>`;
-  $('#alerts').innerHTML = al;
+  $('#alerts').innerHTML = al; $('#alerts').style.display = al ? 'block' : 'none';
 
-  const slots = [];
-  for (let i = 1; i <= 4; i++) {
-    const x = s.sessions.find((q) => q.slot === i);
-    if (!x) { slots.push(`<div class="slot empty">Oyuncu ${i} · boş</div>`); continue; }
-    const names = s.pad_type === 'ds4' ? PSN : BN;
-    const btns = names.map((n, k) => `<span class="${x.b & (1 << k) ? 'on' : ''}">${n}</span>`).join('');
-    const p = (v) => (v / 32767 * 25).toFixed(1);
-    const rtt = x.rtt == null ? '—' : x.rtt.toFixed(0);
-    slots.push(`<div class="slot">
-      <div class="top"><div class="pn">${i}</div><div><div class="nm">${esc(x.name)}</div>
-      <div class="meta">${x.connected ? (x.transport === 'webrtc' ? 'WebRTC P2P' : 'Wi-Fi doğrudan') : 'Bağlantı bekleniyor…'}${x.pad_ok ? '' : ' · <span style="color:var(--bad)">sanal kol yok</span>'}</div></div>
-      <span class="sp"></span><button class="btn danger" data-kick="${esc(x.id)}">Çıkar</button></div>
-      <div class="stats"><div class="stat"><b>${rtt}<small style="font-size:12px"> ms</small></b><span>gidiş-dönüş</span></div>
-      <div class="stat"><b>${x.rate}</b><span>paket/sn</span></div></div>
-      <div class="viz">
-        <div class="st"><i style="transform:translate(${p(x.lx)}px,${p(-x.ly)}px)"></i></div>
-        <div class="trg"><div><i style="height:${x.lt / 2.55}%"></i></div><div><i style="height:${x.rt / 2.55}%"></i></div></div>
-        <div class="btns">${btns}</div>
-        <div class="st"><i style="transform:translate(${p(x.rx)}px,${p(-x.ry)}px)"></i></div>
-      </div></div>`);
+  renderSlots(s);
+  if (s.logs && s.log_rev !== logRev) {
+    logRev = s.log_rev;
+    const box = $('#logs'), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 30;
+    box.innerHTML = s.logs.map((l) => `<div class="${l.lvl}"><time>${l.t}</time><span>${esc(l.msg)}</span></div>`).join('') || '<div style="color:var(--dim)">Henüz olay yok.</div>';
+    if (atEnd) box.scrollTop = box.scrollHeight;
   }
-  $('#slots').innerHTML = slots.join('');
 }
-function chip(sel, cls, text) { const c = $(sel); c.className = 'chip ' + cls; c.querySelector('span').textContent = text; }
-function esc(t) { return String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
-document.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => {
-  document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('on', x === b));
-  tab = b.dataset.tab; lastQR = '';
-  $('#qr-hint').textContent = tab === 'web' ? 'iPhone kamerasıyla okutun ya da sitede kodu girin.' : 'Yedek yol: telefon aynı Wi-Fi\'da olmalı. Kurulum gerektirmez.';
-  if (S) render(S);
+function renderSlots(s) {
+  const sig = s.pad_type + '|' + s.sessions.map((x) => x.slot + ':' + x.id + ':' + x.name).join(',');
+  const box = $('#slots');
+  if (sig !== slotSig) {
+    slotSig = sig;
+    let h = '';
+    for (let i = 1; i <= 4; i++) {
+      const x = s.sessions.find((q) => q.slot === i);
+      if (!x) { h += `<div class="slot empty" data-n="${i}"><div><svg viewBox="0 0 64 64"><path fill="currentColor" d="M20 16h24c9 0 15 6 17 16l2 12c1 7-6 11-11 6l-6-6H18l-6 6c-5 5-12 1-11-6l2-12c2-10 8-16 17-16z"/></svg><div>Oyuncu ${i}</div><div style="font-size:12px">Boş · telefonla QR'ı okutun</div></div></div>`; continue; }
+      h += `<div class="slot" data-n="${i}" data-id="${esc(x.id)}">
+        <div class="sh"><div class="pn">${i}</div><div><div class="nm">${esc(x.name)}</div><div class="meta" data-f="meta"></div></div>
+          <div class="stats"><div class="stat"><b data-f="rtt">—</b><span>ms</span></div><div class="stat"><b data-f="rate">0</b><span>paket/sn</span></div></div></div>
+        ${$('#tpl-pad').innerHTML}
+        <div class="foot"><div class="rum">Titreşim <div class="bar"><i data-f="rum"></i></div></div>
+          <button class="btn sm" data-act="rumble">Titreşim testi</button><button class="btn sm danger" data-act="kick">Çıkar</button></div>
+      </div>`;
+    }
+    box.innerHTML = h;
+    const lb = LBL[s.pad_type] || LBL.x360;
+    box.querySelectorAll('[data-n]').forEach((t) => { if (t.tagName === 'text') t.textContent = lb[t.dataset.n] || ''; });
+    $('#count').textContent = s.sessions.length ? s.sessions.length + ' / 4' : '';
+  }
+  for (const x of s.sessions) {
+    const el = box.querySelector(`.slot[data-id="${CSS.escape(x.id)}"]`); if (!el) continue;
+    el.classList.toggle('off', !x.connected);
+    el.querySelector('[data-f=meta]').innerHTML = x.connected ? (x.transport === 'webrtc' ? 'WebRTC · doğrudan P2P' : 'Wi-Fi doğrudan') + (x.pad_ok ? '' : ' · <span style="color:var(--bad)">sanal kol yok</span>') : 'Bağlantı bekleniyor…';
+    el.querySelector('[data-f=rtt]').textContent = x.rtt == null || !x.connected ? '—' : x.rtt < 10 ? x.rtt.toFixed(1) : Math.round(x.rtt);
+    el.querySelector('[data-f=rate]').textContent = x.rate;
+    el.querySelector('[data-f=rum]').style.width = (Math.max(x.rumble[0], x.rumble[1]) / 2.55) + '%';
+    el.querySelectorAll('.k[data-b]').forEach((k) => {
+      const b = k.dataset.b;
+      const on = b === 'LT' ? x.lt > 0 : b === 'RT' ? x.rt > 0 : (x.b & (1 << +b)) !== 0;
+      k.classList.toggle('on', on);
+    });
+    el.querySelector('[data-tr=lt]').setAttribute('width', 62 * x.lt / 255);
+    el.querySelector('[data-tr=rt]').setAttribute('width', 62 * x.rt / 255);
+    const mv = (side, vx, vy) => { const c = el.querySelector(`[data-st=${side}]`); c.setAttribute('transform', `translate(${vx / 32767 * 11} ${-vy / 32767 * 11})`); };
+    mv('l', x.lx, x.ly); mv('r', x.rx, x.ry);
+  }
+}
+
+$('#tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  $('#tabs').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+  tab = b.dataset.tab; lastQR = ''; if (S) render(S);
 });
 $('#save-url').onclick = () => send({ t: 'web_url', v: $('#weburl').value.trim() });
-$('#padtype').onchange = (e) => send({ t: 'pad_type', v: e.target.value });
+document.querySelectorAll('.type').forEach((b) => b.onclick = () => { if (S && S.pad_type !== b.dataset.pad) send({ t: 'pad_type', v: b.dataset.pad }); });
 $('#newcode').onclick = () => { if (confirm('Yeni kod oluşturulsun mu? Bağlı telefonlar ayrılır ve yeni kodla bağlanmaları gerekir.')) send({ t: 'new_code' }); };
-$('#quit').onclick = () => { if (confirm('PC Remote kapatılsın mı?')) { send({ t: 'quit' }); } };
-$('#slots').addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-kick]'); if (b) send({ t: 'kick', id: b.dataset.kick }); });
+$('#quit').onclick = () => { if (confirm('PC Remote kapatılsın mı?')) send({ t: 'quit' }); };
+$('#slots').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const id = b.closest('.slot').dataset.id;
+  send({ t: b.dataset.act === 'kick' ? 'kick' : 'test_rumble', id });
+});
 connect();
 </script>
 </body>

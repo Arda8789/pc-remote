@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=11">
 <script src="env.js"></script>
 </head>
 <body>
@@ -34,9 +34,9 @@
   <div class="card">
     <div class="brand"><svg viewBox="0 0 64 64"><use href="#i-pad"/></svg><span>PC Remote</span></div>
     <h1>Bilgisayara bağlan</h1>
-    <p class="muted">Bilgisayarda <b>baslat.bat</b> ile açılan paneldeki 6 haneli kodu girin.</p>
+    <p class="muted">Bilgisayarda <b>baslat.bat</b> ile açılan paneldeki 6 haneli kodu girin ya da paneldeki QR kodu okutun.</p>
     <form id="code-form" autocomplete="off">
-      <input id="code-input" maxlength="6" inputmode="latin" autocapitalize="characters" spellcheck="false" placeholder="ABC123" aria-label="Bağlantı kodu">
+      <input id="code-input" maxlength="6" autocapitalize="characters" spellcheck="false" placeholder="ABC123" aria-label="Bağlantı kodu">
       <button type="submit" class="btn-primary">Bağlan</button>
     </form>
     <p id="setup-err" class="err"></p>
@@ -49,64 +49,108 @@
 <!-- Oyun kolu -->
 <section id="pad" hidden>
   <div id="stage">
-    <div class="ctl shoulder trig" data-ctl="btn" data-bit="LT" id="b-LT"><span data-lbl="LT"></span></div>
-    <div class="ctl shoulder bump" data-ctl="btn" data-bit="LB" id="b-LB"><span data-lbl="LB"></span></div>
-    <div class="ctl shoulder bump r" data-ctl="btn" data-bit="RB" id="b-RB"><span data-lbl="RB"></span></div>
-    <div class="ctl shoulder trig r" data-ctl="btn" data-bit="RT" id="b-RT"><span data-lbl="RT"></span></div>
+    <div class="zone" id="z-l" data-ctl="stick" data-stick="l"></div>
+    <div class="zone" id="z-r" data-ctl="stick" data-stick="r"></div>
 
-    <div class="ctl small" data-ctl="btn" data-bit="BACK" id="b-BACK"><svg viewBox="0 0 24 24"><use href="#i-share"/></svg><em data-lbl="BACK"></em></div>
-    <div class="ctl" data-ctl="btn" data-bit="TOUCH" id="b-TOUCH"><em data-lbl="TOUCH"></em></div>
-    <div class="ctl small" data-ctl="btn" data-bit="START" id="b-START"><svg viewBox="0 0 24 24"><use href="#i-menu"/></svg><em data-lbl="START"></em></div>
-    <div class="ctl round home" data-ctl="btn" data-bit="HOME" id="b-HOME"><svg viewBox="0 0 24 24"><use href="#i-home"/></svg></div>
+    <div class="ctl shoulder trig" data-id="LT" data-ctl="btn" data-bit="LT"><span data-lbl="LT"></span></div>
+    <div class="ctl shoulder" data-id="LB" data-ctl="btn" data-bit="LB"><span data-lbl="LB"></span></div>
+    <div class="ctl shoulder" data-id="RB" data-ctl="btn" data-bit="RB"><span data-lbl="RB"></span></div>
+    <div class="ctl shoulder trig r" data-id="RT" data-ctl="btn" data-bit="RT"><span data-lbl="RT"></span></div>
 
-    <button id="status" type="button"><i></i><span id="status-txt">Bağlanıyor</span><svg viewBox="0 0 24 24"><use href="#i-gear"/></svg></button>
+    <div class="ctl small" data-id="BACK" data-ctl="btn" data-bit="BACK"><svg viewBox="0 0 24 24"><use href="#i-share"/></svg><em data-lbl="BACK"></em></div>
+    <div class="ctl touchpad" data-id="TOUCH" data-ctl="btn" data-bit="TOUCH"><em data-lbl="TOUCH"></em></div>
+    <div class="ctl small" data-id="START" data-ctl="btn" data-bit="START"><svg viewBox="0 0 24 24"><use href="#i-menu"/></svg><em data-lbl="START"></em></div>
+    <div class="ctl round home" data-id="HOME" data-ctl="btn" data-bit="HOME"><svg viewBox="0 0 24 24"><use href="#i-home"/></svg></div>
 
-    <div class="ctl round thumb" data-ctl="btn" data-bit="LS" id="b-LS">L3</div>
-    <div class="ctl round thumb" data-ctl="btn" data-bit="RS" id="b-RS">R3</div>
+    <div class="ctl menu" data-id="MENU" data-ctl="menu" id="menu"><i></i><span id="status-txt">Bağlanıyor</span><svg viewBox="0 0 24 24"><use href="#i-gear"/></svg></div>
 
-    <div class="zone" data-ctl="stick" data-stick="l" id="z-l">
-      <div class="base" id="base-l"><div class="ring"></div><div class="knob" id="knob-l"></div></div>
-    </div>
-    <div class="zone" data-ctl="stick" data-stick="r" id="z-r">
-      <div class="base" id="base-r"><div class="ring"></div><div class="knob" id="knob-r"></div></div>
-    </div>
+    <div class="ctl round thumb" data-id="LS" data-ctl="btn" data-bit="LS">L3</div>
+    <div class="ctl round thumb" data-id="RS" data-ctl="btn" data-bit="RS">R3</div>
 
-    <div class="ctl dpad" data-ctl="dpad" id="dpad">
+    <div class="stick" data-id="STICK_L" id="base-l"><div class="ring"></div><div class="knob" id="knob-l"></div></div>
+    <div class="stick" data-id="STICK_R" id="base-r"><div class="ring"></div><div class="knob" id="knob-r"></div></div>
+
+    <div class="ctl dpad" data-id="DPAD" data-ctl="dpad" id="dpad">
       <div class="arm up" id="d-UP"></div><div class="arm down" id="d-DOWN"></div>
       <div class="arm left" id="d-LEFT"></div><div class="arm right" id="d-RIGHT"></div>
       <div class="hub"></div>
     </div>
 
-    <div class="face" id="face">
+    <div class="face" data-id="FACE" id="face">
       <div class="ctl round fb" data-ctl="btn" data-bit="Y" data-slide="face" id="b-Y"><span data-lbl="Y"></span></div>
       <div class="ctl round fb" data-ctl="btn" data-bit="X" data-slide="face" id="b-X"><span data-lbl="X"></span></div>
       <div class="ctl round fb" data-ctl="btn" data-bit="B" data-slide="face" id="b-B"><span data-lbl="B"></span></div>
       <div class="ctl round fb" data-ctl="btn" data-bit="A" data-slide="face" id="b-A"><span data-lbl="A"></span></div>
     </div>
   </div>
+
+  <div id="toast" hidden></div>
+
   <div id="rotate"><div><svg viewBox="0 0 24 24"><use href="#i-rotate"/></svg><p>Telefonu yatay çevirin</p></div></div>
 </section>
 
-<!-- Ayarlar -->
-<dialog id="settings">
-  <form method="dialog" class="sheet">
-    <header><h2>Ayarlar</h2><button value="close" class="x" aria-label="Kapat">✕</button></header>
-    <div class="row"><span>Bağlantı</span><b id="s-conn">—</b></div>
-    <div class="row"><span>Gecikme (gidiş-dönüş)</span><b id="s-rtt">—</b></div>
-    <div class="row"><span>Kol</span><b id="s-slot">—</b></div>
-    <label class="row"><span>Tuş görünümü</span>
-      <select id="o-style"><option value="ps">PlayStation (△ ○ ✕ □)</option><option value="xb">Xbox (Y B A X)</option></select></label>
-    <label class="row"><span>Analog</span>
-      <select id="o-float"><option value="1">Dokunduğun yerde (serbest)</option><option value="0">Sabit konum</option></select></label>
-    <label class="row"><span>Analog ölü bölge</span><input id="o-dz" type="range" min="0" max="25" step="1"></label>
-    <label class="row"><span>Dokunsal his (titreşim)</span><input id="o-hap" type="checkbox" class="sw"></label>
-    <div class="actions">
-      <button type="button" id="a-reconnect" class="btn-ghost">Yeniden bağlan</button>
-      <button type="button" id="a-code" class="btn-ghost">Kodu değiştir</button>
+<!-- Düzen düzenleyici araç çubuğu -->
+<div id="editbar" hidden>
+  <span id="eb-name">Bir tuşa dokunun</span>
+  <label class="eb-size">Boyut <input id="eb-size" type="range" min="60" max="160" step="2" disabled><b id="eb-pct">—</b></label>
+  <button type="button" id="eb-flip" class="btn-ghost" aria-label="Çubuğu taşı">⇅</button>
+  <button type="button" id="eb-reset" class="btn-ghost">Varsayılan</button>
+  <button type="button" id="eb-done" class="btn-primary">Bitti</button>
+</div>
+
+
+<!-- Tam ekran ayarlar -->
+<section id="settings" hidden>
+  <header class="st-head">
+    <div class="brand"><svg viewBox="0 0 64 64"><use href="#i-pad"/></svg><span>Ayarlar</span></div>
+    <button type="button" id="st-close" class="btn-primary">Kola dön</button>
+  </header>
+  <div class="st-grid">
+    <div class="st-card">
+      <h3>Bağlantı</h3>
+      <div class="row"><span>Durum</span><b id="s-conn">—</b></div>
+      <div class="row"><span>Gecikme (gidiş-dönüş)</span><b id="s-rtt">—</b></div>
+      <div class="row"><span>Bilgisayardaki kol</span><b id="s-slot">—</b></div>
+      <div class="row"><span>Bağlantı kodu</span><b id="s-code" class="mono">—</b></div>
+      <p class="diag" id="s-err" hidden></p>
+      <div class="actions">
+        <button type="button" id="a-reconnect" class="btn-ghost">Yeniden bağlan</button>
+        <button type="button" id="a-code" class="btn-ghost">Kodu değiştir</button>
+      </div>
     </div>
-    <p class="muted tiny">Kod: <b id="s-code"></b> · v<span id="s-ver"></span></p>
-  </form>
-</dialog>
+
+    <div class="st-card">
+      <h3>Görünüm ve düzen</h3>
+      <div class="row"><span>Tuş simgeleri</span>
+        <div class="seg" data-opt="style"><button data-v="ps">PlayStation</button><button data-v="xb">Xbox</button></div></div>
+      <div class="row"><span>Tuş saydamlığı</span><input id="o-op" type="range" min="35" max="100" step="5"></div>
+      <div class="row"><span>Tuşların yeri ve boyutu</span><button type="button" id="a-edit" class="btn-primary sm">Düzenle</button></div>
+      <div class="row"><span>Düzeni sıfırla</span><button type="button" id="a-reset" class="btn-ghost sm">Varsayılan</button></div>
+    </div>
+
+    <div class="st-card">
+      <h3>Analog</h3>
+      <div class="row"><span>Analog konumu</span>
+        <div class="seg" data-opt="float"><button data-v="1">Dokunduğun yer</button><button data-v="0">Sabit</button></div></div>
+      <div class="row"><span>Tepki</span>
+        <div class="seg" data-opt="curve"><button data-v="lin">Doğrusal</button><button data-v="soft">Hassas</button></div></div>
+      <div class="row"><span>Ölü bölge <b id="o-dz-v"></b></span><input id="o-dz" type="range" min="0" max="25" step="1"></div>
+    </div>
+
+    <div class="st-card">
+      <h3>Titreşim</h3>
+      <div class="row"><span>Oyun titreşimi <small>(oyundan gelen)</small></span><input id="o-hgame" type="checkbox" class="sw"></div>
+      <div class="row"><span>Profil</span>
+        <div class="seg" data-opt="hprof"><button data-v="fifa">FIFA / EA FC</button><button data-v="gen">Genel</button><button data-v="max">Güçlü</button></div></div>
+      <div class="row"><span>Güç <b id="o-hgain-v"></b></span><input id="o-hgain" type="range" min="30" max="150" step="10"></div>
+      <div class="row"><span>Tuşa basınca tık</span><input id="o-hbtn" type="checkbox" class="sw"></div>
+      <div class="row"><span>Bağlanınca titreşim</span><input id="o-hcon" type="checkbox" class="sw"></div>
+      <div class="actions"><button type="button" id="a-htest" class="btn-ghost">Titreşimi test et</button></div>
+      <p class="muted tiny" id="hap-note"></p>
+    </div>
+  </div>
+  <p class="muted tiny st-foot">PC Remote v<span id="s-ver"></span></p>
+</section>
 
 <label id="hap-lbl" aria-hidden="true"><input type="checkbox" switch id="hap-sw"></label>
 
@@ -120,6 +164,6 @@
 </svg>
 
 <script src="qrcode.js"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>
