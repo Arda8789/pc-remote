@@ -1,0 +1,103 @@
+# 🎮 PC Remote
+
+Telefonunu bilgisayarın için **düşük gecikmeli bir oyun koluna** çevirir. Windows telefonu
+gerçek bir **Xbox 360** ya da **DualShock 4 (PS4)** kolu olarak görür, yani kol destekleyen her oyunda
+(EA FC / FIFA, Rocket League, yarış oyunları, emülatörler…) çalışır.
+
+```
+ iPhone (Safari / ana ekran)            Bilgisayar (baslat.bat)
+ ┌───────────────────────┐   WebRTC P2P   ┌───────────────────────────┐
+ │  Kol arayüzü (Vercel) │ ─────────────▶ │ pcremote.py               │
+ │  18 baytlık paketler  │  aynı Wi-Fi,   │  → ViGEmBus sanal kol     │──▶ Oyun
+ │  dokunuşta anında     │  sırasız, UDP  │  → Yönetim paneli         │
+ └───────────────────────┘                └───────────────────────────┘
+          ▲  yalnızca ilk eşleşme için: açık PeerJS sunucusu (0.peerjs.com)
+```
+
+## Neden hızlı?
+
+* **WebRTC DataChannel, sırasız ve yeniden göndermesiz**: TCP'deki gibi kaybolan bir paket arkadakileri bekletmez.
+  Veri telefon ile bilgisayar arasında **doğrudan yerel ağda** akar; internet sunucusundan geçmez.
+* **Her paket kolun tam durumunu taşır** (18 bayt). Bir paket kaybolursa bir sonraki onu zaten düzeltir.
+  Bu yüzden takılı kalan tuş ya da "drop" olmaz.
+* Dokunuş geldiği an gönderilir (kare beklenmez); boştayken de her 40 ms'de bir durum tekrarlanır.
+* Bilgisayar tarafında sıra numarası kontrolü (eski paket atılır), 350 ms güvenlik kilidi
+  (bağlantı koparsa kol kendiliğinden bırakılır), Windows zamanlayıcısı 1 ms'ye ayarlanır.
+* Yerel testte gidiş-dönüş süresi ~1 ms ölçüldü. Gerçek Wi-Fi'da tipik olarak 3–10 ms.
+
+## Kurulum: adım adım
+
+### 1. Bilgisayar (Windows 10/11)
+
+1. Bu depoyu indirin: GitHub'da **Code → Download ZIP**, ardından ZIP'i bir klasöre çıkarın.
+2. **`baslat.bat`** dosyasına çift tıklayın. İlk açılışta şunlar otomatik yapılır:
+   * Python 3.12 yoksa kurulur (winget ile).
+   * Gerekli paketler yüklenir (`aiohttp`, `aiortc`, `vgamepad`).
+   * **ViGEmBus** sanal kol sürücüsünün kurulum penceresi açılır: **Next → Install** deyin (yönetici onayı ister).
+3. **Windows Güvenlik Duvarı** sorarsa **"Erişime izin ver"** deyin (Özel ağlar işaretli olsun).
+4. Yönetim paneli ayrı bir pencerede açılır. Panelde **6 haneli bağlantı kodu** ve bir **QR kod** görürsünüz.
+
+Sonraki açılışlarda `baslat.bat` doğrudan uygulamayı açar (birkaç saniye).
+
+### 2. Telefon (iPhone)
+
+1. Telefon ile bilgisayar **aynı Wi-Fi ağında** olsun (mümkünse 5 GHz).
+2. Paneldeki QR kodu iPhone kamerasıyla okutun **veya** Vercel adresini açıp kodu girin.
+3. Safari'de **Paylaş → Ana Ekrana Ekle** deyin. Bundan sonra uygulamayı **ana ekrandaki ikondan** açın:
+   tam ekran açılır, adres çubuğu olmaz ve kod hatırlanır.
+4. Telefonu **yatay** çevirin. Üstteki yeşil nokta ve "x ms" bağlantının hazır olduğunu gösterir.
+
+### 3. Oyunda (EA FC / FIFA testi)
+
+1. Oyunu açın. Kol, Windows'ta **Xbox 360 Controller** olarak görünür.
+2. Oyun kolu algılamazsa Steam'de **Ayarlar → Kumanda → Steam Input**'u bu oyun için kapatmayı deneyin.
+3. PlayStation tuş simgelerini görmek isterseniz panelden kol tipini **DualShock 4** yapın
+   (bazı oyunlar Xbox 360 tipinde daha uyumludur; sorun olursa Xbox 360'a geri dönün).
+
+## Kol düzeni
+
+| Bölge | Tuşlar |
+|---|---|
+| Üst köşeler | L2 · L1 ··· R1 · R2 |
+| Sol | **Sol analog** (dokunduğun yerde açılır), altında **yön tuşları** |
+| Orta | SHARE · **Touchpad** · OPTIONS · **PS/Home** · L3 · R3 · bağlantı durumu ⚙️ |
+| Sağ | △ ○ ✕ □ (parmağı kaydırarak tuşlar arasında geçilebilir), altında **sağ analog** |
+
+⚙️ Ayarlar (bağlantı durumuna dokunun): PlayStation / Xbox tuş görünümü, serbest / sabit analog,
+ölü bölge, titreşim, kodu değiştir.
+
+## Wi-Fi doğrudan mod (yedek yol)
+
+İnternet yoksa ya da eşleşme sunucusuna erişilemiyorsa panelde **"Wi-Fi doğrudan"** sekmesindeki QR'ı okutun.
+Telefon sayfayı doğrudan bilgisayardan açar ve WebSocket ile bağlanır. İnternet gerekmez.
+
+## Sorun giderme
+
+| Belirti | Çözüm |
+|---|---|
+| Telefonda "Bilgisayara ulaşılamadı" | `baslat.bat` açık mı? Paneldeki "Eşleşme: çevrimiçi" yeşil mi? Kod doğru mu? |
+| Bağlanıyor ama hiç bağlanmıyor | Telefon ile PC aynı Wi-Fi'da mı? Misafir ağlarında cihazlar birbirini göremez. Güvenlik duvarında Python'a izin verin. |
+| Panelde "Sanal kol sürücüsü yok" | Uygulamayı kapatıp `baslat.bat`'ı yeniden çalıştırın; ViGEmBus kurulumu açılır. |
+| Oyun kolu görmüyor | Steam Input'u kapatın; panelde kol tipini Xbox 360 yapın. |
+| Gecikme yüksek | 5 GHz Wi-Fi kullanın; telefonun Düşük Güç Modu'nu kapatın. |
+
+## Proje yapısı
+
+```
+web/            Telefondaki kol arayüzü (Vercel bu klasörü yayınlar)
+  index.html    ekranlar: masaüstü uyarısı, kurulum, kol, ayarlar
+  app.js        dokunma motoru + WebRTC/WebSocket bağlantısı + ikili protokol
+  style.css     kol görünümü
+pc/
+  pcremote.py   bilgisayar uygulaması (sanal kol, WebRTC, panel sunucusu)
+  panel.html    yönetim paneli
+  requirements.txt
+baslat.bat      tek tıkla kurulum + çalıştırma
+vercel.json     Vercel ayarları (çıktı klasörü: web)
+```
+
+### Paket formatı (telefon → PC, 18 bayt, little-endian)
+
+`u8 tip=1 · u8 - · u16 sıra · u32 tuşlar · i16 lx · i16 ly · i16 rx · i16 ry · u8 L2 · u8 R2`
+
+Tuş bitleri: `0 ✕/A · 1 ○/B · 2 □/X · 3 △/Y · 4 L1 · 5 R1 · 6 Share · 7 Options · 8 L3 · 9 R3 · 10 PS · 11-14 ↑↓←→ · 15 Touchpad`

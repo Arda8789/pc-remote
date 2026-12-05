@@ -1,0 +1,6 @@
+pc/.venv/
+pc/config.json
+__pycache__/
+*.pyc
+node_modules/
+.vercel

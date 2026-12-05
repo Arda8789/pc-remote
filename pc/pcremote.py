@@ -1,0 +1,760 @@
+#!/usr/bin/env python3
+"""PC Remote — bilgisayar tarafı.
+
+Telefondan gelen kol verisini alır ve Windows'a gerçek bir oyun kolu (Xbox 360 veya
+DualShock 4) olarak tanıtır (ViGEmBus sürücüsü + vgamepad).
+
+Bağlantı yolları:
+  1) WebRTC DataChannel  — Vercel'deki sayfa. Eşleşme internet üzerinden, veri doğrudan
+     telefon <-> bilgisayar (aynı Wi-Fi'da yerel ağdan) akar. Sırasız + yeniden göndermesiz.
+  2) Wi-Fi doğrudan WebSocket — telefon http://<pc-ip>:8777 adresini açarsa.
+
+Yönetim paneli: http://127.0.0.1:8777/panel
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import os
+import secrets
+import socket
+import struct
+import subprocess
+import sys
+import time
+import webbrowser
+from pathlib import Path
+
+from aiohttp import ClientSession, ClientTimeout, WSMsgType, web
+
+try:
+    from aiortc import RTCConfiguration, RTCIceServer, RTCPeerConnection, RTCSessionDescription
+    RTC_ERR = None
+except Exception as e:  # pragma: no cover
+    RTC_ERR = f"{type(e).__name__}: {e}"
+
+VERSION = "1.0.0"
+ROOT = Path(__file__).resolve().parent
+WEB = ROOT.parent / "web"
+CFG_PATH = ROOT / "config.json"
+PORT = int(os.environ.get("PCR_PORT", "8777"))
+ALPH = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+MAX_PLAYERS = 4
+FAILSAFE_S = 0.35          # bu sürede paket gelmezse kol nötre çekilir (takılı tuş olmaz)
+KEEP_PAD_S = 90            # bağlantı koparsa sanal kol bu kadar süre tutulur (oyun "kol çıkarıldı" demesin)
+
+log = logging.getLogger("pcremote")
+
+# --------------------------------------------------------------------------- ayarlar
+
+def new_code() -> str:
+    return "".join(secrets.choice(ALPH) for _ in range(6))
+
+
+DEFAULTS = {
+    "code": None,
+    "pad_type": "x360",                       # x360 | ds4
+    "web_url": "https://pc-remote.vercel.app",
+    "sig_url": "wss://0.peerjs.com/peerjs",
+    "sig_key": "peerjs",
+    "open_panel": True,
+}
+
+
+def load_cfg() -> dict:
+    cfg = dict(DEFAULTS)
+    if CFG_PATH.exists():
+        try:
+            cfg.update(json.loads(CFG_PATH.read_text("utf-8")))
+        except Exception:
+            log.warning("config.json okunamadı, varsayılanlar kullanılıyor")
+    if not cfg.get("code"):
+        cfg["code"] = new_code()
+    if os.environ.get("PCR_SIG"):
+        cfg["sig_url"] = os.environ["PCR_SIG"]
+    save_cfg(cfg)
+    return cfg
+
+
+def save_cfg(cfg: dict) -> None:
+    try:
+        CFG_PATH.write_text(json.dumps(cfg, indent=2, ensure_ascii=False), "utf-8")
+    except Exception as e:
+        log.warning("config.json yazılamadı: %s", e)
+
+
+def lan_ip() -> str:
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(("10.255.255.255", 1))
+        return s.getsockname()[0]
+    except Exception:
+        return "127.0.0.1"
+    finally:
+        s.close()
+
+# --------------------------------------------------------------------------- sanal kol
+
+try:
+    import vgamepad as vg  # type: ignore
+    VG_ERR = None
+except Exception as e:  # Windows dışında ya da sürücü yoksa
+    vg = None
+    VG_ERR = f"{type(e).__name__}: {e}"
+
+# Telefon -> bit sırası (web/app.js ile aynı)
+A, B, X, Y, LB, RB, BACK, START, LS, RS, HOME, UP, DOWN, LEFT, RIGHT, TOUCH = (1 << i for i in range(16))
+
+X360_MAP = [(A, 0x1000), (B, 0x2000), (X, 0x4000), (Y, 0x8000), (LB, 0x0100), (RB, 0x0200),
+            (BACK, 0x0020), (START, 0x0010), (LS, 0x0040), (RS, 0x0080), (HOME, 0x0400),
+            (UP, 0x0001), (DOWN, 0x0002), (LEFT, 0x0004), (RIGHT, 0x0008), (TOUCH, 0x0020)]
+DS4_MAP = [(X, 1 << 4), (A, 1 << 5), (B, 1 << 6), (Y, 1 << 7), (LB, 1 << 8), (RB, 1 << 9),
+           (BACK, 1 << 12), (START, 1 << 13), (LS, 1 << 14), (RS, 1 << 15)]
+# HAT: kuzey=0 ... kuzeybatı=7, yok=8
+DS4_HAT = {UP: 0, UP | RIGHT: 1, RIGHT: 2, DOWN | RIGHT: 3, DOWN: 4, DOWN | LEFT: 5, LEFT: 6, UP | LEFT: 7}
+
+
+def _s8(v: int) -> int:
+    """0..255 değerini ctypes c_byte (işaretli) alanına uygun hale getir."""
+    v = max(0, min(255, v))
+    return v - 256 if v > 127 else v
+
+
+def _axis8(v: int) -> int:
+    return max(0, min(255, round(128 + v / 256)))
+
+
+class VirtualPad:
+    def __init__(self, kind: str, on_rumble):
+        self.kind = kind
+        self.dev = None
+        self.error = VG_ERR
+        if vg is None:
+            return
+        try:
+            self.dev = vg.VDS4Gamepad() if kind == "ds4" else vg.VX360Gamepad()
+        except Exception as e:
+            self.error = f"{type(e).__name__}: {e}"
+            log.error("Sanal kol oluşturulamadı: %s (ViGEmBus kurulu mu?)", self.error)
+            self.dev = None
+            return
+
+        def cb(client, target, large_motor, small_motor, led_or_color, user_data):
+            try:
+                on_rumble(int(large_motor), int(small_motor))
+            except Exception:
+                pass
+        self._cb = cb
+        try:
+            self.dev.register_notification(callback_function=cb)
+        except Exception as e:
+            log.debug("Titreşim bildirimi kaydedilemedi: %s", e)
+
+    @property
+    def ok(self) -> bool:
+        return self.dev is not None
+
+    def apply(self, b: int, lx: int, ly: int, rx: int, ry: int, lt: int, rt: int) -> None:
+        d = self.dev
+        if d is None:
+            return
+        r = d.report
+        if self.kind == "ds4":
+            w = 0
+            for src, dst in DS4_MAP:
+                if b & src:
+                    w |= dst
+            if lt:
+                w |= 1 << 10
+            if rt:
+                w |= 1 << 11
+            w |= DS4_HAT.get(b & (UP | DOWN | LEFT | RIGHT), 8)
+            r.wButtons = w
+            r.bSpecial = (1 if b & HOME else 0) | (2 if b & TOUCH else 0)
+            r.bThumbLX = _s8(_axis8(lx))
+            r.bThumbLY = _s8(_axis8(-ly))
+            r.bThumbRX = _s8(_axis8(rx))
+            r.bThumbRY = _s8(_axis8(-ry))
+            r.bTriggerL = _s8(lt)
+            r.bTriggerR = _s8(rt)
+        else:
+            w = 0
+            for src, dst in X360_MAP:
+                if b & src:
+                    w |= dst
+            r.wButtons = w
+            r.bLeftTrigger = lt
+            r.bRightTrigger = rt
+            r.sThumbLX = max(-32768, min(32767, lx))
+            r.sThumbLY = max(-32768, min(32767, ly))
+            r.sThumbRX = max(-32768, min(32767, rx))
+            r.sThumbRY = max(-32768, min(32767, ry))
+        d.update()
+
+    def close(self) -> None:
+        d, self.dev = self.dev, None
+        if d is not None:
+            try:
+                self.apply_neutral(d)
+            except Exception:
+                pass
+            del d  # vgamepad __del__ sanal kolu çıkarır
+
+    def apply_neutral(self, d) -> None:
+        d.reset()
+        d.update()
+
+# --------------------------------------------------------------------------- oturumlar
+
+STATE = struct.Struct("<BBHIhhhhBB")   # 18 bayt: tip, -, sıra, tuşlar, lx, ly, rx, ry, lt, rt
+NEUTRAL = (0, 0, 0, 0, 0, 0, 0)
+
+
+class Session:
+    def __init__(self, hub: "Hub", cid: str, name: str, slot: int):
+        self.hub, self.cid, self.name, self.slot = hub, cid, name, slot
+        self.link = None
+        self.pad: VirtualPad | None = None
+        self.state = NEUTRAL
+        self.last_seq: int | None = None
+        self.last_rx = time.monotonic()
+        self.detached_at: float | None = None
+        self.rtt: float | None = None
+        self.pkts = 0
+        self.rate = 0.0
+        self._rate_n = 0
+        self._rate_t = time.monotonic()
+
+    def send_json(self, obj) -> None:
+        if self.link:
+            self.link.send_text(json.dumps(obj))
+
+    def set_state(self, st) -> None:
+        if st != self.state:
+            self.state = st
+            if self.pad:
+                try:
+                    self.pad.apply(*st)
+                except Exception as e:
+                    log.error("Kol güncellenemedi: %s", e)
+
+    def info(self) -> dict:
+        b, lx, ly, rx, ry, lt, rt = self.state
+        return {"id": self.cid, "name": self.name, "slot": self.slot,
+                "connected": self.link is not None and time.monotonic() - self.last_rx < 3,
+                "transport": getattr(self.link, "kind", None),
+                "rtt": self.rtt, "rate": round(self.rate), "pad_ok": bool(self.pad and self.pad.ok),
+                "pad_err": (self.pad.error if self.pad and not self.pad.ok else None),
+                "b": b, "lx": lx, "ly": ly, "rx": rx, "ry": ry, "lt": lt, "rt": rt}
+
+
+class Hub:
+    def __init__(self, cfg: dict):
+        self.cfg = cfg
+        self.sessions: dict[str, Session] = {}
+        self.loop: asyncio.AbstractEventLoop | None = None
+
+    # -- bağlantı yaşam döngüsü
+    def attach(self, cid: str, name: str, link) -> Session | None:
+        cid = str(cid)[:40] or secrets.token_hex(6)
+        name = str(name)[:30] or "Telefon"
+        s = self.sessions.get(cid)
+        if s is None:
+            used = {x.slot for x in self.sessions.values()}
+            free = [i for i in range(1, MAX_PLAYERS + 1) if i not in used]
+            if not free:
+                # en eski kopuk oturumu boşalt
+                stale = [x for x in self.sessions.values() if x.link is None]
+                if not stale:
+                    link.send_text(json.dumps({"t": "reject", "reason": f"En fazla {MAX_PLAYERS} kol bağlanabilir"}))
+                    return None
+                old = min(stale, key=lambda x: x.detached_at or 0)
+                self.remove(old)
+                free = [old.slot]
+            s = Session(self, cid, name, free[0])
+            self.sessions[cid] = s
+        if s.link is not None and s.link is not link:
+            old = s.link
+            s.link = None
+            old.close()
+        s.name = name
+        s.link = link
+        s.last_seq = None
+        s.detached_at = None
+        s.last_rx = time.monotonic()
+        if s.pad is None or not s.pad.ok:
+            s.pad = VirtualPad(self.cfg["pad_type"], lambda l, r, s=s: self._rumble(s, l, r))
+        link.session = s
+        log.info("Bağlandı: %s (oyuncu %d, %s)", name, s.slot, link.kind)
+        s.send_json({"t": "welcome", "slot": s.slot, "pad": s.pad.kind, "pad_ok": s.pad.ok, "v": VERSION})
+        return s
+
+    def detach(self, link) -> None:
+        s = getattr(link, "session", None)
+        if s and s.link is link:
+            s.link = None
+            s.detached_at = time.monotonic()
+            s.set_state(NEUTRAL)
+            log.info("Bağlantı kesildi: %s (oyuncu %d)", s.name, s.slot)
+
+    def remove(self, s: Session) -> None:
+        self.sessions.pop(s.cid, None)
+        if s.link:
+            s.link.send_text(json.dumps({"t": "kick"}))
+            s.link.close()
+            s.link = None
+        if s.pad:
+            s.pad.close()
+            s.pad = None
+
+    def _rumble(self, s: Session, large: int, small: int) -> None:
+        if self.loop:
+            self.loop.call_soon_threadsafe(s.send_json, {"t": "rumble", "l": large, "r": small})
+
+    # -- veri
+    def on_binary(self, link, data: bytes) -> None:
+        s = getattr(link, "session", None)
+        if s is None or not data:
+            return
+        t = data[0]
+        if t == 1 and len(data) >= STATE.size:
+            _, _, seq, b, lx, ly, rx, ry, lt, rt = STATE.unpack_from(data)
+            if s.last_seq is not None:
+                d = (seq - s.last_seq) & 0xFFFF
+                if d == 0 or d >= 0x8000:   # eski/yinelenen paket (sırasız kanal)
+                    return
+            s.last_seq = seq
+            s.last_rx = time.monotonic()
+            s.pkts += 1
+            s._rate_n += 1
+            s.set_state((b & 0xFFFF, lx, ly, rx, ry, lt, rt))
+        elif t == 2 and len(data) >= 12:  # ping -> pong (aynen geri gönder)
+            link.send_bin(b"\x03" + bytes(data[1:12]))
+
+    def on_text(self, link, text: str) -> None:
+        try:
+            m = json.loads(text)
+        except Exception:
+            return
+        s = getattr(link, "session", None)
+        t = m.get("t")
+        if t == "rtt" and s:
+            try:
+                s.rtt = float(m.get("v"))
+            except Exception:
+                pass
+        elif t == "bye" and s:
+            s.set_state(NEUTRAL)
+
+    async def janitor(self) -> None:
+        while True:
+            await asyncio.sleep(0.05)
+            now = time.monotonic()
+            for s in list(self.sessions.values()):
+                if s.state != NEUTRAL and now - s.last_rx > FAILSAFE_S:
+                    s.set_state(NEUTRAL)
+                if now - s._rate_t >= 1.0:
+                    s.rate = s._rate_n / (now - s._rate_t)
+                    s._rate_n, s._rate_t = 0, now
+                if s.link is None and s.detached_at and now - s.detached_at > KEEP_PAD_S:
+                    log.info("Sanal kol kaldırıldı: oyuncu %d", s.slot)
+                    self.remove(s)
+
+    def rebuild_pads(self) -> None:
+        for s in self.sessions.values():
+            if s.pad:
+                s.pad.close()
+            s.pad = VirtualPad(self.cfg["pad_type"], lambda l, r, s=s: self._rumble(s, l, r))
+            s.send_json({"t": "welcome", "slot": s.slot, "pad": s.pad.kind, "pad_ok": s.pad.ok, "v": VERSION})
+
+# --------------------------------------------------------------------------- Wi-Fi doğrudan (WebSocket)
+
+class WsLink:
+    kind = "lan"
+
+    def __init__(self, ws: web.WebSocketResponse):
+        self.ws = ws
+        self.session = None
+
+    def send_bin(self, data: bytes) -> None:
+        if not self.ws.closed:
+            asyncio.ensure_future(self.ws.send_bytes(data))
+
+    def send_text(self, text: str) -> None:
+        if not self.ws.closed:
+            asyncio.ensure_future(self.ws.send_str(text))
+
+    def close(self) -> None:
+        asyncio.ensure_future(self.ws.close())
+
+# --------------------------------------------------------------------------- WebRTC + eşleşme sunucusu
+
+class RtcLink:
+    kind = "webrtc"
+
+    def __init__(self, pc):
+        self.pc = pc
+        self.pad = None
+        self.ctl = None
+        self.session = None
+        self.closed = False
+
+    def send_bin(self, data: bytes) -> None:
+        ch = self.pad
+        if ch is not None and ch.readyState == "open":
+            try:
+                ch.send(data)
+            except Exception:
+                pass
+
+    def send_text(self, text: str) -> None:
+        ch = self.ctl
+        if ch is not None and ch.readyState == "open":
+            try:
+                ch.send(text)
+            except Exception:
+                pass
+
+    def close(self) -> None:
+        if not self.closed:
+            self.closed = True
+            asyncio.ensure_future(self.pc.close())
+
+
+class Signaling:
+    """PeerJS uyumlu açık eşleşme sunucusu üzerinden SDP alışverişi (yalnızca kurulumda)."""
+
+    def __init__(self, hub: Hub):
+        self.hub = hub
+        self.status = "kapalı"
+        self.ws = None
+        self.links: set[RtcLink] = set()
+
+    @property
+    def peer_id(self) -> str:
+        return "pcremote-" + self.hub.cfg["code"].lower()
+
+    async def run(self) -> None:
+        if RTC_ERR:
+            self.status = "WebRTC kütüphanesi yok: " + RTC_ERR
+            log.error(self.status)
+            return
+        delay = 1
+        while True:
+            cfg = self.hub.cfg
+            url = f"{cfg['sig_url']}?key={cfg['sig_key']}&id={self.peer_id}&token={secrets.token_hex(5)}&version=1.5.4"
+            try:
+                self.status = "bağlanıyor"
+                async with ClientSession(timeout=ClientTimeout(total=None, sock_connect=10)) as http:
+                    async with http.ws_connect(url, heartbeat=None, autoping=True) as ws:
+                        self.ws = ws
+                        hb = asyncio.ensure_future(self._heartbeat(ws))
+                        try:
+                            async for msg in ws:
+                                if msg.type == WSMsgType.TEXT:
+                                    await self._on_msg(json.loads(msg.data))
+                                elif msg.type in (WSMsgType.ERROR, WSMsgType.CLOSED):
+                                    break
+                        finally:
+                            hb.cancel()
+                            self.ws = None
+                delay = 1
+                self.status = "koptu, yeniden deneniyor"
+            except asyncio.CancelledError:
+                raise
+            except Exception as e:
+                self.status = f"bağlanamadı ({type(e).__name__})"
+                log.warning("Eşleşme sunucusuna bağlanılamadı: %s", e)
+            await asyncio.sleep(delay)
+            delay = min(delay * 2, 15)
+
+    async def restart(self) -> None:
+        if self.ws is not None:
+            await self.ws.close()
+
+    async def _heartbeat(self, ws) -> None:
+        while not ws.closed:
+            await asyncio.sleep(5)
+            try:
+                await ws.send_str('{"type":"HEARTBEAT"}')
+            except Exception:
+                return
+
+    async def send(self, type_: str, dst: str, payload: dict) -> None:
+        if self.ws is not None and not self.ws.closed:
+            await self.ws.send_str(json.dumps({"type": type_, "dst": dst, "payload": payload}))
+
+    async def _on_msg(self, m: dict) -> None:
+        t = m.get("type")
+        if t == "OPEN":
+            self.status = "çevrimiçi"
+            log.info("Eşleşme sunucusu hazır. Kod: %s", self.hub.cfg["code"])
+        elif t == "ID-TAKEN":
+            self.status = "kod başka bir bilgisayarda kullanımda — yeni kod oluşturun"
+            log.warning("Bu kod şu an başka bir yerde açık. Birkaç saniye içinde tekrar denenecek.")
+            await asyncio.sleep(5)
+            if self.ws is not None:
+                await self.ws.close()
+        elif t == "OFFER":
+            asyncio.ensure_future(self._on_offer(m.get("src"), m.get("payload") or {}))
+        elif t in ("ERROR", "INVALID-KEY"):
+            self.status = "hata: " + str((m.get("payload") or {}).get("msg", t))
+            log.warning("Eşleşme sunucusu: %s", m)
+
+    async def _on_offer(self, src: str, p: dict) -> None:
+        if not src or "sdp" not in p:
+            return
+        pc = RTCPeerConnection(RTCConfiguration(iceServers=[RTCIceServer(urls="stun:stun.l.google.com:19302")]))
+        link = RtcLink(pc)
+        self.links.add(link)
+        hub = self.hub
+        cid, name = p.get("id", ""), p.get("name", "Telefon")
+
+        @pc.on("datachannel")
+        def on_dc(ch):
+            if ch.label == "pad":
+                link.pad = ch
+
+                @ch.on("message")
+                def _m(msg):
+                    if isinstance(msg, (bytes, bytearray)):
+                        hub.on_binary(link, msg)
+            else:
+                link.ctl = ch
+
+                @ch.on("message")
+                def _c(msg):
+                    if isinstance(msg, str):
+                        try:
+                            if json.loads(msg).get("t") == "hello":
+                                if hub.attach(cid, name, link) is None:
+                                    link.close()
+                                return
+                        except Exception:
+                            pass
+                        hub.on_text(link, msg)
+
+        @pc.on("connectionstatechange")
+        async def on_state():
+            if pc.connectionState in ("failed", "closed"):
+                hub.detach(link)
+                self.links.discard(link)
+                if not link.closed:
+                    link.closed = True
+                    await pc.close()
+
+        try:
+            await pc.setRemoteDescription(RTCSessionDescription(sdp=p["sdp"], type="offer"))
+            await pc.setLocalDescription(await pc.createAnswer())
+            await self.send("ANSWER", src, {"sdp": pc.localDescription.sdp})
+        except Exception as e:
+            log.error("WebRTC teklif işlenemedi: %s", e)
+            self.links.discard(link)
+            await pc.close()
+
+# --------------------------------------------------------------------------- HTTP sunucusu
+
+class App:
+    def __init__(self):
+        self.cfg = load_cfg()
+        self.hub = Hub(self.cfg)
+        self.sig = Signaling(self.hub)
+        self.stop = asyncio.Event()
+        self.ip = lan_ip()
+
+    def lan_url(self) -> str:
+        return f"http://{self.ip}:{PORT}/#pc={self.cfg['code']}"
+
+    def web_url(self) -> str:
+        return self.cfg["web_url"].rstrip("/") + "/#pc=" + self.cfg["code"]
+
+    def panel_state(self) -> dict:
+        return {"t": "state", "v": VERSION, "code": self.cfg["code"], "pad_type": self.cfg["pad_type"],
+                "web_url": self.cfg["web_url"], "pair_url": self.web_url(), "lan_url": self.lan_url(),
+                "sig": self.sig.status, "vg_ok": vg is not None, "vg_err": VG_ERR, "rtc_err": RTC_ERR,
+                "sessions": sorted((s.info() for s in self.hub.sessions.values()), key=lambda x: x["slot"])}
+
+    # -- yönlendirmeler
+    async def h_env(self, req):
+        return web.Response(text="window.PCR_LAN = true;", content_type="application/javascript",
+                            headers={"Cache-Control": "no-store"})
+
+    async def h_index(self, req):
+        return web.FileResponse(WEB / "index.html", headers={"Cache-Control": "no-store"})
+
+    async def h_panel(self, req):
+        if not _is_local(req):
+            raise web.HTTPForbidden(text="Panel yalnızca bu bilgisayardan açılabilir")
+        return web.FileResponse(ROOT / "panel.html", headers={"Cache-Control": "no-store"})
+
+    async def h_ws(self, req):
+        ws = web.WebSocketResponse(max_msg_size=8192, compress=False, heartbeat=10)
+        await ws.prepare(req)
+        sock = req.transport.get_extra_info("socket") if req.transport else None
+        if sock is not None:
+            try:
+                sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+            except OSError:
+                pass
+        link = WsLink(ws)
+        try:
+            async for msg in ws:
+                if msg.type == WSMsgType.BINARY:
+                    self.hub.on_binary(link, msg.data)
+                elif msg.type == WSMsgType.TEXT:
+                    try:
+                        m = json.loads(msg.data)
+                    except Exception:
+                        continue
+                    if m.get("t") == "hello":
+                        if str(m.get("code", "")).upper() != self.cfg["code"]:
+                            await ws.send_str(json.dumps({"t": "reject", "reason": "Kod hatalı. Paneldeki QR kodu okutun."}))
+                            break
+                        if self.hub.attach(m.get("id", ""), m.get("name", "Telefon"), link) is None:
+                            break
+                    else:
+                        self.hub.on_text(link, msg.data)
+        finally:
+            self.hub.detach(link)
+        return ws
+
+    async def h_panel_ws(self, req):
+        if not _is_local(req):
+            raise web.HTTPForbidden()
+        ws = web.WebSocketResponse(heartbeat=10)
+        await ws.prepare(req)
+
+        async def pusher():
+            while not ws.closed:
+                try:
+                    await ws.send_str(json.dumps(self.panel_state()))
+                except Exception:
+                    return
+                await asyncio.sleep(1 / 20)
+        task = asyncio.ensure_future(pusher())
+        try:
+            async for msg in ws:
+                if msg.type != WSMsgType.TEXT:
+                    continue
+                m = json.loads(msg.data)
+                t = m.get("t")
+                if t == "pad_type" and m.get("v") in ("x360", "ds4"):
+                    self.cfg["pad_type"] = m["v"]
+                    save_cfg(self.cfg)
+                    self.hub.rebuild_pads()
+                elif t == "web_url" and str(m.get("v", "")).startswith("http"):
+                    self.cfg["web_url"] = str(m["v"]).strip()
+                    save_cfg(self.cfg)
+                elif t == "new_code":
+                    self.cfg["code"] = new_code()
+                    save_cfg(self.cfg)
+                    for s in list(self.hub.sessions.values()):
+                        self.hub.remove(s)
+                    await self.sig.restart()
+                elif t == "kick":
+                    s = self.hub.sessions.get(m.get("id"))
+                    if s:
+                        self.hub.remove(s)
+                elif t == "quit":
+                    self.stop.set()
+        finally:
+            task.cancel()
+        return ws
+
+    async def run(self, open_panel: bool) -> None:
+        self.hub.loop = asyncio.get_running_loop()
+        app = web.Application()
+        app.router.add_get("/", self.h_index)
+        app.router.add_get("/index.html", self.h_index)
+        app.router.add_get("/env.js", self.h_env)
+        app.router.add_get("/panel", self.h_panel)
+        app.router.add_get("/ws", self.h_ws)
+        app.router.add_get("/panel-ws", self.h_panel_ws)
+        app.router.add_static("/", WEB, show_index=False)
+        runner = web.AppRunner(app, access_log=None)
+        await runner.setup()
+        await web.TCPSite(runner, "0.0.0.0", PORT).start()
+
+        tasks = [asyncio.ensure_future(self.sig.run()), asyncio.ensure_future(self.hub.janitor())]
+        panel = f"http://127.0.0.1:{PORT}/panel"
+        banner(self, panel)
+        if open_panel:
+            open_app_window(panel)
+        try:
+            await self.stop.wait()
+        finally:
+            for t in tasks:
+                t.cancel()
+            for s in list(self.hub.sessions.values()):
+                self.hub.remove(s)
+            for l in list(self.sig.links):
+                l.close()
+            await runner.cleanup()
+
+
+def _is_local(req) -> bool:
+    return req.remote in ("127.0.0.1", "::1", "localhost")
+
+
+def banner(app: App, panel: str) -> None:
+    line = "=" * 62
+    print(f"\n{line}\n  PC REMOTE v{VERSION}  —  telefonunuz artık bir oyun kolu\n{line}")
+    print(f"  Bağlantı kodu      : {app.cfg['code']}")
+    print(f"  Telefonda aç       : {app.web_url()}")
+    print(f"  Wi-Fi doğrudan     : {app.lan_url()}")
+    print(f"  Yönetim paneli     : {panel}")
+    print(f"  Sanal kol sürücüsü : {'HAZIR' if vg else 'YOK -> ' + str(VG_ERR)}")
+    print(f"{line}\n  Kapatmak için bu pencerede Ctrl+C veya paneldeki 'Kapat'.\n")
+
+
+def open_app_window(url: str) -> None:
+    """Paneli adres çubuksuz ayrı bir uygulama penceresi olarak aç (Edge/Chrome --app)."""
+    if os.name == "nt":
+        cands = [r"%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe",
+                 r"%ProgramFiles%\Microsoft\Edge\Application\msedge.exe",
+                 r"%ProgramFiles%\Google\Chrome\Application\chrome.exe",
+                 r"%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe",
+                 r"%LocalAppData%\Google\Chrome\Application\chrome.exe"]
+        for c in cands:
+            p = os.path.expandvars(c)
+            if os.path.exists(p):
+                try:
+                    subprocess.Popen([p, f"--app={url}", "--window-size=1180,800"])
+                    return
+                except Exception:
+                    pass
+    try:
+        webbrowser.open(url)
+    except Exception:
+        pass
+
+
+def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s  %(message)s", datefmt="%H:%M:%S")
+    logging.getLogger("aioice").setLevel(logging.WARNING)
+    logging.getLogger("aiortc").setLevel(logging.WARNING)
+    if os.name == "nt":
+        try:  # Windows zamanlayıcı çözünürlüğünü 1 ms'ye indir (daha düşük gecikme)
+            import ctypes
+            ctypes.windll.winmm.timeBeginPeriod(1)
+        except Exception:
+            pass
+        try:
+            asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())  # aiortc ile en uyumlu
+        except Exception:
+            pass
+        try:
+            sys.stdout.reconfigure(encoding="utf-8")
+        except Exception:
+            pass
+    open_panel = "--no-panel" not in sys.argv
+    try:
+        asyncio.run(App().run(open_panel))
+    except KeyboardInterrupt:
+        pass
+    print("PC Remote kapatıldı.")
+
+
+if __name__ == "__main__":
+    main()
