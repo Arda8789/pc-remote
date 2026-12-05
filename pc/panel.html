@@ -110,6 +110,11 @@ input:focus{outline:none;border-color:var(--acc)}
 .sh .acts{margin-left:auto;display:flex;gap:6px}
 .viz{position:relative;flex:1;min-height:0;margin:2px -6px}
 .viz svg{position:absolute;inset:0;width:100%;height:100%}
+.vjst{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:0 12px;height:38px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vjst b{color:var(--fg)}.vjst i{width:8px;height:8px;border-radius:50%;background:#ffb547;flex:none}.vjst.ok i{background:#3ddc84}
+.wviz .wl{font:700 13px var(--font);fill:#9aa1bd;text-anchor:middle;letter-spacing:1.5px}
+.wviz .gear{font:800 52px var(--font);fill:#fff;text-anchor:middle;dominant-baseline:central}
+.wviz .bk{font:650 15px var(--font);fill:#a8b0d0;text-anchor:middle}
 .stats{display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr 1.3fr;gap:10px;align-items:end;flex:none}
 .st b{display:block;font:700 18px/1.1 var(--disp);font-variant-numeric:tabular-nums}
 .st b small{font-size:11px;color:var(--muted);font-weight:600}
@@ -148,6 +153,7 @@ input:focus{outline:none;border-color:var(--acc)}
     <span class="pill" id="p-sig"><i></i><span>Eşleşme</span></span>
     <span class="pill" id="p-vg"><i></i><span>Sürücü</span></span>
     <span class="pill" id="p-pack"><i></i><span>Tema paketi</span></span>
+    <span class="pill" id="p-vj"><i></i><span>Direksiyon</span></span>
     <span class="pill info" id="p-ip"><i></i><span>IP</span></span>
     <button class="btn danger" id="quit"><svg viewBox="0 0 24 24"><path d="M12 3v9M6.3 6.3a8 8 0 1011.4 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Kapat</button>
   </header>
@@ -174,6 +180,8 @@ input:focus{outline:none;border-color:var(--acc)}
           </div></div>
         <div class="field"><label for="weburl">Sitenin adresi</label>
           <div class="row"><input id="weburl" spellcheck="false"><button class="btn" id="save-url">Kaydet</button></div></div>
+        <div class="field"><label>Direksiyon seti sürücüsü (vJoy)</label>
+          <div class="row"><div class="vjst" id="vjst">—</div><button class="btn" id="vj-btn">Kur</button></div></div>
         <div class="field"><button class="btn" id="newcode" style="width:100%">Yeni bağlantı kodu oluştur</button></div>
       </section>
       <section class="card logcard" id="logcard" title="Tam sayfa günlüğü aç">
@@ -252,6 +260,13 @@ function render(s) {
   pill('#p-sig', sigOk ? 'ok' : (s.sig.startsWith('bağlan') ? '' : 'bad'), 'Eşleşme: <b>' + esc(s.sig) + '</b>');
   pill('#p-vg', s.vg_ok ? 'ok' : 'bad', 'Sürücü: <b>' + (s.vg_ok ? 'hazır' : 'yok') + '</b>');
   pill('#p-ip', 'info', 'IP: <b>' + esc(s.ip) + '</b>');
+  if (s.vjoy) {
+    const v = s.vjoy, ok = v.ok;
+    pill('#p-vj', ok ? 'ok' : (v.win ? '' : 'bad'), 'Direksiyon: <b>' + (ok ? 'vJoy hazır' : v.installed ? 'yapılandır' : 'vJoy yok') + '</b>');
+    $('#vjst').className = 'vjst' + (ok ? ' ok' : '');
+    $('#vjst').innerHTML = '<i></i>' + esc(v.msg || (ok ? 'Hazır · bilgisayar direksiyon seti görüyor' : (v.why || 'kurulu değil') + ' · şimdilik Xbox kolu olarak çalışır'));
+    $('#vj-btn').textContent = ok ? 'Yeniden kur' : v.installed ? 'Yapılandır' : 'Kur';
+  }
   if (s.pack) pill('#p-pack', s.pack.startsWith('hazır') ? 'ok' : '', 'Tema paketi: <b>' + esc(s.pack) + '</b>');
 
   let al = '';
@@ -270,8 +285,39 @@ function render(s) {
   if (s.logs && s.log_rev !== logRev) { logRev = s.log_rev; logs = s.logs; renderLogs(); }
 }
 
+class WheelViz {
+  constructor(el, col) {
+    const spokes = '<path d="M-58 4 H-22 M22 4 H58 M0 22 V58" stroke="#3a4060" stroke-width="14" stroke-linecap="round"/>';
+    el.innerHTML = `<svg class="wviz" viewBox="0 0 464 276">
+      <defs><linearGradient id="wr${col.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c3150"/><stop offset="1" stop-color="#121528"/></linearGradient></defs>
+      <g transform="translate(150 138)"><g data-w="rot">
+        <circle r="96" fill="none" stroke="url(#wr${col.slice(1)})" stroke-width="22"/><circle r="96" fill="none" stroke="${col}" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="3 5"/>
+        <rect x="-5" y="-108" width="10" height="22" rx="3" fill="${col}"/>${spokes}
+        <circle r="30" fill="#1b1f36" stroke="#3a4060" stroke-width="3"/><text class="wl" y="4">TACTPAD</text></g>
+        <text class="bk" y="128" data-w="deg">0°</text></g>
+      <text class="gear" x="300" y="70" data-w="gear">N</text><text class="bk" x="300" y="104" data-w="gm">manuel</text>
+      ${['clutch', 'brake', 'gas'].map((k, i) => `<g transform="translate(${348 + i * 38} 30)"><rect width="26" height="190" rx="8" fill="#151933" stroke="#2c3150"/>
+        <rect data-w="${k}" x="3" y="187" width="20" height="0" rx="6" fill="${['#4fa3ff', '#ff4d5e', '#3ddc84'][i]}"/>
+        <text class="wl" x="13" y="212">${['DEB', 'FREN', 'GAZ'][i]}</text></g>`).join('')}
+      <text class="bk" x="300" y="250" data-w="be"></text>
+      <g data-w="hb" opacity=".15"><rect x="262" y="140" width="76" height="26" rx="8" fill="#ff4d5e"/><text class="wl" x="300" y="157" style="fill:#fff">EL FRENİ</text></g>
+    </svg>`;
+    this.q = (k) => el.querySelector(`[data-w="${k}"]`);
+  }
+  update(x) {
+    const w = x.wheel; if (!w) return;
+    this.q('rot').setAttribute('transform', `rotate(${(w.steer / 32767 * 135).toFixed(1)})`);
+    this.q('deg').textContent = Math.round(w.steer / 327.67) + '%';
+    for (const k of ['clutch', 'brake', 'gas']) { const h = w[k] / 65535 * 184; const r = this.q(k); r.setAttribute('height', h.toFixed(1)); r.setAttribute('y', (187 - h).toFixed(1)); }
+    this.q('gear').textContent = w.gmode === 2 ? 'PRND'[w.gear] || '?' : (w.gear < 0 ? 'R' : w.gear === 0 ? 'N' : w.gear);
+    this.q('gm').textContent = w.gmode === 2 ? 'otomatik' : w.gmode === 1 ? 'manuel · H' : 'manuel · sıralı';
+    this.q('hb').setAttribute('opacity', w.hb > 32767 ? 1 : .15);
+    this.q('be').textContent = w.backend === 'vjoy' ? 'vJoy direksiyon seti' : w.backend === 'x360' ? 'Xbox 360 üzerinden' : 'sürücü yok';
+  }
+}
+
 function renderSlots(s) {
-  const sig = s.pad_type + '|' + s.sessions.map((x) => x.slot + ':' + x.id + ':' + x.name).join(',');
+  const sig = s.pad_type + '|' + s.sessions.map((x) => x.slot + ':' + x.id + ':' + x.name + ':' + x.mode).join(',');
   const box = $('#slots');
   if (sig !== slotSig) {
     slotSig = sig;
@@ -296,7 +342,7 @@ function renderSlots(s) {
     box.innerHTML = h;
     for (const x of s.sessions) {
       const el = box.querySelector(`.slot[data-id="${CSS.escape(x.id)}"] .viz`);
-      if (el) pads[x.id] = new Pad2D(el, s.pad_type, COLORS[x.slot - 1]);
+      if (el) pads[x.id] = x.mode === 'wheel' ? new WheelViz(el, COLORS[x.slot - 1]) : new Pad2D(el, s.pad_type, COLORS[x.slot - 1]);
     }
   }
   for (const x of s.sessions) {
@@ -343,6 +389,7 @@ function showView(v) { $('#v-main').classList.toggle('on', v === 'main'); $('#v-
 $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('#tabs').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); tab = b.dataset.tab; lastQR = ''; if (S) render(S); });
 $('#save-url').onclick = () => send({ t: 'web_url', v: $('#weburl').value.trim() });
 document.querySelectorAll('.type').forEach((b) => b.onclick = () => { if (S && S.pad_type !== b.dataset.pad) send({ t: 'pad_type', v: b.dataset.pad }); });
+$('#vj-btn').onclick = () => { if (confirm('vJoy sanal direksiyon sürücüsü indirilip kurulsun mu? (Windows yönetici izni ister, 1-2 dakika sürer)')) send({ t: 'install_vjoy' }); };
 $('#newcode').onclick = () => { if (confirm('Yeni kod oluşturulsun mu? Bağlı telefonlar ayrılır ve yeni kodla bağlanmaları gerekir.')) send({ t: 'new_code' }); };
 $('#quit').onclick = () => { if (confirm('TactPad kapatılsın mı?')) send({ t: 'quit' }); };
 $('#slots').addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (!b) return; send({ t: b.dataset.act === 'kick' ? 'kick' : 'test_rumble', id: b.closest('.slot').dataset.id }); });

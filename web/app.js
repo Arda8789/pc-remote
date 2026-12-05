@@ -6,7 +6,7 @@
  */
 'use strict';
 (() => {
-const VERSION = '6.4.0';
+const VERSION = '7.0.0';
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
 const qs = new URLSearchParams(location.search);
@@ -208,7 +208,9 @@ const counts = new Uint8Array(18);
 const st = { lx: 0, ly: 0, rx: 0, ry: 0 };
 let seq = 0;
 const pkt = new ArrayBuffer(18), pv = new DataView(pkt);
+let MODE = 'pad';                 // 'pad' = oyun kolu · 'wheel' = direksiyon seti
 function buildPacket() {
+  if (MODE === 'wheel' && window.TPW) { seq = (seq + 1) & 0xffff; return window.TPW.packet(seq); }
   let b = 0;
   for (let i = 0; i < 16; i++) if (counts[i]) b |= (1 << i);
   seq = (seq + 1) & 0xffff;
@@ -754,6 +756,7 @@ const FX = window.FX = {
 };
 
 function releaseAll() {
+  if (MODE === 'wheel' && window.TPW) window.TPW.release();
   for (const [, rec] of ptrs) { if (rec.kind === 'stick') rec.stick.up(); else if (rec.bits) setBits(rec, []); }
   ptrs.clear(); counts.fill(0);
   for (const [id] of TP.pts) TP.dot(id, null, false); TP.pts.clear();
@@ -864,11 +867,13 @@ function setStatus(kind, text, detail) {
   if (kind === 'ok') lastErr = '';
   if (!toast.classList.contains('info')) { toast.hidden = kind === 'ok' || !lastErr || editing; if (!toast.hidden) toast.textContent = lastErr; }
   refreshSettings(); homeStatus();
+  if (window.TPW) window.TPW.status(kind, text);
 }
 
 function onCtl(msg) {
   let m; try { m = JSON.parse(msg); } catch { return; }
   if (m.t === 'pack') return PK.recv(m);
+  if (m.t === 'modeok') { if (window.TPW) window.TPW.onMode(m); return; }
   if (m.t === 'packdone') return PK.done(m.v, m.items);
   if ((m.t === 'welcome' || m.t === 'packinfo') && m.items) PK.sync(m.items);
   if (m.t === 'welcome' && m.v && m.v !== VERSION && verNum(m.v) < verNum(VERSION)) setTimeout(() => toastMsg('Bilgisayardaki TactPad eski (v' + m.v + '). PC\'de guncelle.bat çalıştırın.', 6000), 1500);
@@ -991,7 +996,7 @@ function connect() {
   setStatus('wait', 'Bağlanıyor…');
   rttAvg = null;
   const cb = {
-    open: () => { retry = 0; setStatus('ok', 'Bağlandı'); flush(); },
+    open: () => { retry = 0; setStatus('ok', 'Bağlandı'); sendMode(); flush(); },
     close: (why, manual) => {
       if (link !== l) return;
       link = null; rttAvg = null; padKind = ''; Rumble.stop();
@@ -1016,9 +1021,25 @@ function toSetup(err) {
   const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
   $('#a2hs').hidden = !!standalone || !IOS;
 }
+function setMode(m) {
+  if (MODE !== m) { releaseAll(); if (window.TPW) window.TPW.release(); }
+  MODE = m; store.set('lastMode', m);
+  document.body.classList.toggle('mode-wheel', m === 'wheel');
+  $('#st-close span').textContent = m === 'wheel' ? 'Direksiyona dön' : 'Kola dön';
+  sendMode();
+}
+function sendMode() { if (link && link.ready) link.sendText(JSON.stringify({ t: 'mode', m: MODE })); }
 function toPad() {
+  setMode('pad');
   show('pad'); applyStyle(); setTimeout(() => FX.start(cfg.theme), 300);
   relayout();
+  if (!link) connect();
+  wake();
+}
+function toWheel() {
+  setMode('wheel');
+  show('pad'); applyStyle(); setTimeout(() => FX.start(cfg.theme), 300);
+  if (window.TPW) window.TPW.enter();
   if (!link) connect();
   wake();
 }
@@ -1028,6 +1049,8 @@ function toHome() {
   show('home');
   $('#hm-ver').textContent = VERSION;
   $('#hm-code-t').textContent = LAN ? 'Wi-Fi' : (code || '—');
+  const lm = store.get('lastMode', '');
+  $('#m-pad').classList.toggle('last', lm === 'pad'); $('#m-wheel').classList.toggle('last', lm === 'wheel');
   homeStatus();
   if (!link && (LAN || code)) connect();
 }
@@ -1038,6 +1061,12 @@ function homeStatus() {
   $('#hm-conn-t').textContent = ready ? 'Bilgisayara bağlı' : (link ? 'Bağlanıyor…' : 'Bağlı değil');
 }
 $('#m-pad').addEventListener('click', () => { if (cfg.hbtn) Hap.tap(12); toPad(); });
+$('#m-wheel').addEventListener('click', () => {
+  if (cfg.hbtn) Hap.tap(12);
+  // iPhone: hareket sensörü izni yalnızca dokunuş anında istenebilir
+  if (window.TPW) window.TPW.askMotion();
+  toWheel();
+});
 for (const c of document.querySelectorAll('.hm-card.soon')) c.addEventListener('click', () => { c.classList.remove('nudge'); void c.offsetWidth; c.classList.add('nudge'); });
 $('#hm-code').addEventListener('click', () => toSetup());
 $('#hm-conn').addEventListener('click', () => { if (!(link && link.ready)) connect(); homeStatus(); });
@@ -1052,7 +1081,14 @@ $('#code-form').addEventListener('submit', (e) => {
 $('#code-input').addEventListener('input', (e) => { e.target.value = normCode(e.target.value); });
 
 const settings = $('#settings');
-function openSettings(tab) { releaseAll(); settings.hidden = false; if (tab) showTab(tab); renderThemes(); renderSlots(); refreshSettings(); }
+function openSettings(tab) {
+  releaseAll(); if (window.TPW) window.TPW.release();
+  settings.hidden = false;
+  const cur = $('.st-nav [data-tab].on');
+  if (!tab && cur && cur.classList.contains(MODE === 'wheel' ? 'ponly' : 'wonly')) tab = MODE === 'wheel' ? 'wsteer' : 'conn';
+  if (tab) showTab(tab);
+  renderThemes(); renderSlots(); refreshSettings(); if (window.TPW) window.TPW.refresh();
+}
 function closeSettings() { settings.hidden = true; }
 function showTab(t) {
   $$('.st-nav [data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
@@ -1209,6 +1245,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
   } catch (e) { /* çevrimdışı: önbellekteki sürümle devam */ }
 })();
 
+window.TPC = { cfg, store, flush, Hap, toastMsg: (t, ms) => toastMsg(t, ms), openSettings, closeSettings, toHome: () => toHome(), get link() { return link; }, get mode() { return MODE; }, applyTheme: () => applyTheme(), THEMES };
 window.__pcr = { L, rectOf, overlaps, toStage, setTheme: (t) => { setCfg('theme', t); applyTheme(); }, get layout() { return layout; }, get rot() { return ROT; } };
 if (LAN || code) toHome(); else toSetup();
 })();

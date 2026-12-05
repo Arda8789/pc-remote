@@ -35,7 +35,7 @@ try:
 except Exception as e:  # pragma: no cover
     RTC_ERR = f"{type(e).__name__}: {e}"
 
-VERSION = "6.4.0"
+VERSION = "7.0.0"
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT.parent / "web"
 CFG_PATH = ROOT / "config.json"
@@ -230,6 +230,329 @@ class VirtualPad:
         d.reset()
         d.update()
 
+# --------------------------------------------------------------------------- direksiyon seti (vJoy veya Xbox 360 yedeği)
+#
+# Telefon "direksiyon" modundayken 22 baytlık tip-4 paket gönderir:
+#   tip, bayrak, sıra, direksiyon(int16), gaz, fren, debriyaj, el freni (uint16), tuşlar(uint32), vites(int8), vites modu(uint8), -
+# Bayraklar: bit0 = otomatikte vites darbesi gönder, bit1 = H vitesini sıralı darbelerle gönder
+# Vites modu: 0 = manuel sıralı (+/−), 1 = manuel H, 2 = otomatik (vites: 0=P 1=R 2=N 3=D)
+# Manuel viteste: -1 = geri (R), 0 = boş (N), 1..7 = ileri
+WHEEL = struct.Struct("<BBHhHHHHIbBH")
+WHEEL_NEUTRAL = (0, 0, 0, 0, 0, 0, 0, 2, 0)   # direksiyon, gaz, fren, debriyaj, el freni, tuşlar, vites, mod, bayrak
+
+# vJoy düğme numaraları (oyunda bu numaralar görünür; Ayarlar → Kontroller'de atanır)
+VJ_UP, VJ_DOWN = 1, 2
+VJ_GEAR = {1: 3, 2: 4, 3: 5, 4: 6, 5: 7, 6: 8, 7: 9, -1: 10}
+VJ_AUTO = {0: 11, 1: 12, 2: 13, 3: 14}           # P R N D
+VJ_ACTION_BASE = 15                             # telefondaki eylem tuşları: bit2 → 15, bit3 → 16 ...
+ACTION_NAMES = ["El freni", "Korna", "Farlar", "Sol sinyal", "Sağ sinyal", "Dörtlü", "Motor", "Kamera",
+                "Silecek", "Hız sabitleyici", "Duraklat / Menü", "Ekstra 1", "Ekstra 2"]
+HID_X, HID_Y, HID_Z, HID_RX, HID_RY = 0x30, 0x31, 0x32, 0x33, 0x34
+VJOY_URL = "https://github.com/BrunnerInnovation/vJoy/releases/download/v2.2.2.0/vJoySetup_v2.2.2.0_Win10_Win11.exe"
+VJOY_CFG_ARGS = "1 -f -a x y z rx ry rz sl0 sl1 -b 32"
+
+
+def vjoy_dir() -> Path | None:
+    for base in (os.environ.get("ProgramW6432"), os.environ.get("ProgramFiles"), r"C:\Program Files"):
+        if base:
+            d = Path(base) / "vJoy" / "x64"
+            if (d / "vJoyInterface.dll").exists():
+                return d
+    return None
+
+
+class VJoyLib:
+    """vJoyInterface.dll'e ctypes ile erişim (yapı sürümünden bağımsız: SetAxis/SetBtn)."""
+    STAT = {0: "bu uygulamada", 1: "boşta", 2: "başka uygulamada", 3: "yok", 4: "bilinmiyor"}
+
+    def __init__(self):
+        self.dll = None
+        self.error = None
+        if os.name != "nt":
+            self.error = "yalnızca Windows"
+            return
+        d = vjoy_dir()
+        if d is None:
+            self.error = "vJoy kurulu değil"
+            return
+        try:
+            import ctypes
+            from ctypes import c_bool, c_int, c_long, c_uint, c_ubyte, POINTER
+            dll = ctypes.CDLL(str(d / "vJoyInterface.dll"))
+            dll.vJoyEnabled.restype = c_bool
+            dll.GetVJDStatus.argtypes = [c_uint]; dll.GetVJDStatus.restype = c_int
+            dll.AcquireVJD.argtypes = [c_uint]; dll.AcquireVJD.restype = c_bool
+            dll.RelinquishVJD.argtypes = [c_uint]; dll.RelinquishVJD.restype = None
+            dll.ResetVJD.argtypes = [c_uint]; dll.ResetVJD.restype = c_bool
+            dll.SetAxis.argtypes = [c_long, c_uint, c_uint]; dll.SetAxis.restype = c_bool
+            dll.SetBtn.argtypes = [c_bool, c_uint, c_ubyte]; dll.SetBtn.restype = c_bool
+            dll.GetVJDButtonNumber.argtypes = [c_uint]; dll.GetVJDButtonNumber.restype = c_int
+            dll.GetVJDAxisExist.argtypes = [c_uint, c_uint]; dll.GetVJDAxisExist.restype = c_bool
+            dll.GetVJDAxisMax.argtypes = [c_uint, c_uint, POINTER(c_long)]; dll.GetVJDAxisMax.restype = c_bool
+            self.ctypes, self.c_long = ctypes, c_long
+            if not dll.vJoyEnabled():
+                self.error = "vJoy sürücüsü kapalı"
+                return
+            self.dll = dll
+        except Exception as e:
+            self.error = f"vJoy yüklenemedi: {e}"
+            self.dll = None
+
+    @property
+    def ok(self) -> bool:
+        return self.dll is not None
+
+    def device_report(self, rid: int = 1) -> dict:
+        if not self.dll:
+            return {"ok": False, "why": self.error}
+        st = self.dll.GetVJDStatus(rid)
+        if st == 3:
+            return {"ok": False, "why": "vJoy cihazı 1 tanımlı değil", "fix": True}
+        btn = self.dll.GetVJDButtonNumber(rid)
+        axes = all(self.dll.GetVJDAxisExist(rid, a) for a in (HID_X, HID_Y, HID_Z, HID_RX, HID_RY))
+        if btn < 32 or not axes:
+            return {"ok": False, "why": f"vJoy cihazı eksik yapılandırılmış ({btn} düğme)", "fix": True}
+        return {"ok": True, "why": "hazır" if st in (0, 1) else self.STAT.get(st, "?")}
+
+
+VJ = None   # ilk kullanımda yüklenir
+
+
+def vjoy() -> VJoyLib:
+    global VJ
+    if VJ is None:
+        VJ = VJoyLib()
+    return VJ
+
+
+class VJoyWheel:
+    """Bir vJoy cihazını direksiyon seti olarak kullanır: X=direksiyon, Y=gaz, Z=fren, RX=debriyaj, RY=el freni."""
+
+    def __init__(self, rid: int = 1):
+        self.rid = rid
+        self.lib = vjoy()
+        self.ok = False
+        self.error = self.lib.error
+        self.axes = {}
+        self.btns = 0
+        if not self.lib.ok:
+            return
+        rep = self.lib.device_report(rid)
+        if not rep["ok"]:
+            self.error = rep["why"]
+            return
+        if not self.lib.dll.AcquireVJD(rid):
+            self.error = "vJoy cihazı başka bir uygulamada kullanılıyor"
+            return
+        self.max = {}
+        for a in (HID_X, HID_Y, HID_Z, HID_RX, HID_RY):
+            m = self.lib.c_long(0x7FFF)
+            if not self.lib.dll.GetVJDAxisMax(rid, a, self.lib.ctypes.byref(m)) or m.value <= 0:
+                m.value = 0x7FFF
+            self.max[a] = m.value
+        self.lib.dll.ResetVJD(rid)
+        self.ok = True
+        self.error = None
+
+    def axis(self, a: int, frac: float) -> None:
+        v = int(round(max(0.0, min(1.0, frac)) * self.max[a]))
+        if self.axes.get(a) != v:
+            self.axes[a] = v
+            self.lib.dll.SetAxis(v, self.rid, a)
+
+    def buttons(self, mask: int) -> None:
+        diff = mask ^ self.btns
+        if not diff:
+            return
+        for i in range(32):
+            if diff >> i & 1:
+                self.lib.dll.SetBtn(bool(mask >> i & 1), self.rid, i + 1)
+        self.btns = mask
+
+    def close(self) -> None:
+        if self.ok:
+            try:
+                self.lib.dll.ResetVJD(self.rid)
+                self.lib.dll.RelinquishVJD(self.rid)
+            except Exception:
+                pass
+        self.ok = False
+
+
+class WheelOut:
+    """Telefondan gelen direksiyon durumunu oyuna aktarır; vites mantığını (H, sıralı, otomatik) yönetir."""
+
+    def __init__(self, session: "Session"):
+        self.s = session
+        self.state = WHEEL_NEUTRAL
+        self.dev: VJoyWheel | None = None
+        self.backend = "none"
+        self.cur_gear = 0            # oyundaki tahmini vites (sıralı darbe öykünmesi için)
+        self.pulses: deque = deque() # +1 = yükselt, -1 = düşür
+        self.pulse_btn = 0           # şu an basılı darbe düğmesi maskesi
+        self._pulse_task = None
+        prefer = session.hub.cfg.get("wheel_backend", "auto")
+        if prefer in ("auto", "vjoy"):
+            used = {x.wheel.dev.rid for x in session.hub.sessions.values()
+                    if x is not session and getattr(x, "wheel", None) and x.wheel.dev}
+            err = None
+            for rid in (1, 2):
+                if rid in used:
+                    continue
+                d = VJoyWheel(rid)
+                if d.ok:
+                    self.dev, self.backend = d, "vjoy"
+                    break
+                err = err or d.error
+                if not vjoy().ok:
+                    break
+            if self.dev is None:
+                self.vjoy_error = err or "boş vJoy cihazı yok"
+        if self.dev is None:
+            self.backend = "x360" if (session.pad and session.pad.ok) else "none"
+        log.info("Direksiyon modu: %s (oyuncu %d)%s", {"vjoy": "vJoy direksiyon", "x360": "Xbox 360 kolu üzerinden", "none": "sürücü yok"}[self.backend],
+                 session.slot, "" if self.backend == "vjoy" else f" — vJoy: {getattr(self, 'vjoy_error', '-')}")
+
+    def info(self) -> dict:
+        return {"backend": self.backend, "vjoy_err": getattr(self, "vjoy_error", None)}
+
+    # --- vites darbeleri (sıralı öykünme)
+    def _queue_to(self, target: int) -> None:
+        if target == self.cur_gear:
+            return
+        # sıra: R(-1) < N(0) < 1 < 2 ...
+        step = 1 if target > self.cur_gear else -1
+        n = abs(target - self.cur_gear)
+        self.pulses.extend([step] * n)
+        self.cur_gear = target
+        if self._pulse_task is None or self._pulse_task.done():
+            self._pulse_task = asyncio.ensure_future(self._run_pulses())
+
+    async def _run_pulses(self) -> None:
+        while self.pulses:
+            d = self.pulses.popleft()
+            self.pulse_btn = 1 if d > 0 else 2      # bit0 = yükselt, bit1 = düşür
+            self.apply(self.state)
+            await asyncio.sleep(0.07)
+            self.pulse_btn = 0
+            self.apply(self.state)
+            await asyncio.sleep(0.07)
+
+    def set_state(self, st) -> None:
+        steer, gas, brake, clutch, hb, btn, gear, gmode, flags = st
+        prev = self.state
+        self.state = st
+        # vites değişimi → gerekirse sıralı darbe
+        if gmode == 2:
+            if (flags & 1 or self.backend == "x360") and (prev[7] != 2 or prev[6] != gear):
+                self._queue_to({0: 0, 1: -1, 2: 0, 3: 1}[gear] if gear in (0, 1, 2, 3) else 0)
+        elif gmode == 1:
+            if (flags & 2 or self.backend == "x360") and (prev[7] != 1 or prev[6] != gear):
+                self._queue_to(gear)
+        else:
+            self.cur_gear = 0 if prev[7] != 0 else self.cur_gear
+        self.apply(st)
+
+    def apply(self, st) -> None:
+        steer, gas, brake, clutch, hb, btn, gear, gmode, flags = st
+        seq_bits = (btn & 3) | self.pulse_btn
+        if self.backend == "vjoy" and self.dev:
+            d = self.dev
+            d.axis(HID_X, (steer + 32768) / 65535)
+            d.axis(HID_Y, gas / 65535)
+            d.axis(HID_Z, brake / 65535)
+            d.axis(HID_RX, clutch / 65535)
+            d.axis(HID_RY, hb / 65535)
+            m = 0
+            if seq_bits & 1: m |= 1 << (VJ_UP - 1)
+            if seq_bits & 2: m |= 1 << (VJ_DOWN - 1)
+            if gmode == 1 and not (flags & 2) and gear in VJ_GEAR:
+                m |= 1 << (VJ_GEAR[gear] - 1)
+            if gmode == 2 and gear in VJ_AUTO:
+                m |= 1 << (VJ_AUTO[gear] - 1)
+            for i in range(len(ACTION_NAMES)):
+                if btn >> (2 + i) & 1:
+                    n = VJ_ACTION_BASE + i
+                    if n <= 32:
+                        m |= 1 << (n - 1)
+            if hb > 32767:
+                m |= 1 << (VJ_ACTION_BASE - 1)       # el freni hem eksen hem düğme
+            try:
+                d.buttons(m)
+            except Exception as e:
+                log.error("vJoy güncellenemedi: %s", e)
+        elif self.backend == "x360" and self.s.pad and self.s.pad.ok:
+            # Xbox 360 yedeği: LX = direksiyon, RT = gaz, LT = fren, sağ çubuk Y = debriyaj, RB/LB = vites
+            b = 0
+            if seq_bits & 1: b |= RB
+            if seq_bits & 2: b |= LB
+            order = [A, B, X, Y, BACK, START, LS, RS, UP, DOWN, LEFT, RIGHT]
+            for i, bit in enumerate(order):
+                if btn >> (2 + i) & 1:
+                    b |= bit
+            if hb > 32767:
+                b |= A
+            try:
+                self.s.pad.apply(b, steer, 0, 0, clutch // 2, brake >> 8, gas >> 8)
+            except Exception as e:
+                log.error("Kol güncellenemedi: %s", e)
+
+    def neutral(self) -> None:
+        st = self.state
+        self.pulses.clear()
+        self.pulse_btn = 0
+        self.state = (0, 0, 0, 0, 0, 0, st[6], st[7], st[8])
+        self.apply(self.state)
+
+    def close(self) -> None:
+        self.pulses.clear()
+        if self.dev:
+            self.dev.close()
+            self.dev = None
+
+
+async def install_vjoy(notify) -> None:
+    """vJoy'u indirir, sessizce kurar ve cihaz 1'i direksiyon için yapılandırır (tek yönetici onayı)."""
+    import tempfile
+    if os.name != "nt":
+        notify("vJoy yalnızca Windows'ta kurulabilir"); return
+    try:
+        notify("vJoy indiriliyor…")
+        tmp = Path(tempfile.gettempdir())
+        exe = tmp / "vJoySetup.exe"
+        async with ClientSession(timeout=ClientTimeout(total=300)) as http:
+            async with http.get(VJOY_URL) as r:
+                r.raise_for_status()
+                exe.write_bytes(await r.read())
+        ps = tmp / "tactpad-vjoy.ps1"
+        ps.write_text(
+            "$ErrorActionPreference='Continue'\n"
+            "$d=Join-Path $env:ProgramFiles 'vJoy\\x64'\n"
+            f"if (-not (Test-Path (Join-Path $d 'vJoyInterface.dll'))) {{ Start-Process -FilePath '{exe}' -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait }}\n"
+            "Start-Sleep -Seconds 2\n"
+            f"& (Join-Path $d 'vJoyConfig.exe') {VJOY_CFG_ARGS}\n"
+            f"& (Join-Path $d 'vJoyConfig.exe') {VJOY_CFG_ARGS.replace('1 -f', '2 -f', 1)}\n", "utf-8")
+        notify("Yönetici izni isteniyor: açılan pencerede 'Evet' deyin")
+        import ctypes
+        rc = ctypes.windll.shell32.ShellExecuteW(None, "runas", "powershell.exe",
+                                                 f'-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "{ps}"', None, 0)
+        if rc <= 32:
+            notify("Kurulum iptal edildi (yönetici izni verilmedi)"); return
+        notify("vJoy kuruluyor… (1-2 dakika)")
+        for _ in range(120):
+            await asyncio.sleep(2)
+            global VJ
+            VJ = None
+            rep = vjoy().device_report(1)
+            if rep["ok"]:
+                notify("vJoy hazır: telefonda direksiyon moduna yeniden girin")
+                log.info("vJoy kuruldu ve yapılandırıldı")
+                return
+        notify("vJoy kurulumu tamamlanamadı: " + vjoy().device_report(1).get("why", "?"))
+    except Exception as e:
+        notify(f"vJoy kurulamadı: {e}")
+        log.error("vJoy kurulamadı: %s", e)
+
 # --------------------------------------------------------------------------- oturumlar
 
 STATE = struct.Struct("<BBHIhhhhBB")   # 18 bayt: tip, -, sıra, tuşlar, lx, ly, rx, ry, lt, rt
@@ -242,6 +565,8 @@ class Session:
         self.link = None
         self.pad: VirtualPad | None = None
         self.state = NEUTRAL
+        self.mode = "pad"
+        self.wheel: WheelOut | None = None
         self.last_seq: int | None = None
         self.last_rx = time.monotonic()
         self.detached_at: float | None = None
@@ -279,7 +604,38 @@ class Session:
                 "rtt": self.rtt, "rate": round(self.rate), "hz": self.hz, "loss": round(self.loss, 1),
                 "hist": list(self.rtt_hist), "up": int(time.monotonic() - self.since), "rumble": list(self.rumble), "pad_ok": bool(self.pad and self.pad.ok),
                 "pad_err": (self.pad.error if self.pad and not self.pad.ok else None),
-                "b": b, "lx": lx, "ly": ly, "rx": rx, "ry": ry, "lt": lt, "rt": rt}
+                "b": b, "lx": lx, "ly": ly, "rx": rx, "ry": ry, "lt": lt, "rt": rt,
+                "mode": self.mode, "wheel": self.wheel_info()}
+
+    def wheel_info(self):
+        w = self.wheel
+        if not w:
+            return None
+        steer, gas, brake, clutch, hb, btn, gear, gmode, flags = w.state
+        return {"steer": steer, "gas": gas, "brake": brake, "clutch": clutch, "hb": hb, "btn": btn,
+                "gear": gear, "gmode": gmode, "backend": w.backend, "err": getattr(w, "vjoy_error", None)}
+
+    def enter_mode(self, mode: str) -> None:
+        if mode == "wheel":
+            if self.wheel is None:
+                self.set_state(NEUTRAL)
+                self.wheel = WheelOut(self)
+                if self.wheel.backend == "vjoy" and self.pad:
+                    # gerçek direksiyon varken oyun ikinci bir kol görmesin
+                    self.pad.close()
+                    self.pad = None
+            self.mode = "wheel"
+        else:
+            if self.wheel:
+                self.wheel.close()
+                self.wheel = None
+            self.mode = "pad"
+            if self.pad is None or not self.pad.ok:
+                self.pad = VirtualPad(self.hub.cfg["pad_type"], lambda l, r, s=self: self.hub._rumble(s, l, r))
+        w = self.wheel
+        self.send_json({"t": "modeok", "m": self.mode, "backend": w.backend if w else None,
+                        "vjoy_err": getattr(w, "vjoy_error", None) if w else None,
+                        "pad_ok": bool(self.pad and self.pad.ok)})
 
 
 class Hub:
@@ -319,11 +675,11 @@ class Hub:
             s.since = time.monotonic()
         s.detached_at = None
         s.last_rx = time.monotonic()
-        if s.pad is None or not s.pad.ok:
+        if (s.pad is None or not s.pad.ok) and not (s.wheel and s.wheel.backend == "vjoy"):
             s.pad = VirtualPad(self.cfg["pad_type"], lambda l, r, s=s: self._rumble(s, l, r))
         link.session = s
         log.info("Bağlandı: %s (oyuncu %d, %s)", name, s.slot, link.kind)
-        s.send_json({"t": "welcome", "slot": s.slot, "pad": s.pad.kind, "pad_ok": s.pad.ok, "v": VERSION, "pack": PACK.version, "items": getattr(PACK, "hashes", {})})
+        s.send_json({"t": "welcome", "slot": s.slot, "pad": self.cfg["pad_type"], "pad_ok": bool(s.pad and s.pad.ok) or bool(s.wheel), "v": VERSION, "pack": PACK.version, "items": getattr(PACK, "hashes", {})})
         return s
 
     def detach(self, link) -> None:
@@ -333,6 +689,8 @@ class Hub:
             s.detached_at = time.monotonic()
             s.rumble = (0, 0)
             s.set_state(NEUTRAL)
+            if s.wheel:
+                s.wheel.neutral()
             log.info("Bağlantı kesildi: %s (oyuncu %d)", s.name, s.slot)
 
     def remove(self, s: Session) -> None:
@@ -344,6 +702,9 @@ class Hub:
         if s.pad:
             s.pad.close()
             s.pad = None
+        if s.wheel:
+            s.wheel.close()
+            s.wheel = None
 
     def _rumble(self, s: Session, large: int, small: int) -> None:
         if self.loop:
@@ -380,6 +741,23 @@ class Hub:
             s.pkts += 1
             s._rate_n += 1
             s.set_state((b & 0xFFFF, lx, ly, rx, ry, lt, rt))
+        elif t == 4 and len(data) >= WHEEL.size:
+            _, flags, seq, steer, gas, brake, clutch, hb, btn, gear, gmode, _r = WHEEL.unpack_from(data)
+            if s.last_seq is not None:
+                d = (seq - s.last_seq) & 0xFFFF
+                if d == 0 or d >= 0x8000:
+                    return
+                s._exp += d
+                s._got += 1
+            s.last_seq = seq
+            s.last_rx = time.monotonic()
+            s.pkts += 1
+            s._rate_n += 1
+            if s.wheel is None:
+                s.enter_mode("wheel")
+            st = (steer, gas, brake, clutch, hb, btn, gear, gmode, flags)
+            if st != s.wheel.state:
+                s.wheel.set_state(st)
         elif t == 2 and len(data) >= 12:  # ping -> pong (aynen geri gönder)
             link.send_bin(b"\x03" + bytes(data[1:12]))
 
@@ -399,6 +777,11 @@ class Hub:
                 pass
         elif t == "bye" and s:
             s.set_state(NEUTRAL)
+            if s.wheel:
+                s.wheel.neutral()
+        elif s and t == "mode":
+            s.last_seq = None
+            s.enter_mode("wheel" if m.get("m") == "wheel" else "pad")
         elif s and t in ("m", "mb", "ms"):
             MOUSE.handle(m)
         elif s and t == "packreq":
@@ -412,6 +795,8 @@ class Hub:
             for s in list(self.sessions.values()):
                 if s.state != NEUTRAL and now - s.last_rx > FAILSAFE_S:
                     s.set_state(NEUTRAL)
+                if s.wheel and now - s.last_rx > FAILSAFE_S and (s.wheel.state[:6] != (0, 0, 0, 0, 0, 0)):
+                    s.wheel.neutral()
                 if now - s._rate_t >= 1.0:
                     s.rate = s._rate_n / (now - s._rate_t)
                     s._rate_n, s._rate_t = 0, now
@@ -423,6 +808,8 @@ class Hub:
 
     def rebuild_pads(self) -> None:
         for s in self.sessions.values():
+            if s.wheel and s.wheel.backend == "vjoy":
+                continue
             if s.pad:
                 s.pad.close()
             s.pad = VirtualPad(self.cfg["pad_type"], lambda l, r, s=s: self._rumble(s, l, r))
@@ -884,7 +1271,27 @@ class App:
         return {"t": "state", "v": VERSION, "ip": self.ip, "port": PORT, "code": self.cfg["code"], "pad_type": self.cfg["pad_type"],
                 "web_url": self.cfg["web_url"], "pair_url": self.web_url(), "lan_url": self.lan_url(),
                 "sig": self.sig.status, "pack": PACK.status, "mouse_ev": getattr(MOUSE, "count", 0), "vg_ok": vg is not None, "vg_err": VG_ERR, "rtc_err": RTC_ERR,
+                "vjoy": self.vjoy_state(), "wheel_backend": self.cfg.get("wheel_backend", "auto"),
                 "sessions": sorted((s.info() for s in self.hub.sessions.values()), key=lambda x: x["slot"])}
+
+    def vjoy_state(self) -> dict:
+        now = time.monotonic()
+        if now - getattr(self, "_vj_t", 0) > 3:
+            self._vj_t = now
+            try:
+                rep = vjoy().device_report(1) if vjoy().ok else {"ok": False, "why": vjoy().error}
+            except Exception as e:
+                rep = {"ok": False, "why": str(e)}
+            rep["installed"] = vjoy_dir() is not None
+            rep["win"] = os.name == "nt"
+            self._vj = rep
+        r = dict(self._vj)
+        r["msg"] = getattr(self, "vjoy_msg", "")
+        return r
+
+    def _vj_notify(self, msg: str) -> None:
+        self.vjoy_msg = msg
+        self._vj_t = 0
 
     # -- yönlendirmeler
     async def h_env(self, req):
@@ -970,6 +1377,19 @@ class App:
                     s = self.hub.sessions.get(m.get("id"))
                     if s:
                         self.hub.remove(s)
+                elif t == "install_vjoy":
+                    if not getattr(self, "_vj_busy", False):
+                        self._vj_busy = True
+
+                        async def _inst():
+                            try:
+                                await install_vjoy(self._vj_notify)
+                            finally:
+                                self._vj_busy = False
+                        asyncio.ensure_future(_inst())
+                elif t == "wheel_backend" and m.get("v") in ("auto", "x360"):
+                    self.cfg["wheel_backend"] = m["v"]
+                    save_cfg(self.cfg)
                 elif t == "test_rumble":
                     s = self.hub.sessions.get(m.get("id"))
                     if s:

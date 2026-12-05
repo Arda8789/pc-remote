@@ -149,3 +149,24 @@ vercel.json     Vercel ayarları (çıktı klasörü: web)
 `u8 tip=1 · u8 - · u16 sıra · u32 tuşlar · i16 lx · i16 ly · i16 rx · i16 ry · u8 L2 · u8 R2`
 
 Tuş bitleri: `0 ✕/A · 1 ○/B · 2 □/X · 3 △/Y · 4 L1 · 5 R1 · 6 Share · 7 Options · 8 L3 · 9 R3 · 10 PS · 11-14 ↑↓←→ · 15 Touchpad`
+
+## v7 · Direksiyon Seti modu
+
+Uygulama artık **ana menü** ile açılır: **Gamepad** veya **Direksiyon Seti** seçilir (Klavye ve Touchpad yakında).
+
+### Bilgisayarın direksiyon seti görmesi (vJoy)
+1. PC panelinde **Ayarlar → Direksiyon seti sürücüsü (vJoy) → Kur**'a basın. Windows yönetici izni ister; vJoy indirilir, sessizce kurulur ve cihaz 1 direksiyon için yapılandırılır (5 eksen, 32 düğme).
+2. vJoy yoksa direksiyon modu yine çalışır: Xbox 360 kolu üzerinden (sol çubuk X = direksiyon, RT = gaz, LT = fren, sağ çubuk Y = debriyaj, RB/LB = vites).
+
+### Eksen ve düğmeler (vJoy Device)
+| Eksen | Görev | Düğme | Görev |
+|---|---|---|---|
+| X | Direksiyon | 1 / 2 | Vites yükselt / düşür |
+| Y | Gaz | 3–9 | 1.–7. vites (H kalıbı) |
+| Z | Fren | 10 | Geri vites |
+| X Rot | Debriyaj | 11–14 | P · R · N · D |
+| Y Rot | El freni | 15–27 | El freni, korna, farlar, sol/sağ sinyal, dörtlü, motor, kamera, silecek, hız sabitleyici, menü, ekstra 1–2 |
+
+**Euro Truck Simulator 2:** Seçenekler → Kontroller → *Klavye + Direksiyon* profili → giriş cihazı **vJoy Device**. Direksiyon = X, Gaz = Y, Fren = Z, Debriyaj = X Rot. H kalıbı için *Şanzıman: H-shifter* seçip 3–10 düğmelerini atayın ya da telefonda *Vites → H vitesi oyuna: Sıralı darbe* seçin. Otomatik şanzımanda *Otomatikte vites darbesi* açık kalsın.
+
+**Assetto Corsa (Content Manager):** Ayarlar → Assetto Corsa → Kontroller → *Direksiyon* → cihaz **vJoy Device**; Steering = X, Throttle = Y, Brakes = Z, Clutch = X Rot, Handbrake = Y Rot. *Shifter* bölümünde 1.–7. vites ve geri için 3–10 düğmeleri, *Gear up/down* için 1 / 2. Telefonda dönüş açısını (Direksiyon → Tam dönüş açısı) beğeninize göre ayarlayın.

@@ -13,8 +13,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg?v=6" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png?v=6">
-<link rel="stylesheet" href="style.css?v=64">
-<link rel="stylesheet" href="themes.css?v=64">
+<link rel="stylesheet" href="style.css?v=70">
+<link rel="stylesheet" href="themes.css?v=70">
 <script src="env.js"></script>
 </head>
 <body data-th="tactpad">
@@ -33,14 +33,16 @@
 <!-- Bağlantı kurulumu -->
 <!-- Ana menü: dikey ve yatayda çalışır -->
 <section id="home" hidden>
-  <div class="hm-bg" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i><i class="gr"></i></div>
+  <div class="hm-bg" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i><i class="o4"></i><i class="gr"></i><i class="pt"></i><i class="nz"></i></div>
   <header class="hm-top">
     <div class="hm-brand"><span class="hm-logo"><svg viewBox="0 0 64 64"><use href="#i-pad"/></svg></span><div><b>TACTPAD</b><small>PC Remote</small></div></div>
     <button type="button" class="hm-conn" id="hm-conn"><i></i><span id="hm-conn-t">Bağlanıyor…</span></button>
   </header>
   <main class="hm-grid">
-    <button type="button" class="hm-card hero" id="m-pad">
-      <span class="hm-ill" aria-hidden="true">
+    <button type="button" class="hm-hero hm-pad" id="m-pad">
+      <span class="hm-ring" aria-hidden="true"></span><span class="hm-shine" aria-hidden="true"></span>
+      <span class="hm-last">Son kullanılan</span>
+      <span class="hm-art" aria-hidden="true">
         <svg viewBox="0 0 220 140"><defs>
           <linearGradient id="hg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd8ff"/><stop offset=".55" stop-color="#a98bff"/><stop offset="1" stop-color="#ff8bd8"/></linearGradient>
           <linearGradient id="hg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3160"/><stop offset="1" stop-color="#0d1028"/></linearGradient></defs>
@@ -52,21 +54,35 @@
           <circle cx="176" cy="38" r="4.2" fill="#5ff0d6"/><circle cx="176" cy="58" r="4.2" fill="#8fb0ff"/><circle cx="166" cy="48" r="4.2" fill="#f09ae6"/><circle cx="186" cy="48" r="4.2" fill="#ff7a94"/>
         </svg>
       </span>
-      <span class="hm-tx"><small>Oyun kolu</small><b>Gamepad</b><em>PlayStation ve Xbox düzeni · tüm oyunlar</em></span>
+      <span class="hm-tx"><small>Oyun kolu</small><b>Gamepad</b><em>PlayStation · Xbox düzeni · temalar · touchpad fare</em></span>
       <span class="hm-go">Başla<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
-    <button type="button" class="hm-card soon" data-soon="wheel">
-      <span class="hm-ic"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="24" r="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M5.5 21h13.5M29 21h13.5M24 29v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span>
-      <span class="hm-tx"><b>Direksiyon</b><em>Telefonu eğerek sür</em></span><span class="hm-soon">Yakında</span>
+    <button type="button" class="hm-hero hm-wheel" id="m-wheel">
+      <span class="hm-ring" aria-hidden="true"></span><span class="hm-shine" aria-hidden="true"></span><span class="hm-speed" aria-hidden="true"></span>
+      <span class="hm-new">Yeni</span><span class="hm-last">Son kullanılan</span>
+      <span class="hm-art hm-wart" aria-hidden="true">
+        <svg viewBox="-110 -110 220 220"><defs>
+          <linearGradient id="hw1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset=".5" stop-color="#ff6a3d"/><stop offset="1" stop-color="#ff2a6d"/></linearGradient>
+          <linearGradient id="hw2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2030"/><stop offset="1" stop-color="#120810"/></linearGradient></defs>
+          <path d="M-80 -8C-60 -12 -40 -14 -30 -10L-26 10C-40 14 -62 18 -82 14ZM80 -8C60 -12 40 -14 30 -10L26 10C40 14 62 18 82 14ZM-16 26C-12 46 -10 62 -14 84L14 84C10 62 12 46 16 26Z" fill="url(#hw2)" stroke="url(#hw1)" stroke-width="1.6"/>
+          <circle r="90" fill="none" stroke="url(#hw2)" stroke-width="22"/><circle r="90" fill="none" stroke="url(#hw1)" stroke-width="2.2"/><circle r="101" fill="none" stroke="url(#hw1)" stroke-width="1.2" opacity=".6"/><circle r="79" fill="none" stroke="url(#hw1)" stroke-width="1.2" opacity=".6"/>
+          <rect x="-6" y="-103" width="12" height="24" rx="3" fill="url(#hw1)"/>
+          <circle r="34" fill="url(#hw2)" stroke="url(#hw1)" stroke-width="2"/><path d="M-12 -4h24M-12 4h24" stroke="url(#hw1)" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="hm-tx"><small>Yarış</small><b>Direksiyon Seti</b><em>Eğerek sür · seviyeli pedallar · H vites · ETS2 · Assetto Corsa</em></span>
+      <span class="hm-go">Sür<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
-    <button type="button" class="hm-card soon" data-soon="kbd">
-      <span class="hm-ic"><svg viewBox="0 0 48 48"><rect x="4" y="12" width="40" height="25" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 19h2M17 19h2M23 19h2M29 19h2M35 19h2M11 25h2M17 25h2M23 25h2M29 25h2M35 25h2M15 31h18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span>
-      <span class="hm-tx"><b>Klavye</b><em>Bilgisayara yazı gönder</em></span><span class="hm-soon">Yakında</span>
-    </button>
-    <button type="button" class="hm-card soon" data-soon="tpad">
-      <span class="hm-ic"><svg viewBox="0 0 48 48"><rect x="5" y="8" width="38" height="28" rx="6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M5 30h38M24 30v6" stroke="currentColor" stroke-width="3"/><path d="M27 18l7 10-4 .6 2.2 4.6-2.4 1.1-2.2-4.7-3 2.6z" fill="currentColor"/></svg></span>
-      <span class="hm-tx"><b>Touchpad</b><em>Tam ekran fare yüzeyi</em></span><span class="hm-soon">Yakında</span>
-    </button>
+    <div class="hm-mini">
+      <button type="button" class="hm-card soon" data-soon="kbd">
+        <span class="hm-ic"><svg viewBox="0 0 48 48"><rect x="4" y="12" width="40" height="25" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 19h2M17 19h2M23 19h2M29 19h2M35 19h2M11 25h2M17 25h2M23 25h2M29 25h2M35 25h2M15 31h18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span>
+        <span class="hm-tx"><b>Klavye</b><em>Bilgisayara yazı gönder</em></span><span class="hm-soon">Yakında</span>
+      </button>
+      <button type="button" class="hm-card soon" data-soon="tpad">
+        <span class="hm-ic"><svg viewBox="0 0 48 48"><rect x="5" y="8" width="38" height="28" rx="6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M5 30h38M24 30v6" stroke="currentColor" stroke-width="3"/><path d="M27 18l7 10-4 .6 2.2 4.6-2.4 1.1-2.2-4.7-3 2.6z" fill="currentColor"/></svg></span>
+        <span class="hm-tx"><b>Touchpad</b><em>Tam ekran fare yüzeyi</em></span><span class="hm-soon">Yakında</span>
+      </button>
+    </div>
   </main>
   <footer class="hm-foot"><span>TactPad v<span id="hm-ver"></span></span><button type="button" id="hm-code">Bağlantı kodu <b id="hm-code-t">—</b> · Değiştir</button></footer>
 </section>
@@ -127,6 +143,49 @@
         <div class="ctl round fb" data-ctl="btn" data-bit="A" data-slide="face" id="b-A"><span data-lbl="A"></span></div>
       </div>
     </div>
+    <!-- Direksiyon seti arayüzü -->
+    <div id="wheelui" aria-label="Direksiyon seti">
+      <div class="wh-top">
+        <button type="button" class="wh-ib wh-menu" id="wh-menu" aria-label="Ayarlar"><i class="wh-dot"></i><span id="wh-st">—</span><svg viewBox="0 0 24 24"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 000-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 00-1.7-1L15 3h-4l-.4 2.8a7.3 7.3 0 00-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 000 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 001.7 1L11 21h4l.4-2.8a7.3 7.3 0 001.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7z"/></svg></button>
+        <button type="button" class="wh-ib" id="wh-center" aria-label="Direksiyonu ortala"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Ortala</span></button>
+        <div class="wh-dash"><div class="wh-gear"><b id="wh-gear">N</b><small id="wh-gmode">MANUEL</small></div><div class="wh-meter"><i id="wh-sbar"></i><span id="wh-sdeg">0°</span></div></div>
+        <div class="wh-acts" id="wh-acts"></div>
+      </div>
+      <div class="wh-body" id="wh-body">
+        <div class="wh-ped" data-ped="clutch" id="wp-clutch"><span class="wp-grip"></span><i class="wp-fill"></i><b class="wp-pct">0</b><em>DEBRİYAJ</em></div>
+        <div class="wh-shift" id="wh-shift"></div>
+        <div class="wh-wheelbox" id="wh-wheelbox">
+          <div class="wh-wheel" id="wh-wheel">
+            <div class="wh-rot" id="wh-rot">
+              <svg viewBox="-110 -110 220 220" aria-hidden="true">
+                <defs>
+                  <linearGradient id="whRim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--wh-rim1,#3a3d48)"/><stop offset=".5" style="stop-color:var(--wh-rim2,#16171d)"/><stop offset="1" style="stop-color:var(--wh-rim3,#0a0b0e)"/></linearGradient>
+                  <linearGradient id="whSpoke" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--wh-sp1,#5a5f6e)"/><stop offset="1" style="stop-color:var(--wh-sp2,#1c1e25)"/></linearGradient>
+                  <radialGradient id="whGlow" cx=".5" cy=".5" r=".5"><stop offset=".78" stop-color="#000" stop-opacity="0"/><stop offset=".9" style="stop-color:var(--acc)" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+                </defs>
+                <circle r="108" fill="url(#whGlow)" class="wh-glow"/>
+                <path class="wh-sp" d="M-80 -8C-60 -12 -40 -14 -30 -10L-26 10C-40 14 -62 18 -82 14Z" fill="url(#whSpoke)"/>
+                <path class="wh-sp" d="M80 -8C60 -12 40 -14 30 -10L26 10C40 14 62 18 82 14Z" fill="url(#whSpoke)"/>
+                <path class="wh-sp" d="M-16 26C-12 46 -10 62 -14 84L14 84C10 62 12 46 16 26Z" fill="url(#whSpoke)"/>
+                <circle r="92" fill="none" stroke="url(#whRim)" stroke-width="22"/>
+                <circle r="92" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="22" stroke-dasharray="1.2 3.2"/>
+                <circle r="101.5" fill="none" style="stroke:var(--acc)" stroke-opacity=".55" stroke-width="1.2" stroke-dasharray="3 3"/>
+                <circle r="82.5" fill="none" style="stroke:var(--acc)" stroke-opacity=".55" stroke-width="1.2" stroke-dasharray="3 3"/>
+                <path d="M-62 -70A92 92 0 0 1 62 -70" fill="none" stroke="#fff" stroke-opacity=".10" stroke-width="8" stroke-linecap="round"/>
+                <rect x="-6" y="-104" width="12" height="24" rx="3" style="fill:var(--acc)" class="wh-mark"/>
+                <circle r="36" style="fill:var(--wh-hub,#15161c)" stroke="#fff" stroke-opacity=".12" stroke-width="2"/>
+                <circle r="30" fill="none" style="stroke:var(--acc)" stroke-opacity=".5" stroke-width="1.2"/>
+              </svg>
+              <i class="wh-logo" id="wh-logo"></i>
+            </div>
+            <div class="wh-hint" id="wh-hint"></div>
+          </div>
+        </div>
+        <div class="wh-ped" data-ped="brake" id="wp-brake"><span class="wp-grip"></span><i class="wp-fill"></i><b class="wp-pct">0</b><em>FREN</em></div>
+        <div class="wh-ped wh-gas" data-ped="gas" id="wp-gas"><span class="wp-grip"></span><i class="wp-fill"></i><b class="wp-pct">0</b><em>GAZ</em></div>
+      </div>
+      <div class="wh-perm" id="wh-perm" hidden><div><b>Hareket sensörü izni</b><p>Telefonu eğerek sürmek için izin gerekiyor.</p><button type="button" class="btn-primary" id="wh-perm-btn">İzin ver</button><button type="button" class="btn-ghost" id="wh-perm-touch">Dokunmatik direksiyon kullan</button></div></div>
+    </div>
     <div id="toast" hidden></div>
   </section>
 
@@ -145,10 +204,14 @@
       <div class="st-logo"><svg viewBox="0 0 64 64"><use href="#i-pad"/></svg><div><b>TactPad</b><small>PC Remote</small></div></div>
       <button data-tab="conn" class="on"><svg viewBox="0 0 24 24"><use href="#i-wifi"/></svg><span>Bağlantı</span></button>
       <button data-tab="theme"><svg viewBox="0 0 24 24"><use href="#i-palette"/></svg><span>Temalar</span></button>
-      <button data-tab="layout"><svg viewBox="0 0 24 24"><use href="#i-grid"/></svg><span>Tuş düzeni</span></button>
-      <button data-tab="touch"><svg viewBox="0 0 24 24"><use href="#i-touch"/></svg><span>Touchpad</span></button>
-      <button data-tab="stick"><svg viewBox="0 0 24 24"><use href="#i-stick"/></svg><span>Analog</span></button>
-      <button data-tab="haptic"><svg viewBox="0 0 24 24"><use href="#i-vib"/></svg><span>Titreşim</span></button>
+      <button data-tab="wsteer" class="wonly"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.6 11h6M14.4 11h6M12 14.6v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Direksiyon</span></button>
+      <button data-tab="wped" class="wonly"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="6" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="6" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 13h3M5.5 15h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Pedallar</span></button>
+      <button data-tab="wgear" class="wonly"><svg viewBox="0 0 24 24"><path d="M6 4v16M12 4v16M18 4v8M6 12h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="6" cy="4" r="1.8" fill="currentColor"/><circle cx="18" cy="12" r="1.8" fill="currentColor"/></svg><span>Vites</span></button>
+      <button data-tab="wbtn" class="wonly"><svg viewBox="0 0 24 24"><use href="#i-grid"/></svg><span>Tuşlar</span></button>
+      <button data-tab="layout" class="ponly"><svg viewBox="0 0 24 24"><use href="#i-grid"/></svg><span>Tuş düzeni</span></button>
+      <button data-tab="touch" class="ponly"><svg viewBox="0 0 24 24"><use href="#i-touch"/></svg><span>Touchpad</span></button>
+      <button data-tab="stick" class="ponly"><svg viewBox="0 0 24 24"><use href="#i-stick"/></svg><span>Analog</span></button>
+      <button data-tab="haptic" class="ponly"><svg viewBox="0 0 24 24"><use href="#i-vib"/></svg><span>Titreşim</span></button>
       <button data-tab="perf"><svg viewBox="0 0 24 24"><use href="#i-bolt"/></svg><span>Performans</span></button>
       <span class="sp"></span>
       <div class="st-acts"><button id="st-home" class="home-btn" aria-label="Ana menü" title="Ana menü"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
@@ -205,7 +268,7 @@
       </div>
 
       <!-- Tuş düzeni -->
-      <div class="pane" data-pane="layout">
+      <div class="pane ponly" data-pane="layout">
         <header><h2>Tuş düzeni</h2><p>Tuşları sürükleyip boyutlandırın, düzenlerinizi 3 slota kaydedin</p></header>
         <div class="actions big">
           <button type="button" id="a-edit" class="btn-primary"><svg viewBox="0 0 24 24"><use href="#i-move"/></svg>Düzeni düzenle</button>
@@ -216,7 +279,7 @@
       </div>
 
       <!-- Touchpad -->
-      <div class="pane" data-pane="touch">
+      <div class="pane ponly" data-pane="touch">
         <header><h2>Touchpad</h2><p>Bu yüzeyi veya koldaki touchpad'i bilgisayarın faresi olarak kullanın</p></header>
         <div class="tps" id="tp-surf">
           <div class="tps-in"><b class="tp-brand">TactPad</b><em>Touchpad</em><small class="tps-st" id="tps-st">Bilgisayara bağlanınca çalışır</small></div>
@@ -238,7 +301,7 @@
       </div>
 
       <!-- Analog -->
-      <div class="pane" data-pane="stick">
+      <div class="pane ponly" data-pane="stick">
         <header><h2>Analog</h2><p>Çubukların hissi ve tepkisi</p></header>
         <div class="group">
           <div class="row"><div class="rl"><b>Analog konumu</b><small>Serbest: parmağı koyduğunuz yerde açılır</small></div>
@@ -250,7 +313,7 @@
       </div>
 
       <!-- Titreşim -->
-      <div class="pane" data-pane="haptic">
+      <div class="pane ponly" data-pane="haptic">
         <header><h2>Titreşim</h2><p>Oyundan gelen titreşimi hissedin</p></header>
         <div class="hap-status" id="hap-status"></div>
         <div class="group">
@@ -266,6 +329,74 @@
       </div>
 
       <!-- Performans -->
+
+      <!-- Direksiyon: direksiyon -->
+      <div class="pane wonly" data-pane="wsteer">
+        <header><h2>Direksiyon</h2><p>Direksiyonu nasıl çevireceğinizi ve hassasiyetini ayarlayın</p></header>
+        <div class="group">
+          <div class="row"><div class="rl"><b>Kontrol yöntemi</b><small>Eğme: telefonu direksiyon gibi çevirin · Dokunmatik: ekrandaki direksiyonu parmakla çevirin</small></div><div class="wseg" data-w="steer"><button data-v="tilt">Eğme</button><button data-v="touch">Dokunmatik</button></div></div>
+          <div class="row"><div class="rl"><b>Tam dönüş açısı <span class="val" data-wv="tiltLock"></span></b><small>Telefonu bu kadar eğince direksiyon sonuna kadar döner. 45 dereceyi geçmeyin: telefon dikey moda dönebilir.</small></div><input type="range" data-w="tiltLock" min="15" max="80" step="1"></div>
+          <div class="row"><div class="rl"><b>Dokunmatik dönüş aralığı <span class="val" data-wv="touchRange"></span></b><small>Parmakla toplam kaç derece çevirince direksiyon bir uçtan diğerine gider</small></div><input type="range" data-w="touchRange" min="180" max="900" step="30"></div>
+          <div class="row"><div class="rl"><b>Merkeze dönüş</b><small>Dokunmatikte parmağınızı kaldırınca direksiyon ortalanır</small></div><div class="wseg" data-w="center"><button data-v="off">Kapalı</button><button data-v="slow">Yavaş</button><button data-v="normal">Normal</button><button data-v="fast">Hızlı</button></div></div>
+          <div class="row"><div class="rl"><b>Ölü bölge <span class="val" data-wv="dz"></span></b><small>Ortadaki küçük titremeleri yok sayar</small></div><input type="range" data-w="dz" min="0" max="15" step="1"></div>
+          <div class="row"><div class="rl"><b>Orta hassasiyeti <span class="val" data-wv="lin"></span></b><small>%100 doğrusal; yükseldikçe ortada daha hassas, uçlarda daha hızlı</small></div><input type="range" data-w="lin" min="100" max="250" step="10"></div>
+          <div class="row"><div class="rl"><b>Yumuşatma <span class="val" data-wv="smooth"></span></b><small>Eğmede el titremesini süzer. Düşük = daha çevik</small></div><input type="range" data-w="smooth" min="0" max="85" step="5"></div>
+          <div class="row"><div class="rl"><b>Yönü ters çevir</b><small>Direksiyon ters dönüyorsa açın</small></div><input type="checkbox" class="sw" data-w="inv"></div>
+          <div class="row"><div class="rl"><b>Ekrandaki dönüş <span class="val" data-wv="disp"></span></b><small>Ekrandaki direksiyonun görsel dönüşü (oyuna etkisi yok)</small></div><input type="range" data-w="disp" min="90" max="900" step="30"></div>
+        </div>
+        <div class="group">
+          <div class="row"><div class="rl"><b>Direksiyon logosu</b><small>Ortadaki göbekte görünen logo</small></div><div class="wseg" data-w="logo"><button data-v="theme">Tema</button><button data-v="tactpad">TactPad</button><button data-v="custom">Kendi</button><button data-v="none">Yok</button></div></div>
+          <div class="row wlogo-row"><div class="rl"><b>Kendi logonuz</b><small>PNG/JPG/SVG · kare ve şeffaf arka plan en iyisi</small></div><div class="wlogo"><i class="wlogo-prev" id="wlogo-prev"></i><label class="btn-ghost">Seç<input type="file" accept="image/*" id="wlogo-file" hidden></label></div></div>
+        </div>
+      </div>
+
+      <!-- Direksiyon: pedallar -->
+      <div class="pane wonly" data-pane="wped">
+        <header><h2>Pedallar</h2><p>Seviyeli pedalda parmağınızın yüksekliği basış miktarıdır: alttan yukarı kaydırdıkça artar</p></header>
+        <div class="group">
+          <div class="row"><div class="rl"><b>Gaz pedalı</b><small>Seviyeli: parmak yüksekliği kadar · Basılı: dokununca tam</small></div><div class="wseg" data-w="gasMode"><button data-v="analog">Seviyeli</button><button data-v="digital">Basılı</button></div></div>
+          <div class="row"><div class="rl"><b>Gaz eğrisi</b><small>Yumuşak: ilk kısım daha hassas · Sert: hızlı tepki</small></div><div class="wseg" data-w="gasCurve"><button data-v="soft">Yumuşak</button><button data-v="lin">Doğrusal</button><button data-v="hard">Sert</button></div></div>
+          <div class="row"><div class="rl"><b>Fren pedalı</b><small></small></div><div class="wseg" data-w="brakeMode"><button data-v="analog">Seviyeli</button><button data-v="digital">Basılı</button></div></div>
+          <div class="row"><div class="rl"><b>Fren eğrisi</b><small>Yumuşak eğri, kilitlenmeden hassas frenleme sağlar</small></div><div class="wseg" data-w="brakeCurve"><button data-v="soft">Yumuşak</button><button data-v="lin">Doğrusal</button><button data-v="hard">Sert</button></div></div>
+          <div class="row"><div class="rl"><b>Debriyaj pedalı</b><small>Yalnızca manuel viteste görünür</small></div><div class="wseg" data-w="clutchMode"><button data-v="analog">Seviyeli</button><button data-v="digital">Basılı</button></div></div>
+        </div>
+        <div class="group">
+          <div class="row"><div class="rl"><b>Seviye okuma</b><small>Mutlak: dokunduğunuz yükseklik · Göreceli: dokunduğunuz yer 0, yukarı kaydırdıkça artar</small></div><div class="wseg" data-w="pedIn"><button data-v="abs">Mutlak</button><button data-v="rel">Göreceli</button></div></div>
+          <div class="row"><div class="rl"><b>Alt ölü bölge <span class="val" data-wv="pedLo"></span></b><small>Pedalın en altındaki bu kısım 0 sayılır (yanlışlıkla basmayı önler)</small></div><input type="range" data-w="pedLo" min="0" max="25" step="1"></div>
+          <div class="row"><div class="rl"><b>Üst doygunluk <span class="val" data-wv="pedHi"></span></b><small>Pedalın en üstündeki bu kısım %100 sayılır</small></div><input type="range" data-w="pedHi" min="0" max="25" step="1"></div>
+          <div class="row"><div class="rl"><b>Basılı pedal geçişi <span class="val" data-wv="pedRamp"></span></b><small>Basılı modda pedalın 0 → %100 çıkma süresi (yumuşak kalkış)</small></div><input type="range" data-w="pedRamp" min="0" max="400" step="20"></div>
+        </div>
+      </div>
+
+      <!-- Direksiyon: vites -->
+      <div class="pane wonly" data-pane="wgear">
+        <header><h2>Vites</h2><p>Şanzıman türü, vites kolu ve oyuna nasıl iletileceği</p></header>
+        <div class="group">
+          <div class="row"><div class="rl"><b>Şanzıman</b><small>Otomatikte P R N D seçilir, debriyaj gizlenir</small></div><div class="wseg" data-w="gearbox"><button data-v="manual">Manuel</button><button data-v="auto">Otomatik</button></div></div>
+          <div class="row"><div class="rl"><b>Vites değiştirme</b><small>Sıralı: + / − düğmeleri · H kalıbı: parmakla sürüklenen vites kolu</small></div><div class="wseg" data-w="shift"><button data-v="seq">Sıralı + / −</button><button data-v="h">H kalıbı</button></div></div>
+          <div class="row"><div class="rl"><b>Vites sayısı</b><small>İleri vites sayısı (geri vites ayrıca vardır)</small></div><div class="wseg" data-w="gears"><button data-v="5">5</button><button data-v="6">6</button><button data-v="7">7</button></div></div>
+          <div class="row"><div class="rl"><b>Debriyaj pedalı</b><small>Manuel viteste debriyajı göster</small></div><input type="checkbox" class="sw" data-w="clutch"></div>
+        </div>
+        <div class="group">
+          <div class="row"><div class="rl"><b>H vitesi oyuna</b><small>Vites düğmeleri: oyunda "H-shifter" ayarlıysa · Sıralı darbe: oyun yalnızca vites yükselt/düşür biliyorsa</small></div><div class="wseg" data-w="hOut"><button data-v="buttons">Vites düğmeleri</button><button data-v="seq">Sıralı darbe</button></div></div>
+          <div class="row"><div class="rl"><b>Otomatikte vites darbesi</b><small>P→R→N→D geçişlerini oyuna vites yükselt/düşür olarak da gönder (ETS2 için önerilir)</small></div><input type="checkbox" class="sw" data-w="autoPulse"></div>
+          <div class="row"><div class="rl"><b>Vites titreşimi</b><small>Vites değişince kısa titreşim (Android)</small></div><input type="checkbox" class="sw" data-w="gearHap"></div>
+        </div>
+        <div class="tip-card"><b>Oyunda bağlama</b><p>Bilgisayar direksiyonu <b>vJoy Device</b> olarak görür. Eksenler: <b>X</b> direksiyon, <b>Y</b> gaz, <b>Z</b> fren, <b>X Rot</b> debriyaj, <b>Y Rot</b> el freni. Düğmeler: <b>1</b> vites yükselt, <b>2</b> vites düşür, <b>3–9</b> 1.–7. vites, <b>10</b> geri, <b>11–14</b> P R N D, <b>15</b> el freni, <b>16</b> korna, <b>17</b> farlar, <b>18–19</b> sinyaller, <b>20</b> dörtlü, <b>21</b> motor, <b>22</b> kamera, <b>23</b> silecek, <b>24</b> hız sabitleyici, <b>25</b> menü, <b>26–27</b> ekstra.</p></div>
+      </div>
+
+      <!-- Direksiyon: tuşlar ve görünüm -->
+      <div class="pane wonly" data-pane="wbtn">
+        <header><h2>Tuşlar ve görünüm</h2><p>Üst çubuktaki tuşları ve boyutları seçin</p></header>
+        <div class="group"><div class="acts-pick" id="acts-pick"></div></div>
+        <div class="group">
+          <div class="row"><div class="rl"><b>Direksiyon boyutu <span class="val" data-wv="szWheel"></span></b><small></small></div><input type="range" data-w="szWheel" min="70" max="125" step="5"></div>
+          <div class="row"><div class="rl"><b>Pedal boyutu <span class="val" data-wv="szPed"></span></b><small></small></div><input type="range" data-w="szPed" min="70" max="130" step="5"></div>
+          <div class="row"><div class="rl"><b>Vites alanı boyutu <span class="val" data-wv="szShift"></span></b><small></small></div><input type="range" data-w="szShift" min="70" max="130" step="5"></div>
+          <div class="row"><div class="rl"><b>Tuş boyutu <span class="val" data-wv="szBtn"></span></b><small>Üst çubuktaki tuşlar</small></div><input type="range" data-w="szBtn" min="80" max="130" step="5"></div>
+          <div class="row"><div class="rl"><b>Pedalları sola al</b><small>Gaz ve fren solda, vites ve debriyaj sağda</small></div><input type="checkbox" class="sw" data-w="swap"></div>
+        </div>
+      </div>
       <div class="pane" data-pane="perf">
         <header><h2>Performans</h2><p>Gecikmeyi en aza indirin</p></header>
         <div class="group">
@@ -309,7 +440,8 @@
 </svg>
 
 <script src="qrcode.js"></script>
-<script src="themes.js?v=64"></script>
-<script src="app.js?v=64"></script>
+<script src="themes.js?v=70"></script>
+<script src="app.js?v=70"></script>
+<script src="wheel.js?v=70"></script>
 </body>
 </html>
