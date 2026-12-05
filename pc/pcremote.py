@@ -55,7 +55,7 @@ def new_code() -> str:
 DEFAULTS = {
     "code": None,
     "pad_type": "x360",                       # x360 | ds4
-    "web_url": "https://pc-remote.vercel.app",
+    "web_url": "https://pc-remote-two.vercel.app",
     "sig_url": "wss://0.peerjs.com/peerjs",
     "sig_key": "peerjs",
     "open_panel": True,
@@ -69,6 +69,8 @@ def load_cfg() -> dict:
             cfg.update(json.loads(CFG_PATH.read_text("utf-8")))
         except Exception:
             log.warning("config.json okunamadı, varsayılanlar kullanılıyor")
+    if cfg.get("web_url") in ("https://pc-remote.vercel.app", "", None):
+        cfg["web_url"] = DEFAULTS["web_url"]
     if not cfg.get("code"):
         cfg["code"] = new_code()
     if os.environ.get("PCR_SIG"):

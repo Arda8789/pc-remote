@@ -1,6 +1,8 @@
 # 🎮 PC Remote
 
-Telefonunu bilgisayarın için **düşük gecikmeli bir oyun koluna** çevirir. Windows telefonu
+Telefonunu bilgisayarın için **düşük gecikmeli bir oyun koluna** çevirir.
+
+**Site:** https://pc-remote-two.vercel.app Windows telefonu
 gerçek bir **Xbox 360** ya da **DualShock 4 (PS4)** kolu olarak görür, yani kol destekleyen her oyunda
 (EA FC / FIFA, Rocket League, yarış oyunları, emülatörler…) çalışır.
 
@@ -42,7 +44,7 @@ Sonraki açılışlarda `baslat.bat` doğrudan uygulamayı açar (birkaç saniye
 ### 2. Telefon (iPhone)
 
 1. Telefon ile bilgisayar **aynı Wi-Fi ağında** olsun (mümkünse 5 GHz).
-2. Paneldeki QR kodu iPhone kamerasıyla okutun **veya** Vercel adresini açıp kodu girin.
+2. Paneldeki QR kodu iPhone kamerasıyla okutun **veya** https://pc-remote-two.vercel.app adresini açıp kodu girin.
 3. Safari'de **Paylaş → Ana Ekrana Ekle** deyin. Bundan sonra uygulamayı **ana ekrandaki ikondan** açın:
    tam ekran açılır, adres çubuğu olmaz ve kod hatırlanır.
 4. Telefonu **yatay** çevirin. Üstteki yeşil nokta ve "x ms" bağlantının hazır olduğunu gösterir.
