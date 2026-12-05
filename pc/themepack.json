@@ -66,5 +66,20 @@
     "file": "spidermask.svg",
     "url": "https://www.svgrepo.com/show/155519/spiderman.svg",
     "source": "https://www.svgrepo.com/svg/155519/spiderman"
+  },
+  "bjkeagle": {
+    "file": "bjkeagle.svg",
+    "url": "https://www.svgrepo.com/show/320712/eagle-emblem.svg",
+    "source": "https://www.svgrepo.com/svg/320712/eagle-emblem"
+  },
+  "eaglefly": {
+    "file": "eaglefly.svg",
+    "url": "https://www.svgrepo.com/show/130843/eagle-silhouette-in-flight.svg",
+    "source": "https://www.svgrepo.com/svg/130843/eagle-silhouette-in-flight"
+  },
+  "gslion": {
+    "file": "gslion.svg",
+    "url": "https://www.svgrepo.com/show/321063/lion.svg",
+    "source": "https://www.svgrepo.com/svg/321063/lion"
   }
 }

@@ -13,8 +13,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg?v=6" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png?v=6">
-<link rel="stylesheet" href="style.css?v=61">
-<link rel="stylesheet" href="themes.css?v=61">
+<link rel="stylesheet" href="style.css?v=62">
+<link rel="stylesheet" href="themes.css?v=62">
 <script src="env.js"></script>
 </head>
 <body data-th="tactpad">
@@ -176,7 +176,11 @@
 
       <!-- Touchpad -->
       <div class="pane" data-pane="touch">
-        <header><h2>Touchpad</h2><p>Koldaki touchpad bilgisayarın faresi olarak çalışır</p></header>
+        <header><h2>Touchpad</h2><p>Bu yüzeyi veya koldaki touchpad'i bilgisayarın faresi olarak kullanın</p></header>
+        <div class="tps" id="tp-surf">
+          <div class="tps-in"><b class="tp-brand">TactPad</b><em>Touchpad</em><small class="tps-st" id="tps-st">Bilgisayara bağlanınca çalışır</small></div>
+          <div class="tps-btns"><button type="button" data-mb="l">Sol tık</button><button type="button" data-mb="m">Orta</button><button type="button" data-mb="r">Sağ tık</button></div>
+        </div>
         <div class="group">
           <div class="row"><div class="rl"><b>Touchpad modu</b><small>Fare: imleci yönetir · Kol tuşu: oyunlarda touchpad tuşu olarak basılır</small></div>
             <div class="seg" data-opt="tp"><button data-v="mouse">Fare</button><button data-v="button">Kol tuşu</button></div></div>
@@ -264,7 +268,7 @@
 </svg>
 
 <script src="qrcode.js"></script>
-<script src="themes.js?v=61"></script>
-<script src="app.js?v=61"></script>
+<script src="themes.js?v=62"></script>
+<script src="app.js?v=62"></script>
 </body>
 </html>

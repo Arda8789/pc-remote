@@ -2,23 +2,23 @@
  "spider": {
   "css": "spider.css",
   "files": [
-   "10695b45d7.svg",
-   "11223fefef.svg",
-   "18ee881e77.svg",
-   "3e10bd7c2e.svg",
-   "5c83685ad6.svg",
-   "8adb1194f4.svg",
-   "8d6f28faaa.svg",
-   "a1cd14b0b0.svg",
-   "f283f85b58.svg",
-   "fde2c2991b.svg"
+   "0c4649d89f.svg",
+   "0ebb916ad4.svg",
+   "1977398398.svg",
+   "2f3b4382f7.svg",
+   "8901030cc9.svg",
+   "ae046034bb.svg",
+   "b0e5e58519.svg",
+   "b1a7148543.svg",
+   "b7bec71a2a.svg",
+   "bf7b53ade5.svg",
+   "c36997f1b7.svg",
+   "c4c48bc40e.svg",
+   "d2ceafe411.svg"
   ],
-  "bytes": 12599,
-  "v": "36cbe0edac",
-  "pack": [
-   "spider",
-   "spidermask"
-  ]
+  "bytes": 46191,
+  "v": "b6393f3ed3",
+  "pack": []
  },
  "iron": {
   "css": "iron.css",
@@ -68,18 +68,16 @@
    "676cbb0b49.svg",
    "7d6939ff5d.svg",
    "85d2954f0b.svg",
+   "861a0a274a.svg",
    "940848bbf5.svg",
    "cabb92e324.svg",
    "d2ceafe411.svg",
    "efecf4ea64.svg",
-   "f7210d2a75.svg",
-   "fa7f746f66.svg"
+   "f7210d2a75.svg"
   ],
-  "bytes": 19288,
-  "v": "223d1dc236",
-  "pack": [
-   "thorhammer"
-  ]
+  "bytes": 25169,
+  "v": "20475061bb",
+  "pack": []
  },
  "batman": {
   "css": "batman.css",
@@ -103,8 +101,8 @@
    "e258505f2b.svg",
    "ec2ef24203.svg"
   ],
-  "bytes": 10530,
-  "v": "856ec1b245",
+  "bytes": 11067,
+  "v": "dd03e29dbb",
   "pack": [
    "barbie"
   ]
@@ -112,13 +110,14 @@
  "bjk": {
   "css": "bjk.css",
   "files": [
-   "18a3de3868.svg",
-   "846941db4c.svg"
+   "18a3de3868.svg"
   ],
-  "bytes": 6459,
-  "v": "5b7a2dc70e",
+  "bytes": 4956,
+  "v": "c3298ff2f3",
   "pack": [
-   "bjk"
+   "bjk",
+   "bjkeagle",
+   "eaglefly"
   ]
  },
  "fb": {
@@ -136,14 +135,17 @@
  "gs": {
   "css": "gs.css",
   "files": [
-   "6512a31d1e.svg",
-   "afe2746dd4.svg",
+   "01fad58b4c.svg",
+   "50ed04a318.svg",
+   "6e0bf5290f.svg",
+   "a4301bff86.svg",
    "f283f85b58.svg"
   ],
-  "bytes": 5587,
-  "v": "b542c98916",
+  "bytes": 10691,
+  "v": "69aac90082",
   "pack": [
-   "gs"
+   "gs",
+   "gslion"
   ]
  },
  "mercedes": {
@@ -164,10 +166,11 @@
   "css": "bmw.css",
   "files": [
    "04d7728ca2.svg",
-   "5327bf7d36.svg"
+   "5327bf7d36.svg",
+   "8545977cc0.svg"
   ],
-  "bytes": 5941,
-  "v": "2a29fffdc1",
+  "bytes": 13226,
+  "v": "1e6e3a27a4",
   "pack": [
    "bmw"
   ]

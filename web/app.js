@@ -6,7 +6,7 @@
  */
 'use strict';
 (() => {
-const VERSION = '6.1.0';
+const VERSION = '6.2.0';
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
 const qs = new URLSearchParams(location.search);
@@ -429,7 +429,7 @@ pad.addEventListener('pointerdown', (e) => {
   let kind = el.dataset.ctl;
   if (kind === 'btn' && el.dataset.bit === 'TOUCH' && cfg.tp === 'mouse') kind = 'tpad';
   const rec = { kind, el, bits: [] };
-  if (kind === 'tpad') { TP.down(e.pointerId, p); el.classList.add('on'); }
+  if (kind === 'tpad') { if (TP.host) { TP.pts.clear(); TP.host = null; } TP.down(e.pointerId, p); el.classList.add('on'); }
   else if (kind === 'btn') setBits(rec, [BIT[el.dataset.bit]]);
   else if (kind === 'dpad') setBits(rec, dpadBits(p));
   else if (kind === 'menu') el.classList.add('on');
@@ -483,24 +483,29 @@ document.addEventListener('gesturestart', (e) => e.preventDefault());
 // =====================================================================
 const TP = {
   pts: new Map(), t0: 0, maxPts: 0, moved: 0, px: 0, py: 0, dots: new Map(),
-  el: () => els.TOUCH,
+  host: null,                                   // null: koldaki touchpad · eleman: ayarlardaki geniş yüzey
+  el() { return this.host || els.TOUCH; },
+  rel(p) {
+    if (this.host) { const r = this.host.getBoundingClientRect(); return [p.cx - r.left, p.cy - r.top]; }
+    const r = rectOf('TOUCH'); return [p.x - r.l, p.y - r.t];
+  },
   send(o) { if (link && link.ready) link.sendText(JSON.stringify(o)); },
   dot(id, p, on) {
     let d = this.dots.get(id);
     if (on && !d) { d = document.createElement('i'); d.className = 'tp-dot'; this.el().appendChild(d); this.dots.set(id, d); }
     if (!d) return;
     if (!on) { d.classList.add('off'); setTimeout(() => d.remove(), 260); this.dots.delete(id); return; }
-    const r = rectOf('TOUCH');
-    d.style.transform = `translate(${p.x - r.l}px,${p.y - r.t}px)`;
+    const [x, y] = this.rel(p);
+    d.style.transform = `translate(${x}px,${y}px)`;
   },
   ripple(p, cls) {
-    const r = rectOf('TOUCH'), d = document.createElement('i');
-    d.className = 'tp-ripple ' + (cls || ''); d.style.left = (p.x - r.l) + 'px'; d.style.top = (p.y - r.t) + 'px';
+    const [x, y] = this.rel(p), d = document.createElement('i');
+    d.className = 'tp-ripple ' + (cls || ''); d.style.left = x + 'px'; d.style.top = y + 'px';
     this.el().appendChild(d); setTimeout(() => d.remove(), 520);
   },
   down(id, p) {
     if (!this.pts.size) { this.t0 = performance.now(); this.maxPts = 0; this.moved = 0; }
-    this.pts.set(id, { x: p.x, y: p.y, lt: performance.now() });
+    this.pts.set(id, { x: p.x, y: p.y, cx: p.cx, cy: p.cy, lt: performance.now() });
     this.maxPts = Math.max(this.maxPts, this.pts.size);
     this.dot(id, p, true);
   },
@@ -508,7 +513,7 @@ const TP = {
     const q = this.pts.get(id); if (!q) return;
     const dx = p.x - q.x, dy = p.y - q.y, now = performance.now();
     const dt = Math.max(1, now - q.lt);
-    q.x = p.x; q.y = p.y; q.lt = now;
+    q.x = p.x; q.y = p.y; q.cx = p.cx; q.cy = p.cy; q.lt = now;
     this.moved += Math.hypot(dx, dy);
     this.dot(id, p, true);
     if (this.pts.size === 1) {
@@ -534,6 +539,37 @@ const TP = {
     }
   },
 };
+
+// Ayarlar → Touchpad: temaya göre giydirilmiş geniş fare yüzeyi (kol touchpad'iyle aynı hareketler ve DPI)
+(() => {
+  const S = $('#tp-surf');
+  if (!S) return;
+  const ids = new Set();
+  // yüzeydeki hareket, koldaki touchpad ile aynı hızda olsun: ekran pikselini sahne birimine çevir
+  const P = (e) => { const a = toStage(e.clientX, e.clientY); return { x: a.x, y: a.y, cx: e.clientX, cy: e.clientY }; };
+  S.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.tps-btns')) return;
+    e.preventDefault();
+    if (TP.host !== S) { for (const [id] of TP.pts) TP.dot(id, null, false); TP.pts.clear(); TP.host = S; }
+    ids.add(e.pointerId); TP.down(e.pointerId, P(e)); S.classList.add('on');
+    try { S.setPointerCapture(e.pointerId); } catch {}
+  }, { passive: false });
+  S.addEventListener('pointermove', (e) => {
+    if (!ids.has(e.pointerId)) return;
+    e.preventDefault();
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
+    TP.move(e.pointerId, P(evs && evs.length ? evs[evs.length - 1] : e));
+  }, { passive: false });
+  const up = (e) => {
+    if (!ids.delete(e.pointerId)) return;
+    TP.up(e.pointerId, e.type === 'pointercancel');
+    if (!ids.size) { S.classList.remove('on'); TP.host = null; }
+  };
+  S.addEventListener('pointerup', up); S.addEventListener('pointercancel', up);
+  for (const t of ['touchstart', 'touchmove', 'gesturestart', 'contextmenu']) S.addEventListener(t, (e) => { if (!e.target.closest('.tps-btns')) e.preventDefault(); }, { passive: false });
+  for (const b of S.querySelectorAll('[data-mb]')) b.addEventListener('click', () => { TP.send({ t: 'mb', b: b.dataset.mb, a: 'click' }); if (cfg.hbtn) Hap.tap(10); });
+})();
+function tpsStatus() { const st = $('#tps-st'); if (st) st.textContent = link && link.ready ? 'Hazır · DPI ' + cfg.dpi : 'Bilgisayara bağlanınca çalışır'; }
 
 // =====================================================================
 // Tema paketi: gerçek logolar / görseller bilgisayardan gelir, telefonda (IndexedDB) saklanır
@@ -1075,7 +1111,7 @@ function refreshSettings() {
   $('#s-err').hidden = !lastErr; $('#s-err').textContent = lastErr;
   $('#s-ver').textContent = VERSION;
   $$('.seg').forEach((sg) => { const v = String(cfg[sg.dataset.opt] === true ? 1 : cfg[sg.dataset.opt] === false ? 0 : cfg[sg.dataset.opt]); sg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); });
-  $('#o-dpi').value = cfg.dpi; $('#o-dpi-v').textContent = cfg.dpi + ' DPI'; $('#o-nat').checked = cfg.nat;
+  $('#o-dpi').value = cfg.dpi; $('#o-dpi-v').textContent = cfg.dpi + ' DPI'; $('#o-nat').checked = cfg.nat; tpsStatus();
   $('#o-dz').value = cfg.dz; $('#o-dz-v').textContent = '%' + cfg.dz;
   $('#o-op').value = cfg.op; $('#o-anim').checked = cfg.anim; $('#o-sweep').checked = !!cfg.sweep;
   $('#o-hgain').value = cfg.hgain; $('#o-hgain-v').textContent = '%' + cfg.hgain;
