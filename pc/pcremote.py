@@ -35,7 +35,7 @@ try:
 except Exception as e:  # pragma: no cover
     RTC_ERR = f"{type(e).__name__}: {e}"
 
-VERSION = "3.0.0"
+VERSION = "4.0.0"
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT.parent / "web"
 CFG_PATH = ROOT / "config.json"
@@ -322,7 +322,7 @@ class Hub:
             s.pad = VirtualPad(self.cfg["pad_type"], lambda l, r, s=s: self._rumble(s, l, r))
         link.session = s
         log.info("Bağlandı: %s (oyuncu %d, %s)", name, s.slot, link.kind)
-        s.send_json({"t": "welcome", "slot": s.slot, "pad": s.pad.kind, "pad_ok": s.pad.ok, "v": VERSION})
+        s.send_json({"t": "welcome", "slot": s.slot, "pad": s.pad.kind, "pad_ok": s.pad.ok, "v": VERSION, "pack": PACK.version})
         return s
 
     def detach(self, link) -> None:
@@ -398,6 +398,10 @@ class Hub:
                 pass
         elif t == "bye" and s:
             s.set_state(NEUTRAL)
+        elif s and t in ("m", "mb", "ms"):
+            MOUSE.handle(m)
+        elif s and t == "packreq":
+            asyncio.ensure_future(PACK.send(link))
 
     async def janitor(self) -> None:
         while True:
@@ -421,6 +425,139 @@ class Hub:
                 s.pad.close()
             s.pad = VirtualPad(self.cfg["pad_type"], lambda l, r, s=s: self._rumble(s, l, r))
             s.send_json({"t": "welcome", "slot": s.slot, "pad": s.pad.kind, "pad_ok": s.pad.ok, "v": VERSION})
+
+# --------------------------------------------------------------------------- Touchpad -> Windows faresi
+
+class Mouse:
+    """Telefondaki touchpad hareketlerini gerçek fare hareketine çevirir (Windows SendInput/mouse_event)."""
+    MOVE, LDOWN, LUP, RDOWN, RUP, MDOWN, MUP, WHEEL, HWHEEL = 0x1, 0x2, 0x4, 0x8, 0x10, 0x20, 0x40, 0x800, 0x1000
+
+    def __init__(self):
+        self.fn = None
+        self.rx = self.ry = 0.0
+        self.sx = self.sy = 0.0
+        if os.name == "nt":
+            try:
+                import ctypes
+                self.fn = ctypes.windll.user32.mouse_event
+            except Exception as e:
+                log.warning("Fare denetimi kullanılamıyor: %s", e)
+
+    def _ev(self, flags, dx=0, dy=0, data=0):
+        if self.fn:
+            self.fn(flags, int(dx), int(dy), int(data) & 0xFFFFFFFF, 0)
+
+    def handle(self, m: dict) -> None:
+        t = m.get("t")
+        self.count = getattr(self, "count", 0) + 1
+        try:
+            if t == "m":                       # göreli hareket (alt piksel birikimli)
+                self.rx += float(m.get("x", 0)); self.ry += float(m.get("y", 0))
+                ix, iy = int(self.rx), int(self.ry)
+                if ix or iy:
+                    self.rx -= ix; self.ry -= iy
+                    self._ev(self.MOVE, ix, iy)
+            elif t == "mb":                    # tuş: l/r/m + click/down/up
+                b = {"l": (self.LDOWN, self.LUP), "r": (self.RDOWN, self.RUP), "m": (self.MDOWN, self.MUP)}.get(m.get("b"), (self.LDOWN, self.LUP))
+                a = m.get("a", "click")
+                if a in ("click", "down"):
+                    self._ev(b[0])
+                if a in ("click", "up"):
+                    self._ev(b[1])
+            elif t == "ms":                    # kaydırma (120 = bir çentik)
+                self.sy += float(m.get("y", 0)); self.sx += float(m.get("x", 0))
+                iy, ix = int(self.sy), int(self.sx)
+                if iy:
+                    self.sy -= iy; self._ev(self.WHEEL, data=iy)
+                if ix:
+                    self.sx -= ix; self._ev(self.HWHEEL, data=ix)
+        except Exception as e:
+            log.debug("fare: %s", e)
+
+
+MOUSE = Mouse()
+
+# --------------------------------------------------------------------------- Tema paketi (gerçek logolar / görseller)
+# Görseller depoda TUTULMAZ: themepack.json yalnızca bağlantıları içerir. Uygulama ilk açılışta
+# indirir, pc/themepack/ klasörüne saklar ve bağlanan telefona aktarır. Yalnızca kişisel kullanım.
+
+import base64
+import hashlib
+
+PACK_UA = "TactPad/3.0 (personal theme pack)"
+
+
+class ThemePack:
+    def __init__(self):
+        self.dir = ROOT / "themepack"
+        self.items: dict[str, tuple[str, bytes]] = {}
+        self.total = 0
+        self.version = ""
+        self.status = "hazırlanıyor"
+        try:
+            self.manifest = json.loads((ROOT / "themepack.json").read_text("utf-8"))
+        except Exception:
+            self.manifest = {}
+        self.total = len(self.manifest)
+
+    @staticmethod
+    def _mime(name: str) -> str:
+        ext = name.rsplit(".", 1)[-1].lower()
+        return {"svg": "image/svg+xml", "png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "webp": "image/webp"}.get(ext, "application/octet-stream")
+
+    async def ensure(self) -> None:
+        self.dir.mkdir(exist_ok=True)
+        missing = [(k, v) for k, v in self.manifest.items() if not (self.dir / v["file"]).exists()]
+        if missing:
+            self.status = f"indiriliyor ({len(missing)})"
+            log.info("Tema paketi indiriliyor: %d görsel", len(missing))
+            async with ClientSession(timeout=ClientTimeout(total=60), headers={"User-Agent": PACK_UA}) as http:
+                for k, v in missing:
+                    for attempt in range(6):
+                        try:
+                            async with http.get(v["url"]) as r:
+                                if r.status == 429:
+                                    await asyncio.sleep(5 + attempt * 5)
+                                    continue
+                                r.raise_for_status()
+                                (self.dir / v["file"]).write_bytes(await r.read())
+                                break
+                        except Exception as e:
+                            if attempt == 5:
+                                log.warning("Tema görseli indirilemedi (%s): %s", k, e)
+                            await asyncio.sleep(2 + attempt * 2)
+                    await asyncio.sleep(0.6)
+        self.load()
+
+    def load(self) -> None:
+        h = hashlib.sha1()
+        self.items = {}
+        for k, v in self.manifest.items():
+            f = self.dir / v["file"]
+            if f.exists():
+                data = f.read_bytes()
+                self.items[k] = (self._mime(v["file"]), data)
+                h.update(k.encode()); h.update(hashlib.sha1(data).digest())
+        self.version = h.hexdigest()[:12] if self.items else ""
+        self.status = f"hazır ({len(self.items)}/{self.total})"
+        if self.items:
+            log.info("Tema paketi hazır: %d/%d görsel", len(self.items), self.total)
+
+    async def send(self, link) -> None:
+        if not self.items:
+            return
+        CH = 48000
+        for k, (mime, data) in self.items.items():
+            b64 = base64.b64encode(data).decode()
+            parts = [b64[i:i + CH] for i in range(0, len(b64), CH)] or [""]
+            for i, part in enumerate(parts):
+                link.send_text(json.dumps({"t": "pack", "k": k, "m": mime, "i": i, "n": len(parts), "d": part}))
+                await asyncio.sleep(0.012)
+        link.send_text(json.dumps({"t": "packdone", "v": self.version}))
+        log.info("Tema paketi telefona gönderildi (%d görsel)", len(self.items))
+
+
+PACK = ThemePack()
 
 # --------------------------------------------------------------------------- Wi-Fi doğrudan (WebSocket)
 
@@ -680,7 +817,7 @@ class App:
     def _panel_state(self) -> dict:
         return {"t": "state", "v": VERSION, "ip": self.ip, "port": PORT, "code": self.cfg["code"], "pad_type": self.cfg["pad_type"],
                 "web_url": self.cfg["web_url"], "pair_url": self.web_url(), "lan_url": self.lan_url(),
-                "sig": self.sig.status, "vg_ok": vg is not None, "vg_err": VG_ERR, "rtc_err": RTC_ERR,
+                "sig": self.sig.status, "pack": PACK.status, "mouse_ev": getattr(MOUSE, "count", 0), "vg_ok": vg is not None, "vg_err": VG_ERR, "rtc_err": RTC_ERR,
                 "sessions": sorted((s.info() for s in self.hub.sessions.values()), key=lambda x: x["slot"])}
 
     # -- yönlendirmeler
@@ -792,7 +929,7 @@ class App:
         await runner.setup()
         await web.TCPSite(runner, "0.0.0.0", PORT).start()
 
-        tasks = [asyncio.ensure_future(self.sig.run()), asyncio.ensure_future(self.hub.janitor())]
+        tasks = [asyncio.ensure_future(self.sig.run()), asyncio.ensure_future(self.hub.janitor()), asyncio.ensure_future(PACK.ensure())]
         panel = f"http://127.0.0.1:{PORT}/panel"
         banner(self, panel)
         if open_panel:

@@ -254,3 +254,43 @@ body.has-logo .tp-em{background-image:var(--custom-logo);filter:none}
 .menu.mid i{background:#ffd34d;box-shadow:0 0 8px #ffd34d}
 .menu.hi i{background:#ff8a3d;box-shadow:0 0 8px #ff8a3d}
 .th-prev .th-em{position:absolute;left:50%;top:52%;width:46px;height:46px;margin:-23px 0 0 -23px;background:var(--emblem,none) center/contain no-repeat;opacity:.55}
+/* v4: yumuşak geçişler — basınca anında, bırakınca yumuşak */
+.ctl{transition:transform .07s ease,background .28s ease,box-shadow .28s ease,border-color .28s ease,color .28s ease,filter .28s ease,opacity .3s ease}
+.ctl.on{transition-duration:.04s}
+.arm{transition:background .26s ease,box-shadow .26s ease}
+.arm.on{transition-duration:.04s}
+.stick .ring,.stick .knob{transition:box-shadow .3s ease,border-color .3s ease,background .3s ease}
+.st-nav button,.seg button,.btn-primary,.btn-ghost,.th-card,.slot,.row,.hs,.sw,.sw::after{transition:background .28s cubic-bezier(.2,.8,.2,1),color .28s,box-shadow .28s,border-color .28s,transform .18s cubic-bezier(.2,.8,.2,1),left .25s cubic-bezier(.2,.8,.2,1)}
+.th-card:hover{transform:translateY(-2px)}
+.pane.on{animation:paneIn .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes paneIn{from{opacity:0;transform:translate3d(16px,0,0)}to{opacity:1;transform:none}}
+#settings{animation:stIn .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes stIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.55s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+#menu i{transition:background .4s,box-shadow .4s}
+/* touchpad fare efektleri */
+.touchpad{overflow:hidden}
+.tp-dot{position:absolute;left:0;top:0;width:calc(var(--k)*7);height:calc(var(--k)*7);margin:calc(var(--k)*-3.5) 0 0 calc(var(--k)*-3.5);border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,255,255,.95) 0 18%,color-mix(in srgb,var(--glow) 80%,transparent) 30%,transparent 70%);opacity:1;transition:opacity .25s;will-change:transform;z-index:3}
+.tp-dot.off{opacity:0}
+.tp-ripple{position:absolute;width:calc(var(--k)*20);height:calc(var(--k)*20);margin:calc(var(--k)*-10) 0 0 calc(var(--k)*-10);border-radius:50%;pointer-events:none;z-index:2;
+  border:2px solid rgba(255,255,255,.85);box-shadow:0 0 calc(var(--k)*4) var(--glow);animation:tpRip .5s cubic-bezier(.2,.8,.2,1) forwards}
+.tp-ripple.alt{border-color:var(--acc)}
+@keyframes tpRip{from{transform:scale(.2);opacity:1}to{transform:scale(1.2);opacity:0}}
+.gest{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.gest div{padding:14px 10px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid var(--line);text-align:center}
+.gest i{display:block;width:44px;height:30px;margin:0 auto 8px;border-radius:8px;border:1.5px solid color-mix(in srgb,var(--acc) 70%,transparent);position:relative}
+.gest i::before,.gest i::after{content:"";position:absolute;top:50%;left:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc)}
+.gest .g1::before{animation:gMove 1.6s ease-in-out infinite}.gest .g1::after{display:none}
+.gest .g2::after,.gest .g5::after{display:none}.gest .g2::before{animation:gTap 1.2s ease-in-out infinite}
+.gest .g3::before{margin-left:-10px;animation:gTap 1.2s ease-in-out infinite}.gest .g3::after{margin-left:2px;animation:gTap 1.2s ease-in-out infinite}
+.gest .g4::before{margin-left:-10px;animation:gScroll 1.4s ease-in-out infinite}.gest .g4::after{margin-left:2px;animation:gScroll 1.4s ease-in-out infinite}
+.gest .g5::before{box-shadow:-10px 0 0 var(--acc),10px 0 0 var(--acc),0 0 8px var(--acc);animation:gTap 1.2s ease-in-out infinite}
+.gest b{display:block;font-size:13px}.gest small{color:var(--muted);font-size:11.5px}
+@keyframes gMove{0%,100%{transform:translate(-10px,4px)}50%{transform:translate(10px,-4px)}}
+@keyframes gTap{0%,60%,100%{transform:scale(1);opacity:1}30%{transform:scale(.55);opacity:.6}}
+@keyframes gScroll{0%,100%{transform:translateY(6px)}50%{transform:translateY(-6px)}}
+.tp-word{display:none;height:calc(var(--k)*7.5);width:calc(var(--k)*40);background:var(--tp-word-c,#fff);-webkit-mask:var(--tp-word) center/contain no-repeat;mask:var(--tp-word) center/contain no-repeat;filter:drop-shadow(0 0 calc(var(--k)*1.5) var(--glow))}
+body.word-on .tp-word{display:block}
+body.word-on .tp-brand{display:none}
+body.word-on[data-th=barbie] .tp-em{display:none}

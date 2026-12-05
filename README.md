@@ -16,19 +16,21 @@ gerçek bir **Xbox 360** ya da **DualShock 4 (PS4)** kolu olarak görür, yani k
           ▲  yalnızca ilk eşleşme için: açık PeerJS sunucusu (0.peerjs.com)
 ```
 
-## Öne çıkanlar (v3.0)
+## Öne çıkanlar (v4.0)
 
-* **10 canlı tema:** TactPad Original, Spider-Man, Iron-Man, Hulk, Thor, Batman, Barbie ve taraftarlar için
-  **Beşiktaş**, **Fenerbahçe**, **Galatasaray**. Her temada hareketli efektler (şimşek, dönen HUD, yükselen
-  kıvılcımlar, ışık geçişleri, gezen projektörler, uçan yarasalar) ve konuya özel özgün amblem
-  (kartal, kanarya, aslan, örümcek, ark reaktörü, çekiç, yarasa, elmas) var. Animasyonlar iPhone'da
-  akıcı olacak şekilde yalnızca GPU ile hareket eder; Ayarlar → Temalar → *Hareketli efektler* ile kapatılabilir.
-* **Kendi logonu ekle:** Takımının armasını ya da istediğin logoyu seç; touchpad'de ve arka planda görünür.
-  Yalnızca telefonunda saklanır. (Resmi logolar marka korumalı olduğu için herkese açık siteye gömülmez.)
-* **Her zaman yatay**, **tuş düzenleyici + 3 düzen slotu**, **titreşim** (Android motor, iPhone ekran efekti).
-* **Gecikme:** 60 / 125 / 250 Hz sürekli akış; durum noktası gecikmeye göre yeşil / sarı / turuncu olur.
-* **TactPad paneli:** Tek pencereye sığar ve oranlı küçülür; kol tipine göre değişen PS / Xbox tarzı canlı kol çizimi,
-  gecikme grafiği, paket kaybı, titreşim testi, tam sayfa olay günlüğü.
+* **12 premium tema:** TactPad Original, **Mercedes-Benz**, **BMW M**, Spider-Man, Iron-Man, Hulk, Thor, Batman,
+  Barbie, Beşiktaş, Fenerbahçe, Galatasaray. Her temada hareketli efektler ve gerçek logolar.
+* **Tema paketi (gerçek logolar):** Logolar depoda veya herkese açık sitede **tutulmaz**. `pc/themepack.json` yalnızca
+  Wikimedia bağlantılarını içerir; bilgisayar uygulaması ilk açılışta görselleri indirip `pc/themepack/` klasörüne
+  saklar (git dışında) ve bağlanan telefona aktarır. Telefon paketi kendi hafızasında tutar. Paket yoksa temalar
+  özgün yedek amblemlerle çalışır.
+* **Touchpad = bilgisayar faresi:** Tek parmak gezdir = imleç, dokun = sol tık, iki parmak dokun = sağ tık,
+  üç parmak dokun = orta tık, iki parmak kaydır = tekerlek. Ayarlar → Touchpad: DPI (400–3200), doğal kaydırma,
+  istenirse eski "kol tuşu" modu.
+* **Yumuşak geçişler:** Tema değişiminde akıcı geçiş, butonlarda basınca anında / bırakınca yumuşak renk geçişi,
+  sekme ve menü animasyonları.
+* **Kendi logonu ekle**, **her zaman yatay**, **tuş düzenleyici + 3 düzen slotu**, **titreşim**,
+  **60/125/250 Hz akış**, **tek pencereye sığan panel**.
 
 ## Neden hızlı?
 

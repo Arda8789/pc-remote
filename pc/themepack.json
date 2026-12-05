@@ -1,0 +1,37 @@
+{
+  "mercedes": {
+    "file": "mercedes.svg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/3/32/Mercedes-Benz_Star_2022.svg",
+    "source": "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_Star_2022.svg"
+  },
+  "bmw": {
+    "file": "bmw.svg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/44/BMW.svg",
+    "source": "https://commons.wikimedia.org/wiki/File:BMW.svg"
+  },
+  "bjk": {
+    "file": "bjk.svg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/2/20/Logo_of_Be%C5%9Fikta%C5%9F_JK.svg",
+    "source": "https://commons.wikimedia.org/wiki/File:Logo_of_Beşiktaş_JK.svg"
+  },
+  "gs": {
+    "file": "gs.svg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/2/20/Galatasaray_Sports_Club_Logo.svg",
+    "source": "https://commons.wikimedia.org/wiki/File:Galatasaray_Sports_Club_Logo.svg"
+  },
+  "batman": {
+    "file": "batman.svg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Batman_symbol.svg",
+    "source": "https://commons.wikimedia.org/wiki/File:Batman_symbol.svg"
+  },
+  "barbie": {
+    "file": "barbie.svg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Barbie_Logo.svg",
+    "source": "https://commons.wikimedia.org/wiki/File:Barbie_Logo.svg"
+  },
+  "spiderword": {
+    "file": "spiderword.svg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Spider-Man-Logo.svg",
+    "source": "https://commons.wikimedia.org/wiki/File:Spider-Man-Logo.svg"
+  }
+}

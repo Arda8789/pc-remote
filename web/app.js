@@ -6,7 +6,7 @@
  */
 'use strict';
 (() => {
-const VERSION = '3.0.0';
+const VERSION = '4.0.0';
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
 const qs = new URLSearchParams(location.search);
@@ -38,6 +38,9 @@ const cfg = {
   hbtn: store.get('hbtn', true),
   hcon: store.get('hcon', true),
   hz: store.get('hz', '125'),
+  tp: store.get('tp', 'mouse'),
+  dpi: store.get('dpi', 1200),
+  nat: store.get('nat', true),
 };
 function setCfg(k, v) { cfg[k] = v; store.set(k, v); }
 let clientId = store.get('cid', null);
@@ -69,6 +72,14 @@ function applyTheme() {
   const t = THEMES.find((x) => x.id === cfg.theme) || THEMES[0];
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t.color;
   document.body.classList.toggle('noanim', !cfg.anim);
+  applyWord();
+}
+// Temanın gerçek yazı logosu tema paketinde varsa touchpad'de "TACTPAD" yerine onu göster
+function applyWord() {
+  const t = THEMES.find((x) => x.id === cfg.theme) || THEMES[0];
+  const ok = !!(t.word && document.body.classList.contains('pk-' + t.word));
+  document.body.classList.toggle('word-on', ok);
+  if (ok) document.body.style.setProperty('--tp-word', `var(--pk-${t.word})`); else document.body.style.removeProperty('--tp-word');
 }
 applyTheme(); applyLogo();
 
@@ -410,9 +421,11 @@ pad.addEventListener('pointerdown', (e) => {
   if (editing) { editDown(e, p); return; }
   const el = ctlAt(e.clientX, e.clientY);
   if (!el) return;
-  const kind = el.dataset.ctl;
+  let kind = el.dataset.ctl;
+  if (kind === 'btn' && el.dataset.bit === 'TOUCH' && cfg.tp === 'mouse') kind = 'tpad';
   const rec = { kind, el, bits: [] };
-  if (kind === 'btn') setBits(rec, [BIT[el.dataset.bit]]);
+  if (kind === 'tpad') { TP.down(e.pointerId, p); el.classList.add('on'); }
+  else if (kind === 'btn') setBits(rec, [BIT[el.dataset.bit]]);
   else if (kind === 'dpad') setBits(rec, dpadBits(p));
   else if (kind === 'menu') el.classList.add('on');
   else if (kind === 'stick') {
@@ -433,6 +446,7 @@ pad.addEventListener('pointermove', (e) => {
   const q = evs && evs.length ? evs[evs.length - 1] : e;
   const p = toStage(q.clientX, q.clientY);
   if (rec.kind === 'stick') rec.stick.move(p.x, p.y);
+  else if (rec.kind === 'tpad') TP.move(e.pointerId, p);
   else if (rec.kind === 'dpad') setBits(rec, dpadBits(p));
   else if (rec.kind === 'btn' && rec.el.dataset.slide) {
     const el = ctlAt(q.clientX, q.clientY);
@@ -446,6 +460,7 @@ function end(e) {
   if (!rec) return;
   ptrs.delete(e.pointerId);
   if (rec.kind === 'stick') rec.stick.up();
+  else if (rec.kind === 'tpad') { TP.up(e.pointerId, e.type === 'pointercancel'); if (!TP.pts.size) rec.el.classList.remove('on'); }
   else if (rec.kind === 'menu') {
     rec.el.classList.remove('on');
     if (e.type === 'pointerup' && ctlAt(e.clientX, e.clientY) === rec.el) openSettings();
@@ -457,9 +472,105 @@ for (const t of ['touchstart', 'touchmove', 'gesturestart', 'gesturechange', 'co
   pad.addEventListener(t, (e) => e.preventDefault(), { passive: false });
 document.addEventListener('gesturestart', (e) => e.preventDefault());
 
+// =====================================================================
+// Touchpad = bilgisayar faresi: tek parmak gezdir = imleç, tek dokun = sol tık,
+// iki parmak dokun = sağ tık, üç parmak dokun = orta tık, iki parmak kaydır = tekerlek
+// =====================================================================
+const TP = {
+  pts: new Map(), t0: 0, maxPts: 0, moved: 0, px: 0, py: 0, dots: new Map(),
+  el: () => els.TOUCH,
+  send(o) { if (link && link.ready) link.sendText(JSON.stringify(o)); },
+  dot(id, p, on) {
+    let d = this.dots.get(id);
+    if (on && !d) { d = document.createElement('i'); d.className = 'tp-dot'; this.el().appendChild(d); this.dots.set(id, d); }
+    if (!d) return;
+    if (!on) { d.classList.add('off'); setTimeout(() => d.remove(), 260); this.dots.delete(id); return; }
+    const r = rectOf('TOUCH');
+    d.style.transform = `translate(${p.x - r.l}px,${p.y - r.t}px)`;
+  },
+  ripple(p, cls) {
+    const r = rectOf('TOUCH'), d = document.createElement('i');
+    d.className = 'tp-ripple ' + (cls || ''); d.style.left = (p.x - r.l) + 'px'; d.style.top = (p.y - r.t) + 'px';
+    this.el().appendChild(d); setTimeout(() => d.remove(), 520);
+  },
+  down(id, p) {
+    if (!this.pts.size) { this.t0 = performance.now(); this.maxPts = 0; this.moved = 0; }
+    this.pts.set(id, { x: p.x, y: p.y, lt: performance.now() });
+    this.maxPts = Math.max(this.maxPts, this.pts.size);
+    this.dot(id, p, true);
+  },
+  move(id, p) {
+    const q = this.pts.get(id); if (!q) return;
+    const dx = p.x - q.x, dy = p.y - q.y, now = performance.now();
+    const dt = Math.max(1, now - q.lt);
+    q.x = p.x; q.y = p.y; q.lt = now;
+    this.moved += Math.hypot(dx, dy);
+    this.dot(id, p, true);
+    if (this.pts.size === 1) {
+      const v = Math.min(Math.hypot(dx, dy) / dt, 3);          // px/ms
+      const k = (cfg.dpi / 800) * (1 + v * 0.7);                 // DPI + hızlanma
+      this.px += dx * k; this.py += dy * k;
+      if (Math.abs(this.px) >= .5 || Math.abs(this.py) >= .5) { this.send({ t: 'm', x: +this.px.toFixed(2), y: +this.py.toFixed(2) }); this.px = this.py = 0; }
+    } else if (this.pts.size === 2) {
+      const n = cfg.nat ? 1 : -1;
+      this.send({ t: 'ms', y: +(dy * 2.4 * n).toFixed(1), x: +(-dx * 2.4 * n).toFixed(1) });
+    }
+  },
+  up(id, cancel) {
+    const q = this.pts.get(id);
+    this.pts.delete(id); this.dot(id, null, false);
+    if (this.pts.size || cancel) return;
+    const dur = performance.now() - this.t0;
+    if (this.moved < 14 && dur < 300) {
+      const b = this.maxPts >= 3 ? 'm' : this.maxPts === 2 ? 'r' : 'l';
+      this.send({ t: 'mb', b, a: 'click' });
+      if (q) this.ripple(q, b === 'l' ? '' : 'alt');
+      if (cfg.hbtn) Hap.tap(10);
+    }
+  },
+};
+
+// =====================================================================
+// Tema paketi: gerçek logolar / görseller bilgisayardan gelir, telefonda (IndexedDB) saklanır
+// =====================================================================
+const IDB = {
+  db: null,
+  open() { return (this.db ||= new Promise((res, rej) => { const r = indexedDB.open('tactpad', 1); r.onupgradeneeded = () => r.result.createObjectStore('pack'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); },
+  async put(k, v) { try { const db = await this.open(); await new Promise((res) => { const tx = db.transaction('pack', 'readwrite'); tx.objectStore('pack').put(v, k); tx.oncomplete = res; tx.onerror = res; }); } catch {} },
+  async all() {
+    try {
+      const db = await this.open();
+      return await new Promise((res) => { const out = {}; const rq = db.transaction('pack').objectStore('pack').openCursor(); rq.onsuccess = () => { const c = rq.result; if (c) { out[c.key] = c.value; c.continue(); } else res(out); }; rq.onerror = () => res(out); });
+    } catch { return {}; }
+  },
+};
+const PK = {
+  parts: {}, got: 0,
+  apply(k, blob) {
+    const url = URL.createObjectURL(blob);
+    document.documentElement.style.setProperty('--pk-' + k, `url("${url}")`);
+    document.body.classList.add('has-pack', 'pk-' + k);
+    applyWord();
+  },
+  async boot() { const all = await IDB.all(); for (const k in all) this.apply(k, all[k]); },
+  recv(m) {
+    (this.parts[m.k] ||= [])[m.i] = m.d;
+    if (this.parts[m.k].filter((x) => x !== undefined).length === m.n) {
+      const bin = atob(this.parts[m.k].join('')); const u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      const blob = new Blob([u8], { type: m.m });
+      delete this.parts[m.k]; this.got++;
+      IDB.put(m.k, blob); this.apply(m.k, blob);
+    }
+  },
+  done(v) { store.set('packv', v); toastMsg(`Tema paketi alındı (${this.got} görsel)`); this.got = 0; },
+};
+PK.boot();
+
 function releaseAll() {
   for (const [, rec] of ptrs) { if (rec.kind === 'stick') rec.stick.up(); else if (rec.bits) setBits(rec, []); }
   ptrs.clear(); counts.fill(0);
+  for (const [id] of TP.pts) TP.dot(id, null, false); TP.pts.clear();
   $$('#stage .on').forEach((e) => e.classList.remove('on'));
   flush();
 }
@@ -571,6 +682,9 @@ function setStatus(kind, text, detail) {
 
 function onCtl(msg) {
   let m; try { m = JSON.parse(msg); } catch { return; }
+  if (m.t === 'pack') return PK.recv(m);
+  if (m.t === 'packdone') return PK.done(m.v);
+  if (m.t === 'welcome' && m.pack && m.pack !== store.get('packv', '')) setTimeout(() => link && link.sendText('{"t":"packreq"}'), 600);
   if (m.t === 'welcome') { padKind = 'Oyuncu ' + m.slot + ' · ' + (m.pad === 'ds4' ? 'DualShock 4' : 'Xbox 360') + (m.pad_ok === false ? ' (sürücü yok!)' : ''); refreshSettings(); Hap.connect(); }
   else if (m.t === 'rumble') Rumble.set(m.l | 0, m.r | 0);
   else if (m.t === 'kick') { link && link.close(true); Rumble.stop(); setStatus('bad', 'Ayrıldı', 'Bilgisayar bu kolu çıkardı. Yeniden bağlanmak için ⚙ → Yeniden bağlan.'); }
@@ -752,7 +866,9 @@ function renderThemes() {
 }
 $('#themes').addEventListener('click', (e) => {
   const c = e.target.closest('[data-pick]'); if (!c) return;
-  setCfg('theme', c.dataset.pick); applyTheme(); renderThemes(); Hap.tap();
+  const go = () => { setCfg('theme', c.dataset.pick); applyTheme(); renderThemes(); };
+  if (document.startViewTransition && cfg.anim) document.startViewTransition(go); else go();
+  Hap.tap();
 });
 
 function hapStatus() {
@@ -774,6 +890,7 @@ function refreshSettings() {
   $('#s-err').hidden = !lastErr; $('#s-err').textContent = lastErr;
   $('#s-ver').textContent = VERSION;
   $$('.seg').forEach((sg) => { const v = String(cfg[sg.dataset.opt] === true ? 1 : cfg[sg.dataset.opt] === false ? 0 : cfg[sg.dataset.opt]); sg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); });
+  $('#o-dpi').value = cfg.dpi; $('#o-dpi-v').textContent = cfg.dpi + ' DPI'; $('#o-nat').checked = cfg.nat;
   $('#o-dz').value = cfg.dz; $('#o-dz-v').textContent = '%' + cfg.dz;
   $('#o-op').value = cfg.op; $('#o-anim').checked = cfg.anim;
   $('#o-hgain').value = cfg.hgain; $('#o-hgain-v').textContent = '%' + cfg.hgain;
@@ -790,6 +907,8 @@ $$('.seg').forEach((sg) => sg.addEventListener('click', (e) => {
   if (k === 'hz') startStream();
   refreshSettings();
 }));
+$('#o-dpi').addEventListener('input', (e) => { setCfg('dpi', +e.target.value); refreshSettings(); });
+$('#o-nat').addEventListener('change', (e) => setCfg('nat', e.target.checked));
 $('#o-dz').addEventListener('input', (e) => { setCfg('dz', +e.target.value); refreshSettings(); });
 $('#o-op').addEventListener('input', (e) => { setCfg('op', +e.target.value); applyStyle(); });
 $('#o-anim').addEventListener('change', (e) => { setCfg('anim', e.target.checked); applyTheme(); });
@@ -834,6 +953,6 @@ window.addEventListener('pagehide', () => { releaseAll(); if (link) link.sendTex
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
-window.__pcr = { L, rectOf, overlaps, toStage, get layout() { return layout; }, get rot() { return ROT; } };
+window.__pcr = { L, rectOf, overlaps, toStage, setTheme: (t) => { setCfg('theme', t); applyTheme(); }, get layout() { return layout; }, get rot() { return ROT; } };
 if (LAN || code) toPad(); else toSetup();
 })();

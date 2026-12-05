@@ -147,6 +147,7 @@ input:focus{outline:none;border-color:var(--acc)}
     <span class="sp"></span>
     <span class="pill" id="p-sig"><i></i><span>Eşleşme</span></span>
     <span class="pill" id="p-vg"><i></i><span>Sürücü</span></span>
+    <span class="pill" id="p-pack"><i></i><span>Tema paketi</span></span>
     <span class="pill info" id="p-ip"><i></i><span>IP</span></span>
     <button class="btn danger" id="quit"><svg viewBox="0 0 24 24"><path d="M12 3v9M6.3 6.3a8 8 0 1011.4 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Kapat</button>
   </header>
@@ -251,6 +252,7 @@ function render(s) {
   pill('#p-sig', sigOk ? 'ok' : (s.sig.startsWith('bağlan') ? '' : 'bad'), 'Eşleşme: <b>' + esc(s.sig) + '</b>');
   pill('#p-vg', s.vg_ok ? 'ok' : 'bad', 'Sürücü: <b>' + (s.vg_ok ? 'hazır' : 'yok') + '</b>');
   pill('#p-ip', 'info', 'IP: <b>' + esc(s.ip) + '</b>');
+  if (s.pack) pill('#p-pack', s.pack.startsWith('hazır') ? 'ok' : '', 'Tema paketi: <b>' + esc(s.pack) + '</b>');
 
   let al = '';
   if (!s.vg_ok) al = `<div class="alert" title="${esc(s.vg_err || '')}"><b>Sanal kol sürücüsü yüklenemedi.</b> ViGEmBus kurulu olmayabilir; uygulamayı kapatıp baslat.bat'ı yeniden çalıştırın.</div>`;

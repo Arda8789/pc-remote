@@ -644,7 +644,7 @@ T("batman", {
     "--deco1": f"{skyline('#1a2034', '#0c0f18', .9)} center bottom/100% 55% no-repeat",
     "--deco2": "radial-gradient(circle at 24% 26%,rgba(255,252,240,.98) 0 2.6%,rgba(240,240,230,.45) 3%,rgba(200,210,240,.12) 6%,transparent 14%)",
     "--deco3": f"{grain(.04)},linear-gradient(180deg,transparent 55%,rgba(40,48,80,.35) 80%,transparent)",
-    "--emblem": E(em_bat("#000")), "--em-op": ".28",
+    "--emblem": f"var(--pk-batman,{E(em_bat('#000'))})", "--em-op": ".0",
     "--acc": "#f2c14e", "--acc2": "#6b5524",
     "--disp": "'Avenir Next Condensed','Avenir Next','Segoe UI',sans-serif",
     "--c-bg": f"linear-gradient(180deg,rgba(255,255,255,.09),rgba(0,0,0,.2)),{carbon(.42)}",
@@ -672,6 +672,10 @@ T("batman", {
 [data-th=batman] #deco .a3{{display:block;inset:0;background:{bats()} center/cover no-repeat;animation:tp-fly 16s linear infinite}}
 [data-th=batman] #deco .a4{{display:block;top:-260px;bottom:-260px;left:-80px;right:-80px;background:repeating-linear-gradient(100deg,transparent 0 9px,rgba(190,205,240,.05) 9px 10px);animation:tp-rain .5s linear infinite}}
 [data-th=batman] .tp-brand{{letter-spacing:.5em;font-weight:500}}
+[data-th=batman] #deco .d2{{background:radial-gradient(circle at 24% 26%,rgba(255,250,225,.55) 0 7%,rgba(255,230,150,.18) 10%,transparent 20%)}}
+[data-th=batman] #deco .em{{display:block;left:24%;top:26%;width:22vh;height:12.5vh;margin:-6.25vh 0 0 -11vh;opacity:.0;background:var(--pk-batman,none) center/contain no-repeat;animation:bat-signal 6s ease-in-out infinite}}
+body.pk-batman[data-th=batman] #deco .em{{opacity:.85}}
+@keyframes bat-signal{{0%,100%{{transform:scale(1)}}50%{{transform:scale(1.05)}}}}
 """)
 
 # ---------------- Barbie: modern pembe, inci cam tuşlar, yükselen kalpler, ışıltı
@@ -680,7 +684,7 @@ T("barbie", {
     "--deco1": f"{glitter(.85)},{sparkles(22, .55, .9)} center/cover no-repeat",
     "--deco2": "radial-gradient(40% 40% at 70% 30%,rgba(255,255,255,.25),transparent 70%)",
     "--deco3": f"{grain(.035)}",
-    "--emblem": E(em_diamond(), True), "--em-op": ".13",
+    "--emblem": f"var(--pk-barbie,{E(em_diamond(), True)})", "--em-op": ".16",
     "--acc": "#ff3d9a", "--acc2": "#a855f7",
     "--disp": "'Avenir Next','SF Pro Display','Segoe UI',sans-serif",
     "--c-bg": "linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.12) 55%,rgba(255,255,255,.22)),rgba(255,230,245,.28)",
@@ -715,7 +719,7 @@ T("bjk", {
     "--deco1": "linear-gradient(115deg,transparent 0 30%,rgba(255,255,255,.06) 30% 46%,transparent 46%),linear-gradient(115deg,transparent 0 58%,rgba(255,255,255,.04) 58% 66%,transparent 66%)",
     "--deco2": f"{grain(.05)}",
     "--deco3": "radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.65))",
-    "--emblem": E(em_eagle("#ffffff", "#0b0b0d")), "--em-op": ".16",
+    "--emblem": f"var(--pk-bjk,{E(em_eagle('#ffffff', '#0b0b0d'))})", "--em-op": ".16",
     "--acc": "#e8e8ec", "--acc2": "#8b8b96",
     "--disp": "'Avenir Next Condensed','Avenir Next','Segoe UI',sans-serif",
     "--c-bg": "linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 50%),linear-gradient(180deg,#1c1c20,#08080a)",
@@ -729,7 +733,7 @@ T("bjk", {
     "--ring": f"{stripes('rgba(255,255,255,.05)', 'transparent', 5)},radial-gradient(circle,#0c0c0e,#151518)", "--ring-bd": "rgba(255,255,255,.35)",
     "--knob": "radial-gradient(circle at 45% 28%,#ffffff 0%,#dedee4 45%,#9a9aa4 100%)",
     "--knob-on": "radial-gradient(circle at 45% 28%,#ffffff 0%,#f2f2f6 50%,#c8c8d0 100%)",
-    "--knob-deco": E(em_eagle("#000", "#fff"), False, .22).replace('")', '")') + " center/76% no-repeat",
+    "--knob-deco": f"var(--pk-bjk,{E(em_eagle('#000', '#fff'), False, .22)}) center/64% no-repeat",
     "--knob-bd": "#fff",
     "--fy": "#ffffff", "--fbb": "#ffffff", "--fa": "#ffffff", "--fx": "#ffffff",
     "--sym-fx": "drop-shadow(0 0 2px rgba(255,255,255,.6))",
@@ -754,7 +758,7 @@ T("fb", {
     "--deco1": "repeating-linear-gradient(90deg,transparent 0 62px,rgba(255,210,31,.10) 62px 68px)",
     "--deco2": f"{grain(.045)}",
     "--deco3": "radial-gradient(ellipse at center,transparent 50%,rgba(0,8,30,.6))",
-    "--emblem": E(em_canary("#ffd21f", "#0b1f4b"), True), "--em-op": ".2",
+    "--emblem": f"var(--pk-fb,{E(em_canary('#ffd21f', '#0b1f4b'), True)})", "--em-op": ".2",
     "--acc": "#ffd21f", "--acc2": "#1e47a8",
     "--disp": "'Avenir Next','SF Pro Display','Segoe UI',sans-serif",
     "--c-bg": "linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 50%),linear-gradient(180deg,#183a86,#0a1c48)",
@@ -768,7 +772,7 @@ T("fb", {
     "--ring": "radial-gradient(circle,#081638 0 64%,rgba(255,210,31,.45) 66%,#081638 69%)", "--ring-bd": "rgba(255,210,31,.5)",
     "--knob": "radial-gradient(circle at 45% 28%,#fff3a6 0%,#ffd21f 45%,#d39d00 100%)",
     "--knob-on": "radial-gradient(circle at 45% 28%,#ffffff 0%,#ffe680 50%,#ffc400 100%)",
-    "--knob-deco": E(em_canary("#0b1f4b", "#ffd21f", "#0b1f4b"), False, .35) + " center/72% no-repeat",
+    "--knob-deco": f"var(--pk-fb,{E(em_canary('#0b1f4b', '#ffd21f', '#0b1f4b'), False, .35)}) center/66% no-repeat",
     "--knob-bd": "#0b1f4b",
     "--fy": "#ffd21f", "--fbb": "#ffd21f", "--fa": "#ffd21f", "--fx": "#ffd21f",
     "--sym-fx": "drop-shadow(0 0 2px rgba(255,210,31,.7))",
@@ -791,7 +795,7 @@ T("gs", {
     "--deco1": "linear-gradient(90deg,rgba(0,0,0,.0) 46%,rgba(0,0,0,.35) 50%,rgba(0,0,0,0) 54%),repeating-linear-gradient(135deg,transparent 0 22px,rgba(255,255,255,.05) 22px 24px)",
     "--deco2": f"{grain(.05)}",
     "--deco3": "radial-gradient(ellipse at center,transparent 48%,rgba(40,0,10,.6))",
-    "--emblem": E(em_lion("#fdb912", "#c8102e", "#3b0a10"), True), "--em-op": ".3",
+    "--emblem": f"var(--pk-gs,{E(em_lion('#fdb912', '#c8102e', '#3b0a10'), True)})", "--em-op": ".22",
     "--acc": "#fdb912", "--acc2": "#c8102e",
     "--disp": "'Avenir Next','SF Pro Display','Segoe UI',sans-serif",
     "--c-bg": "linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 50%),linear-gradient(180deg,#b3082f,#6d0220)",
@@ -805,7 +809,7 @@ T("gs", {
     "--ring": "radial-gradient(circle,#4a0216 0 64%,rgba(253,185,18,.55) 66%,#4a0216 69%)", "--ring-bd": "rgba(253,185,18,.6)",
     "--knob": "radial-gradient(circle at 45% 28%,#ffe9a3 0%,#fdb912 45%,#c47f00 100%)",
     "--knob-on": "radial-gradient(circle at 45% 28%,#fff 0%,#ffd35a 50%,#f2a900 100%)",
-    "--knob-deco": E(em_lion("#7d0224", "#7d0224", "#fdb912"), False, .3) + " center/80% no-repeat",
+    "--knob-deco": f"var(--pk-gs,{E(em_lion('#7d0224', '#7d0224', '#fdb912'), False, .3)}) center/60% no-repeat",
     "--knob-bd": "#7d0224",
     "--fy": "#ffd46a", "--fbb": "#ffd46a", "--fa": "#ffd46a", "--fx": "#ffd46a",
     "--sym-fx": "drop-shadow(0 0 2px rgba(255,200,60,.8))",
@@ -821,6 +825,99 @@ T("gs", {
 [data-th=gs] .stick.live .ring{box-shadow:0 0 calc(var(--k)*8) rgba(255,190,40,.7),inset 0 0 calc(var(--k)*6) rgba(0,0,0,.5)}
 """)
 
+
+
+# ---------------- Mercedes-Benz: piyano siyahı, krom, ambiyans aydınlatma, elmas ızgara, gerçek yıldız
+def merc_star(c="#d9dde3"):
+    return (f"<circle cx='50' cy='50' r='46' fill='none' stroke='{c}' stroke-width='5'/>"
+            f"<path d='M50 6L56 46L88 72L50 56L12 72L44 46Z' fill='{c}'/>")
+
+
+T("mercedes", {
+    "--bg": "radial-gradient(120% 90% at 50% -25%,#22262e 0%,transparent 58%),radial-gradient(70% 60% at 50% 115%,#14161b 0%,transparent 70%),linear-gradient(180deg,#0c0d10,#050506)",
+    "--deco1": "radial-gradient(circle,rgba(225,230,240,.30) 0 1.1px,transparent 1.5px) 0 0/16px 16px,radial-gradient(circle,rgba(225,230,240,.22) 0 1.1px,transparent 1.5px) 8px 8px/16px 16px",
+    "--deco2": "linear-gradient(180deg,rgba(255,255,255,.05),transparent 22%),linear-gradient(0deg,rgba(255,255,255,.04),transparent 18%)",
+    "--deco3": f"{grain(.035)},radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.65))",
+    "--emblem": f"var(--pk-mercedes,{E(merc_star())})", "--em-op": ".14",
+    "--acc": "#a9c4dc", "--acc2": "#59697a",
+    "--disp": "'Avenir Next','SF Pro Display','Segoe UI',sans-serif",
+    "--c-bg": "linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,0) 46%),linear-gradient(180deg,#181a1f,#08090b)",
+    "--c-bd": "rgba(215,222,232,.55)", "--c-fg": "#eef1f5",
+    "--c-sh": "inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.05),0 14px 30px rgba(0,0,0,.75)",
+    "--c-on": "linear-gradient(180deg,rgba(140,220,255,.20),rgba(255,255,255,0) 60%),linear-gradient(180deg,#16232b,#090f13)", "--c-on-bd": "#a8ecff", "--glow": "rgba(120,215,255,.6)",
+    "--sh-bg": f"{brushed(.18)},linear-gradient(180deg,#f2f4f7 0%,#c4c9d1 44%,#8f949d 56%,#cdd2d9 100%)",
+    "--tp-bg": "linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,0) 40%),linear-gradient(180deg,#121418,#050607)", "--tp-fg": "#dfe4ea",
+    "--dp-bg": "linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 46%),linear-gradient(180deg,#181a1f,#08090b)", "--arrow": "#dfe4ea",
+    "--fb-bg": "radial-gradient(120% 70% at 50% 0%,rgba(255,255,255,.18),rgba(255,255,255,0) 55%),radial-gradient(circle at 50% 60%,#14161a,#050506)",
+    "--ring": "radial-gradient(circle,#060708 0 64%,rgba(220,226,235,.55) 65.5%,#0b0c0e 67.5%,#0b0c0e 100%)", "--ring-bd": "rgba(215,222,232,.35)",
+    "--knob": "radial-gradient(circle at 40% 28%,#ffffff 0%,#d3d7de 34%,#8b9099 72%,#5c616a 100%)",
+    "--knob-on": "radial-gradient(circle at 40% 28%,#ffffff 0%,#e2f6ff 36%,#9fbfd2 72%,#5d7484 100%)",
+    "--knob-deco": f"var(--pk-mercedes,{E(merc_star('#3a3f47'))}) center/56% no-repeat",
+    "--knob-bd": "rgba(255,255,255,.75)",
+    "--fy": "#f2f4f7", "--fbb": "#f2f4f7", "--fa": "#f2f4f7", "--fx": "#f2f4f7",
+    "--sym-fx": "drop-shadow(0 0 2px rgba(255,255,255,.55))",
+    "--muted": "rgba(200,208,220,.72)", "--menu-bg": "rgba(4,5,6,.78)",
+}, f"""
+[data-th=mercedes] .shoulder{{color:#15171b;text-shadow:0 1px 0 rgba(255,255,255,.6);letter-spacing:.24em}}
+[data-th=mercedes] .shoulder.on{{color:#06262f}}
+[data-th=mercedes] .fb{{border-color:rgba(215,222,232,.6)}}
+[data-th=mercedes] #deco .d1{{-webkit-mask:radial-gradient(70% 60% at 50% 100%,#000 10%,transparent 70%);mask:radial-gradient(70% 60% at 50% 100%,#000 10%,transparent 70%)}}
+[data-th=mercedes] #deco .a1{{display:block;inset:0;background:linear-gradient(90deg,transparent 4%,rgba(110,215,255,.95) 30%,rgba(110,215,255,.95) 70%,transparent 96%) 0 0/100% 2px no-repeat,linear-gradient(90deg,transparent 4%,rgba(110,215,255,.95) 30%,rgba(110,215,255,.95) 70%,transparent 96%) 0 100%/100% 2px no-repeat,radial-gradient(60% 12% at 50% 0%,rgba(110,215,255,.28),transparent 100%),radial-gradient(60% 12% at 50% 100%,rgba(110,215,255,.28),transparent 100%);animation:amb1 12s ease-in-out infinite}}
+[data-th=mercedes] #deco .a2{{display:block;inset:0;background:linear-gradient(90deg,transparent 4%,rgba(185,120,255,.95) 30%,rgba(255,170,90,.95) 70%,transparent 96%) 0 0/100% 2px no-repeat,linear-gradient(90deg,transparent 4%,rgba(185,120,255,.95) 30%,rgba(255,170,90,.95) 70%,transparent 96%) 0 100%/100% 2px no-repeat,radial-gradient(60% 12% at 50% 0%,rgba(185,120,255,.26),transparent 100%),radial-gradient(60% 12% at 50% 100%,rgba(255,170,90,.24),transparent 100%);opacity:0;animation:amb2 12s ease-in-out infinite}}
+@keyframes amb1{{0%,100%{{opacity:1}}45%,55%{{opacity:0}}}}
+@keyframes amb2{{0%,100%{{opacity:0}}45%,55%{{opacity:1}}}}
+[data-th=mercedes] #deco .a3{{display:block;inset:0;background:linear-gradient(105deg,transparent 0 42%,rgba(255,255,255,.07) 48%,rgba(255,255,255,.16) 50%,rgba(255,255,255,.07) 52%,transparent 58% 100%);animation:tp-sweep 6s ease-in-out infinite}}
+[data-th=mercedes] #deco .em{{filter:drop-shadow(0 0 18px rgba(255,255,255,.15))}}
+[data-th=mercedes] .stick.live .ring{{box-shadow:0 0 calc(var(--k)*7) rgba(120,215,255,.55),inset 0 0 calc(var(--k)*6) rgba(0,0,0,.6)}}
+[data-th=mercedes] .knob{{box-shadow:0 calc(var(--k)*2) calc(var(--k)*5) rgba(0,0,0,.7),inset 0 1px 0 #fff,inset 0 -2px 4px rgba(0,0,0,.35)}}
+[data-th=mercedes] .tp-brand{{letter-spacing:.5em;font-weight:500;color:#e8ecf1}}
+[data-th=mercedes] .ctl.on{{color:#bdefff}}
+""")
+
+# ---------------- BMW M: karbon, M renkleri, angel eyes, böbrek ızgara, gerçek logo
+M_STRIPE = "linear-gradient(90deg,#3fa9f5 0 33.3%,#1c2a6e 33.3% 66.6%,#e22718 66.6%)"
+
+
+def bmw_round():
+    return ("<circle cx='50' cy='50' r='47' fill='#111'/><circle cx='50' cy='50' r='30' fill='#fff'/>"
+            "<path d='M50 20A30 30 0 0 1 80 50H50ZM50 80A30 30 0 0 1 20 50H50Z' fill='#1c69d4'/>"
+            "<circle cx='50' cy='50' r='47' fill='none' stroke='#9aa' stroke-width='2'/>")
+
+
+T("bmw", {
+    "--bg": "radial-gradient(80% 70% at 50% -10%,rgba(63,169,245,.20),transparent 60%),radial-gradient(60% 60% at 100% 110%,rgba(226,39,24,.16),transparent 62%),linear-gradient(160deg,#17191f,#0a0b0e)",
+    "--deco1": f"{carbon(.6, '#101115', '#17181d', '#131418', '#15161a', '#111215', '#1a1b20')}",
+    "--deco2": "linear-gradient(118deg,transparent 0 8%,#3fa9f5 8% 10.2%,#1c2a6e 10.2% 12.4%,#e22718 12.4% 14.6%,transparent 14.6%),linear-gradient(118deg,transparent 0 85.4%,#3fa9f5 85.4% 87.6%,#1c2a6e 87.6% 89.8%,#e22718 89.8% 92%,transparent 92%)",
+    "--deco3": f"repeating-linear-gradient(90deg,transparent 0 26px,rgba(255,255,255,.035) 26px 30px),{grain(.04)},radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.6))",
+    "--emblem": f"var(--pk-bmw,{E(bmw_round())})", "--em-op": ".14",
+    "--acc": "#3fa9f5", "--acc2": "#e22718",
+    "--disp": "'Avenir Next','SF Pro Display','Segoe UI',sans-serif",
+    "--c-bg": f"linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,0) 46%),{carbon(.4)}",
+    "--c-bd": "rgba(255,255,255,.18)", "--c-fg": "#f2f6fb",
+    "--c-sh": "inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 4px rgba(0,0,0,.6),0 12px 28px rgba(0,0,0,.65)",
+    "--c-on": f"linear-gradient(180deg,rgba(63,169,245,.45),rgba(28,42,110,.35)),{carbon(.4)}", "--c-on-bd": "#8fd0ff", "--glow": "rgba(80,175,255,.7)",
+    "--sh-bg": f"linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%),{M_STRIPE}",
+    "--tp-bg": f"linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 46%),{M_STRIPE} 0 100%/100% 3px no-repeat,{carbon(.4)}", "--tp-fg": "#f2f6fb",
+    "--dp-bg": f"linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,0) 46%),{carbon(.4)}", "--arrow": "#cfe8ff",
+    "--fb-bg": "radial-gradient(120% 70% at 50% 0%,rgba(255,255,255,.14),rgba(255,255,255,0) 55%),radial-gradient(circle at 50% 60%,#1a1c22,#08090b)",
+    "--ring": "radial-gradient(circle,#07080a 0 63%,rgba(200,230,255,.85) 65%,rgba(90,180,255,.35) 67.5%,#0b0c0f 70%)", "--ring-bd": "rgba(140,200,255,.35)",
+    "--knob": "radial-gradient(circle at 40% 28%,#f3f5f8 0%,#bcc2cb 40%,#6f7680 80%,#4b5159 100%)",
+    "--knob-on": "radial-gradient(circle at 40% 28%,#ffffff 0%,#d6ecff 40%,#6fa9d8 80%,#3d5a78 100%)",
+    "--knob-deco": f"var(--pk-bmw,{E(bmw_round())}) center/60% no-repeat",
+    "--knob-bd": "rgba(255,255,255,.6)",
+    "--fy": "#ffffff", "--fbb": "#ff5a4a", "--fa": "#5fb8ff", "--fx": "#9fb2ff",
+    "--sym-fx": "drop-shadow(0 0 2px currentColor)",
+    "--muted": "rgba(200,215,235,.72)", "--menu-bg": "rgba(6,7,10,.75)",
+}, f"""
+[data-th=bmw] .shoulder{{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);letter-spacing:.24em}}
+[data-th=bmw] #deco .d1{{opacity:.75}}
+[data-th=bmw] #deco .d3{{-webkit-mask:radial-gradient(50% 40% at 50% 15%,#000,transparent 80%);mask:radial-gradient(50% 40% at 50% 15%,#000,transparent 80%)}}
+[data-th=bmw] .ring{{animation:angel 2.8s ease-in-out infinite}}
+@keyframes angel{{0%,100%{{box-shadow:0 0 calc(var(--k)*3) rgba(150,210,255,.45),inset 0 0 calc(var(--k)*6) rgba(0,0,0,.6)}}50%{{box-shadow:0 0 calc(var(--k)*8) rgba(150,210,255,.85),inset 0 0 calc(var(--k)*6) rgba(0,0,0,.6)}}}}
+[data-th=bmw] #deco .a1{{display:block;inset:0;background:linear-gradient(100deg,transparent 0 40%,rgba(200,230,255,.08) 46%,rgba(230,245,255,.22) 50%,rgba(200,230,255,.08) 54%,transparent 60% 100%);animation:tp-sweep 5s ease-in-out infinite}}
+[data-th=bmw] #deco .a2{{display:block;left:-20%;right:-20%;top:46%;height:3px;background:linear-gradient(90deg,transparent,#3fa9f5 30%,#1c2a6e 50%,#e22718 70%,transparent);box-shadow:0 0 16px rgba(63,169,245,.6);opacity:.55;animation:tp-drift 4s ease-in-out infinite alternate}}
+[data-th=bmw] .tp-brand{{letter-spacing:.46em;font-weight:600}}
+""")
 
 ROLE_CSS = {
     "rise": "top:-420px;bottom:-420px;left:0;right:0;animation:tp-rise 16s linear infinite",
