@@ -601,3 +601,60 @@ body.mode-wheel #wheelui{display:block}
 .wslot button{flex:1;padding:7px 6px;border-radius:9px;border:1px solid var(--line,rgba(255,255,255,.14));background:rgba(255,255,255,.06);color:#fff;font:650 12px var(--font)}
 .wslot button.go{background:linear-gradient(135deg,var(--acc),var(--acc2));border:0}
 .wslot button:disabled{opacity:.35}
+/* ===================== v7.2 ===================== */
+/* marka direksiyonu: tema --wh-art verir; yoksa ince gerçekçi varsayılan direksiyon */
+.wh-rot{background:var(--wh-art,url("wheel-default.svg")) center/100% no-repeat}
+.wh-rot>svg{display:none}
+.wh-logo{background-size:var(--wl-size,68%)}
+.wh-wheelbox .wh-logo{width:28%;height:28%;margin:-14% 0 0 -14%}
+/* pedal malzemesi (tema: alüminyum, krom, kauçuk…) */
+.wh-items .wh-ped{background:var(--ped-bg,var(--c-bg));border-color:var(--ped-bd,var(--c-bd))}
+.wh-items .wh-ped .wp-pct,.wh-items .wh-ped em{color:var(--ped-fg,inherit)}
+.wh-items .wh-ped[style] .wp-grip{opacity:var(--ped-grip,.75)}
+.wh-items .wh-shift{background:var(--sh-panel,var(--menu-bg,rgba(0,0,0,.35)))}
+/* kontak (motor) düğmesi: yeşil anahtar */
+.wh-act[data-a=engine]{border-color:rgba(61,220,132,.65);color:#3ddc84;background:radial-gradient(circle at 50% 35%,rgba(61,220,132,.18),transparent 70%),var(--c-bg)}
+.wh-act[data-a=engine].on,.wh-act[data-a=engine].latched{background:linear-gradient(180deg,#46e38e,#1c9b55);color:#06210f;border-color:#bff5d6;box-shadow:0 0 16px rgba(61,220,132,.7)}
+.wh-act[data-a=hbrake].latched{background:linear-gradient(180deg,#ff5a6a,#b3122a);color:#fff;border-color:#ffd0d6;box-shadow:0 0 16px rgba(255,60,80,.75)}
+.wh-act.latched::after{content:"";position:absolute;right:5px;top:5px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff}
+/* tema bölümleri */
+.th-secs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.th-sec{position:relative;display:flex;align-items:center;gap:14px;min-height:120px;padding:16px;border-radius:20px;border:1px solid var(--line,rgba(255,255,255,.12));color:#fff;text-align:left;font-family:var(--font);overflow:hidden;cursor:pointer;
+  background:radial-gradient(120% 120% at 100% 0%,color-mix(in srgb,var(--acc) 30%,transparent),transparent 60%),linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02))}
+.th-sec[data-sec=wheel]{background:radial-gradient(120% 120% at 100% 0%,rgba(255,90,60,.35),transparent 60%),linear-gradient(160deg,#2a1218,#0e0709)}
+.th-sec b{display:block;font-size:17px;font-weight:800}.th-sec small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.th-sec em{position:absolute;right:14px;top:12px;font:700 11px var(--font);font-style:normal;color:rgba(255,255,255,.7)}
+.ts-art{flex:none;width:84px;height:84px;background:center/contain no-repeat}
+.ts-wheel{background-image:url("wheel-default.svg");animation:hmSteer 4.2s cubic-bezier(.45,0,.55,1) infinite}
+.ts-pad{background-image:url("hub-logo.svg");background-size:80%}
+.th-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.th-head b{font-size:16px}
+.th-card.wcard .wprev{height:120px}
+.wprev .wp-art{position:absolute;left:50%;top:50%;width:108px;height:108px;margin:-54px 0 0 -54px;background:var(--wh-art,url("wheel-default.svg")) center/contain no-repeat;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
+.th-card.dl.wd .th-dlbox{min-height:120px}
+/* önizlemeli seçenek kartları */
+.crow{padding:12px 14px;border-bottom:1px solid var(--line,rgba(255,255,255,.07))}
+.crow:last-child{border-bottom:0}
+.crow .rl{margin-bottom:10px}.crow .rl b{display:block}.crow .rl small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.wseg.wcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding:0;background:none;border:0;justify-content:stretch}
+.wcards button{display:grid;grid-template-columns:64px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;padding:10px 12px;border-radius:14px;
+  border:1px solid var(--line,rgba(255,255,255,.12));background:rgba(255,255,255,.035);color:var(--muted);font-family:var(--font);transition:border-color .2s,background .2s,color .2s}
+.wcards button svg{grid-row:1/span 2;width:64px;height:40px;color:rgba(255,255,255,.55)}
+.wcards button b{font-size:13.5px;color:#fff;font-weight:700}
+.wcards button small{font-size:11px;line-height:1.3}
+.wcards button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,transparent);color:rgba(255,255,255,.85)}
+.wcards button.on svg{color:#fff}
+.wtip{margin:2px 14px 12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px dashed var(--line,rgba(255,255,255,.14));font-size:12.5px;line-height:1.55;color:var(--muted)}
+.wtip b{color:#fff}.wtip .k{display:inline-block;padding:1px 7px;border-radius:6px;background:rgba(255,255,255,.1);color:#fff;font-weight:700;font-size:11.5px;margin:0 1px}
+.wtip button{margin-top:8px}
+/* oyuna bağlama listesi */
+.bind-list{display:grid;gap:14px}
+.bind-g h3{margin:0 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.bind-g .group{padding:0}
+.brow{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line,rgba(255,255,255,.07))}
+.brow:last-child{border-bottom:0}
+.brow .bk{height:30px;border-radius:9px;display:grid;place-items:center;font:800 12px var(--font);background:rgba(255,255,255,.08);color:#fff}
+.brow b{display:block;font-size:14px}.brow small{display:block;color:var(--muted);font-size:11.5px}
+.brow button{padding:9px 14px;border-radius:11px;border:0;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font:700 12.5px var(--font)}
+.brow button.sent{animation:bsent .6s ease}
+@keyframes bsent{30%{transform:scale(.92);filter:brightness(1.4)}}

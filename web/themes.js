@@ -1,6 +1,17 @@
 // TactPad tema listesi (görünüm: themes.css). Temalar tuş yerlerine dokunmaz.
 // word: tema paketindeki gerçek yazı logosu (touchpad'de "TACTPAD" yerine gösterilir)
 window.TACTPAD_THEMES = [
+  // ---- Direksiyon temaları (yalnızca direksiyon modunda): markaya özgü direksiyon + araç içi atmosfer
+  { id: 'bmw_m', kind: 'wheel', name: 'BMW M', tag: 'F serisi M direksiyon · M dikişleri · karbon', color: '#0c0e14', badge: 'Popüler' },
+  { id: 'bmw_g', kind: 'wheel', name: 'BMW M · G serisi', tag: 'Kırmızı M1/M2 · kırmızı kulakçık', color: '#170607' },
+  { id: 'maybach', kind: 'wheel', name: 'Mercedes-Maybach', tag: 'Krem deri · ceviz · ambiyans ışığı', color: '#d8c9ad' },
+  { id: 'porsche', kind: 'wheel', name: 'Porsche Panamera', tag: 'LED vites ışıkları · alcantara · sarı', color: '#141416' },
+  { id: 'ferrari', kind: 'wheel', name: 'Ferrari', tag: 'Rosso Corsa · manettino · ENGINE START', color: '#7a0710' },
+  { id: 'audi_r8', kind: 'wheel', name: 'Audi R8', tag: 'Karbon · kırmızı şerit · START STOP', color: '#111215' },
+  { id: 'gti', kind: 'wheel', name: 'Volkswagen GTI', tag: 'Kareli kumaş · petek ızgara · kırmızı', color: '#151517' },
+  { id: 'rline', kind: 'wheel', name: 'Volkswagen R-Line', tag: 'Delikli deri · mavi ambiyans', color: '#101318' },
+  { id: 'tourismo', kind: 'wheel', name: 'Mercedes Tourismo', tag: 'Otobüs kokpiti · yol görüşü', color: '#1a1c20' },
+  // ---- Gamepad temaları
   { id: 'tactpad', name: 'TactPad Original', tag: 'Neon aurora, cam yüzeyler', color: '#05060e', badge: 'Varsayılan' },
   { id: 'gta6', name: 'GTA VI', tag: 'Leonida günbatımı, palmiyeler, gerçek logo', color: '#d6336c', badge: 'Popüler' },
   { id: 'mercedes', name: 'Mercedes-Benz', tag: 'Piyano siyahı, krom, ambiyans ışığı', color: '#08090b' },

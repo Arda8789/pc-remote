@@ -6,7 +6,7 @@
  */
 'use strict';
 (() => {
-const VERSION = '7.1.0';
+const VERSION = '7.2.0';
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
 const qs = new URLSearchParams(location.search);
@@ -44,6 +44,8 @@ const cfg = {
   nat: store.get('nat', true),
 };
 function setCfg(k, v) { cfg[k] = v; store.set(k, v); }
+let MODE = 'pad';                 // 'pad' = oyun kolu · 'wheel' = direksiyon seti
+cfg.wtheme = store.get('wtheme', 'tactpad');   // direksiyon modunun ayrı teması
 let clientId = store.get('cid', null);
 if (!clientId) { clientId = rnd(12); store.set('cid', clientId); }
 const ua = navigator.userAgent;
@@ -70,7 +72,8 @@ function applyLogo() {
 }
 const MOUNTED = new Set(['tactpad']); // stil dosyası belleğe yüklenmiş temalar
 function applyTheme() {
-  const th = MOUNTED.has(cfg.theme) && THEMES.some((x) => x.id === cfg.theme) ? cfg.theme : 'tactpad';
+  const want = MODE === 'wheel' ? cfg.wtheme : cfg.theme;
+  const th = MOUNTED.has(want) && THEMES.some((x) => x.id === want) ? want : 'tactpad';
   document.body.dataset.th = th;
   const t = THEMES.find((x) => x.id === th) || THEMES[0];
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t.color;
@@ -208,7 +211,6 @@ const counts = new Uint8Array(18);
 const st = { lx: 0, ly: 0, rx: 0, ry: 0 };
 let seq = 0;
 const pkt = new ArrayBuffer(18), pv = new DataView(pkt);
-let MODE = 'pad';                 // 'pad' = oyun kolu · 'wheel' = direksiyon seti
 function buildPacket() {
   if (MODE === 'wheel' && window.TPW) { seq = (seq + 1) & 0xffff; return window.TPW.packet(seq); }
   let b = 0;
@@ -1023,7 +1025,7 @@ function toSetup(err) {
 }
 function setMode(m) {
   if (MODE !== m) { releaseAll(); if (window.TPW) window.TPW.release(); }
-  MODE = m; store.set('lastMode', m);
+  MODE = m; store.set('lastMode', m); applyTheme();
   document.body.classList.toggle('mode-wheel', m === 'wheel');
   $('#st-close span').textContent = m === 'wheel' ? 'Direksiyona dön' : 'Kola dön';
   sendMode();
@@ -1031,14 +1033,14 @@ function setMode(m) {
 function sendMode() { if (link && link.ready) link.sendText(JSON.stringify({ t: 'mode', m: MODE })); }
 function toPad() {
   setMode('pad');
-  show('pad'); applyStyle(); setTimeout(() => FX.start(cfg.theme), 300);
+  show('pad'); applyStyle(); setTimeout(() => FX.start(document.body.dataset.th), 300);
   relayout();
   if (!link) connect();
   wake();
 }
 function toWheel() {
   setMode('wheel');
-  show('pad'); applyStyle(); setTimeout(() => FX.start(cfg.theme), 300);
+  show('pad'); applyStyle(); setTimeout(() => FX.start(document.body.dataset.th), 300);
   if (window.TPW) window.TPW.enter();
   if (!link) connect();
   wake();
@@ -1080,6 +1082,7 @@ $('#code-input').addEventListener('input', (e) => { e.target.value = normCode(e.
 
 const settings = $('#settings');
 function openSettings(tab) {
+  if (tab === 'theme' || !tab) { themeSec = null; $('#th-secs').hidden = false; $('#th-head').hidden = true; $('#themes').hidden = true; }
   releaseAll(); if (window.TPW) window.TPW.release();
   settings.hidden = false;
   const cur = $('.st-nav [data-tab].on');
@@ -1098,10 +1101,19 @@ $$('.st-nav [data-tab]').forEach((b) => b.addEventListener('click', () => showTa
 function fmtKB(b) { return b > 1024 * 1024 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
 async function renderThemes() {
   const idx = await TS.loadIndex();
-  $('#themes').innerHTML = THEMES.map((t) => {
+  const wheelSec = themeSec === 'wheel', cur = wheelSec ? cfg.wtheme : cfg.theme;
+  $('#ts-wheel-n').textContent = THEMES.filter((t) => t.kind === 'wheel').length + ' tema';
+  $('#ts-pad-n').textContent = THEMES.filter((t) => t.kind !== 'wheel').length + ' tema';
+  const list = THEMES.filter((t) => t.id === 'tactpad' || (wheelSec ? t.kind === 'wheel' : t.kind !== 'wheel')).sort((x, y) => (y.id === 'tactpad') - (x.id === 'tactpad'));
+  $('#themes').classList.toggle('wheel-sec', wheelSec);
+  $('#themes').innerHTML = list.map((t) => {
     if (TS.installed(t.id)) {
       const upd = t.id !== 'tactpad' && idx[t.id] && TS.inst[t.id] && idx[t.id].v !== TS.inst[t.id].v;
-      return `<div class="th-card ${t.id === cfg.theme ? 'on' : ''}" data-th="${t.id}" data-pick="${t.id}" role="button">
+      if (wheelSec) return `<div class="th-card wcard ${t.id === cur ? 'on' : ''}" data-th="${t.id}" data-pick="${t.id}" role="button">
+    <span class="chk">✓</span>${t.badge ? `<span class="th-badge">${t.badge}</span>` : ''}${t.id !== 'tactpad' ? `<button class="th-del" data-del="${t.id}" aria-label="Temayı kaldır">✕</button>` : ''}
+    <div class="th-prev wprev"><div class="d" style="background:var(--bg)"></div><div class="d" style="background:var(--deco1,none);opacity:.6"></div><div class="d" style="background:var(--deco2,none)"></div><i class="wp-art"></i></div>
+    <div class="th-meta"><b>${t.name}</b><small>${upd ? '<span class="th-upd">Güncelleme var · dokun</span>' : (t.tag || 'Varsayılan direksiyon')}</small></div></div>`;
+      return `<div class="th-card ${t.id === cur ? 'on' : ''}" data-th="${t.id}" data-pick="${t.id}" role="button">
     <span class="chk">✓</span>${t.badge ? `<span class="th-badge">${t.badge}</span>` : ''}${t.id !== 'tactpad' ? `<button class="th-del" data-del="${t.id}" aria-label="Temayı kaldır">✕</button>` : ''}
     <div class="th-prev"><div class="d" style="background:var(--deco1,none)"></div><div class="d" style="background:var(--deco2,none)"></div><div class="d" style="background:var(--deco3,none)"></div>
       <span class="th-em"></span><span class="shm" style="left:6px"></span><span class="shm" style="right:6px"></span><span class="tpm">TactPad</span>
@@ -1127,7 +1139,7 @@ async function installTheme(id) {
     await TS.install(id, setP);
     setP(1); await new Promise((r) => setTimeout(r, 250));
     delete TS.busy[id];
-    const go = () => { setCfg('theme', id); applyTheme(); renderThemes(); };
+    const go = () => { pickTheme(id); };
     if (document.startViewTransition && cfg.anim) document.startViewTransition(go); else go();
     toastMsg((THEMES.find((t) => t.id === id) || {}).name + ' yüklendi'); Hap.tap();
   } catch (err) {
@@ -1141,10 +1153,25 @@ $('#themes').addEventListener('click', (e) => {
   const c = e.target.closest('[data-pick]'); if (!c) return;
   const id = c.dataset.pick;
   if (id !== 'tactpad' && TS.index && TS.index[id] && TS.inst[id] && TS.index[id].v !== TS.inst[id].v) { delete TS.inst[id]; installTheme(id); return; }
-  const go = () => { setCfg('theme', id); applyTheme(); renderThemes(); };
+  const go = () => pickTheme(id);
   if (document.startViewTransition && cfg.anim) document.startViewTransition(go); else go();
   Hap.tap();
 });
+// Temalar: iki bölüm (direksiyon / gamepad); seçilen bölümün teması ilgili moda uygulanır
+let themeSec = null;
+function pickTheme(id) {
+  const t = THEMES.find((x) => x.id === id) || {};
+  if (themeSec === 'wheel' || t.kind === 'wheel') setCfg('wtheme', id); else setCfg('theme', id);
+  applyTheme(); renderThemes();
+}
+function showSec(sec) {
+  themeSec = sec;
+  $('#th-secs').hidden = !!sec; $('#th-head').hidden = !sec; $('#themes').hidden = !sec;
+  if (sec) $('#th-title').textContent = sec === 'wheel' ? 'Direksiyon Temaları' : 'Gamepad Temaları';
+  renderThemes();
+}
+$$('#th-secs [data-sec]').forEach((b) => b.addEventListener('click', () => showSec(b.dataset.sec)));
+$('#th-back').addEventListener('click', () => showSec(null));
 
 function hapStatus() {
   const box = $('#hap-status');

@@ -177,3 +177,11 @@ Uygulama artık **ana menü** ile açılır: **Gamepad** veya **Direksiyon Seti*
 - **Düzeni düzenle**: her öğe sürüklenip taşınır, − / + ile tek tek boyutlanır; öğeler üst üste binemez. *Solak düzen* tüm düzeni aynalar. 3 düzen kayıt yeri.
 - **Çevirme şekli**: *Kaydır* (varsayılan; parmağı direksiyon üstünde sağa-sola kaydırmak) veya *Döndür*.
 - Sıralı viteste direksiyon yanına koyulabilen **vites kulakçıkları** (− / +); otomatik P-R-N-D kolu yatay.
+
+### v7.2 · Direksiyon temaları ve ETS2 kolaylıkları
+- **Direksiyon Temaları** (Ayarlar → Temalar → Direksiyon Temaları): BMW M, BMW M G serisi, Mercedes-Maybach, Porsche Panamera, Ferrari, Audi R8, VW GTI, VW R-Line, Mercedes Tourismo. Her birinde markaya özgü direksiyon çizimi, göbekte gerçek logo, araç içi arka plan ve pedal malzemesi var. Direksiyon ve gamepad temaları ayrı seçilir.
+- **Döndür** (varsayılan): ekrandaki direksiyon parmağı birebir izler; merkezde ölü alan sayesinde sapma olmaz.
+- **Oyuna bağla** sayfası: oyunun kontrol ekranında bir işlev seçip telefonda *Gönder*'e dokunmak yeterli (eksenler süpürülür, düğmelere kısa basılır).
+- **Oyun profili** (Vites sekmesi): ETS2/ATS veya Assetto Corsa seçince önerilen ayarlar yapılır ve oyunda neyi bağlamanız gerektiği yazılır.
+- **Kontak** düğmesi (yeşil, el freninin yanında); el freni ve kontak *Aç-kapa*: her dokunuş oyuna bir basış gönderir, ışığı açık kalır.
+- Ayarlardaki seçenekler artık küçük görsel önizlemeli kartlar.

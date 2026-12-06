@@ -83,5 +83,36 @@
     "trim": true,
     "max": 900,
     "source": "https://logos-world.net/gta-6-logo/"
+  },
+  "vw": {
+    "file": "vw.svg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Volkswagen_logo_2019.svg",
+    "source": "https://commons.wikimedia.org/wiki/File:Volkswagen_logo_2019.svg"
+  },
+  "audi": {
+    "file": "audi.svg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/92/Audi-Logo_2016.svg",
+    "source": "https://commons.wikimedia.org/wiki/File:Audi-Logo_2016.svg"
+  },
+  "porsche": {
+    "file": "porsche.png",
+    "url": "https://logos-world.net/wp-content/uploads/2021/04/Porsche-Logo.png",
+    "trim": true,
+    "max": 520,
+    "source": "https://logos-world.net/porsche-logo/"
+  },
+  "ferrari": {
+    "file": "ferrari.png",
+    "url": "https://logos-world.net/wp-content/uploads/2020/05/Ferrari-Logo.png",
+    "trim": true,
+    "max": 520,
+    "source": "https://logos-world.net/ferrari-logo/"
+  },
+  "maybach": {
+    "file": "maybach.png",
+    "url": "https://logos-world.net/wp-content/uploads/2021/04/Maybach-Symbol.png",
+    "trim": true,
+    "max": 520,
+    "source": "https://logos-world.net/maybach-logo/"
   }
 }

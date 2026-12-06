@@ -24,13 +24,14 @@ const hap = (ms) => { if (C.cfg.hbtn) C.Hap.tap(ms); };
 
 // ------------------------------------------------------------------ ayarlar
 const DEF = {
-  steer: 'slide', slideDist: 45, touchRange: 360, center: 'normal', dz: 2, lin: 100, disp: 270, logo: 'theme',
+  steer: 'touch', slideDist: 45, game: 'ets2', touchRange: 360, center: 'normal', dz: 2, lin: 100, disp: 270, logo: 'theme',
   gasMode: 'analog', brakeMode: 'analog', clutchMode: 'analog', gasCurve: 'lin', brakeCurve: 'soft', clutchCurve: 'lin',
   pedIn: 'abs', pedLo: 4, pedHi: 6, pedRamp: 120,
   gearbox: 'manual', shift: 'h', gears: 6, clutch: true, hOut: 'buttons', autoPulse: true, gearHap: true,
 };
 const W = Object.assign({}, DEF, C.store.get('wheel', {}));
-if (W.steer !== 'slide' && W.steer !== 'touch') W.steer = 'slide';
+if (W.steer !== 'slide' && W.steer !== 'touch') W.steer = 'touch';
+if ((W._v || 0) < 72) { W.steer = 'touch'; W.game = W.game || 'ets2'; if (W.game === 'ets2') { W.autoPulse = true; W.hOut = 'seq'; } W._v = 72; C.store.set('wheel', W); }   // v7.2: gerçek direksiyon gibi döndürme varsayılan
 const save = () => C.store.set('wheel', W);
 
 // Sıra PC ile aynı (ACTION_NAMES): bit 2 + i
@@ -42,7 +43,7 @@ const ACTIONS = [
   { id: 'indL', name: 'Sol sinyal', ic: I('<path d="M11 5l-7 7 7 7v-4h8V9h-8z"/>') },
   { id: 'indR', name: 'Sağ sinyal', ic: I('<path d="M13 5l7 7-7 7v-4H5V9h8z"/>') },
   { id: 'hazard', name: 'Dörtlü', ic: I('<path d="M12 3.5l9 16H3z"/><path d="M12 9.5l3.6 6.5H8.4z"/>') },
-  { id: 'engine', name: 'Motor', ic: I('<path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/>') },
+  { id: 'engine', name: 'Kontak', ic: I('<circle cx="8" cy="12" r="4.2"/><path d="M12.2 12H21M17.5 12v3M20 12v2.2"/><circle cx="8" cy="12" r="1.2" fill="currentColor"/>') },
   { id: 'cam', name: 'Kamera', ic: I('<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>') },
   { id: 'wiper', name: 'Silecek', ic: I('<path d="M3 18a9 9 0 0 1 18 0"/><path d="M12 18L6.5 9.5"/>') },
   { id: 'cruise', name: 'Hız sabitleyici', ic: I('<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><circle cx="12" cy="17" r="1.4"/>') },
@@ -78,17 +79,22 @@ const DEF_L = {
   shift: P(.80, .245), padL: P(.445, .5, false), padR: P(.6, .5, false),
   clutch: P(.69, .735), brake: P(.805, .735), gas: P(.93, .715),
   'a:indL': P(.475, .30), 'a:indR': P(.575, .30), 'a:lights': P(.475, .48), 'a:horn': P(.575, .48),
-  'a:cam': P(.475, .66), 'a:pause': P(.575, .66), 'a:hbrake': P(.525, .85, true, 1.1, 'hold'),
-  'a:hazard': P(.5, .5, false), 'a:engine': P(.5, .5, false), 'a:wiper': P(.5, .5, false), 'a:cruise': P(.5, .5, false, 1, 'hold'),
+  'a:cam': P(.475, .66), 'a:pause': P(.575, .66), 'a:engine': P(.475, .85, true, 1, 'tap'), 'a:hbrake': P(.575, .85, true, 1, 'tap'),
+  'a:hazard': P(.5, .5, false), 'a:wiper': P(.5, .5, false), 'a:cruise': P(.5, .5, false, 1, 'hold'),
   'a:ex1': P(.5, .5, false), 'a:ex2': P(.5, .5, false),
 };
 const copyL = (o) => JSON.parse(JSON.stringify(o));
 let L = Object.assign(copyL(DEF_L), C.store.get('wlayout', {}));
 for (const k of Object.keys(L)) if (!ITEMS[k]) delete L[k];
+for (const k of Object.keys(L)) if (L[k].beh === 'toggle') L[k].beh = 'latch';
+if (!C.store.get('wl72', false)) {        // v7.2: kontak el freninin yanına, ikisi de "aç-kapa" (tık)
+  L['a:engine'] = copyL(DEF_L['a:engine']); L['a:hbrake'] = copyL(DEF_L['a:hbrake']);
+  C.store.set('wl72', true); C.store.set('wlayout', L);
+}
 const saveL = () => C.store.set('wlayout', L);
 
 // ------------------------------------------------------------------ durum
-const S = { steer: 0, hb: 0, btns: 0, gear: 0, auto: 0, latch: {} };
+const S = { steer: 0, hb: 0, btns: 0, gear: 0, auto: 0, latch: {}, vis: {} };
 const ped = {};
 for (const k of ['gas', 'brake', 'clutch']) ped[k] = { el: null, v: 0, target: 0, pid: null, f0: 0 };
 const touch = { deg: 0, pid: null, lastA: 0, x0: 0, d0: 0, lastLock: false };
@@ -126,6 +132,10 @@ function shape(v) {
 }
 function calibrate() { touch.deg = 0; S.steer = 0; hint('Direksiyon ortalandı'); hap(14); }
 const wheelEl = $('#wh-wheel');
+function radiusAt(e) {
+  const r = wheelEl.getBoundingClientRect();
+  return Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) / (r.width / 2);
+}
 function angleAt(e) {
   const r = wheelEl.getBoundingClientRect();
   return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI;
@@ -133,7 +143,7 @@ function angleAt(e) {
 wheelEl.addEventListener('pointerdown', (e) => {
   e.preventDefault(); e.stopPropagation();
   if (touch.pid !== null) return;
-  touch.pid = e.pointerId; touch.lastA = angleAt(e); touch.x0 = e.clientX; touch.d0 = touch.deg;
+  touch.pid = e.pointerId; touch.lastA = angleAt(e); touch.x0 = e.clientX; touch.d0 = touch.deg; touch.inDead = radiusAt(e) < .2;
   wheelEl.classList.add('grab');
   try { wheelEl.setPointerCapture(e.pointerId); } catch {}
 }, { passive: false });
@@ -145,7 +155,11 @@ wheelEl.addEventListener('pointermove', (e) => {
     const span = Math.max(40, wheelEl.getBoundingClientRect().width * W.slideDist / 100);
     touch.deg = clamp(touch.d0 + (e.clientX - touch.x0) / span * half, -half, half);
   } else {
-    const a = angleAt(e), d = wrap(a - touch.lastA);
+    // merkeze çok yakınken açı anlamsız sıçrar: o bölgede dönüş durur, çıkınca kaldığı yerden devam eder
+    const a = angleAt(e), rr = radiusAt(e);
+    if (rr < .2) { touch.inDead = true; return; }
+    if (touch.inDead) { touch.inDead = false; touch.lastA = a; return; }
+    const d = wrap(a - touch.lastA);
     touch.lastA = a;
     touch.deg = clamp(touch.deg + d, -half, half);
   }
@@ -209,13 +223,19 @@ function buildActs() {
     const set = (on) => { if (on) S.btns |= bit; else S.btns &= ~bit; if (a.id === 'hbrake') S.hb = on ? 1 : 0; };
     b.addEventListener('pointerdown', (e) => {
       e.preventDefault(); e.stopPropagation();
-      if ((L[id].beh || 'hold') === 'toggle') {
+      const beh = L[id].beh || 'hold';
+      if (beh === 'latch') {
         S.latch[id] = !S.latch[id]; set(S.latch[id]); b.classList.toggle('latched', S.latch[id]);
+      } else if (beh === 'tap') {
+        // oyundaki aç-kapa işlevi (park freni, kontak): her dokunuşta kısa bir basış; ışık durumu gösterir
+        S.vis[id] = !S.vis[id]; b.classList.toggle('latched', S.vis[id]);
+        set(true); b.classList.add('on'); flush();
+        setTimeout(() => { set(false); b.classList.remove('on'); flush(); }, 140);
       } else { set(true); b.classList.add('on'); }
       hap(9); flush();
       try { b.setPointerCapture(e.pointerId); } catch {}
     }, { passive: false });
-    const up = (e) => { e.stopPropagation(); if ((L[id].beh || 'hold') !== 'toggle') { set(false); b.classList.remove('on'); flush(); } };
+    const up = (e) => { e.stopPropagation(); if ((L[id].beh || 'hold') === 'hold') { set(false); b.classList.remove('on'); flush(); } };
     b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
     items.appendChild(b);
   });
@@ -498,9 +518,13 @@ function applyLogo() {
   if (W.logo === 'tactpad') v = tp;
   else if (W.logo === 'custom') { const d = C.store.get('wlogo', null); v = d ? `url("${d}")` : tp; }
   else if (W.logo === 'theme') {
-    const em = getComputedStyle(document.body).getPropertyValue('--emblem').trim();
+    const cs = getComputedStyle(document.body);
+    const em = cs.getPropertyValue('--emblem').trim();
     v = em && em.includes('url(') ? 'var(--emblem)' : tp;
   }
+  // marka direksiyon temasında göbek logosu temadan gelir (krom maske veya renkli logo)
+  const brand = getComputedStyle(document.body).getPropertyValue('--wh-art').trim();
+  ui.classList.toggle('wl-theme', W.logo === 'theme' && !!brand && brand !== 'none');
   ui.style.setProperty('--wlogo', v);
   const pv = $('#wlogo-prev'); const d = C.store.get('wlogo', null); if (pv) pv.style.setProperty('--wlogo-c', d ? `url("${d}")` : 'none');
 }
@@ -535,7 +559,9 @@ function loop(t) {
     e.fill.style.transform = `scaleY(${p.v.toFixed(3)})`;
     if (q !== e.last) { e.last = q; e.pct.textContent = q; }
   }
-  rot.style.transform = `rotate(${(S.steer * W.disp / 2).toFixed(2)}deg)`;
+  // Döndür: ekrandaki direksiyon parmağı birebir izler · Kaydır: ayarlanan görsel dönüş
+  const vis = W.steer === 'touch' ? touch.deg : S.steer * W.disp / 2;
+  rot.style.transform = `rotate(${vis.toFixed(2)}deg)`;
   const w = Math.abs(S.steer) * 50;
   sbar.style.left = S.steer < 0 ? (50 - w) + '%' : '50%'; sbar.style.width = w + '%';
   sdeg.textContent = Math.round(S.steer * 100) + '%';
@@ -594,12 +620,55 @@ const FMT = {
   slideDist: (v) => '%' + v, touchRange: (v) => v + '°', dz: (v) => '%' + v, lin: (v) => '%' + v, disp: (v) => v + '°',
   pedLo: (v) => '%' + v, pedHi: (v) => '%' + v, pedRamp: (v) => v + ' ms',
 };
+// ------------------------------------------------------------------ oyun profili ve bağlama yardımcısı
+const GAME = {
+  ets2: { set: { autoPulse: true, hOut: 'seq' }, tip: () => autoMode()
+    ? `ETS2 otomatik şanzımanda <b>D</b> ve <b>R</b>, oyuna <span class="k">Vites yükselt</span> / <span class="k">Vites düşür</span> olarak gider. Oyunda <b>Seçenekler → Kontroller</b>'de bu ikisini <b>Oyuna bağla</b> sayfasından bağlayın (Düğme 1 ve 2). Oyunda şanzıman: <b>Otomatik</b>.`
+    : W.shift === 'h' && W.hOut === 'seq'
+      ? `H kolunu çektikçe oyuna gereken kadar <span class="k">Vites yükselt</span> / <span class="k">Vites düşür</span> gider. Oyunda şanzıman <b>Sıralı</b>, Düğme 1 ve 2'yi bağlayın.`
+      : W.shift === 'h' ? `Oyunda şanzımanı <b>H-Shifter</b> yapın ve her vitesi <b>Oyuna bağla</b> sayfasından bağlayın (Düğme 3–10).`
+        : `Oyunda şanzıman <b>Sıralı</b>; <span class="k">+</span> ve <span class="k">−</span> için Düğme 1 ve 2'yi bağlayın.` },
+  ac: { set: { autoPulse: false, hOut: 'buttons', gearbox: 'manual' }, tip: () => W.shift === 'h'
+    ? `Assetto Corsa'da <b>Kontroller → Shifter</b> bölümünde her vitesi <b>Oyuna bağla</b> sayfasından bağlayın (Düğme 3–10). Debriyajı <b>X Rot</b> ekseni olarak bağlayın.`
+    : `Assetto Corsa'da <b>Gear up / Gear down</b> için Düğme 1 ve 2'yi bağlayın.` },
+  other: { set: {}, tip: () => `Oyunun kontrol ayarlarında her işlevi <b>Oyuna bağla</b> sayfasından tek tek bağlayın.` },
+};
+function gameTip() {
+  const el = $('#wgame-tip'); if (!el) return;
+  const g = GAME[W.game] || GAME.other;
+  const ptxt = autoMode() ? `<br>Telefondaki <b>P R N D</b> oyunda: ${W.autoPulse ? 'N→D = vites yükselt, N→R = vites düşür' : 'yalnızca Düğme 11–14 (oyunun desteklemesi gerekir)'}.` : '';
+  el.innerHTML = g.tip() + ptxt + `<br><button type="button" class="btn-ghost sm" id="wgo-bind">Oyuna bağla sayfasını aç</button>`;
+  const b = $('#wgo-bind'); if (b) b.addEventListener('click', () => C.openSettings('wbind'));
+}
+const BIND = [
+  { h: 'Eksenler', rows: [['X', 'Direksiyon', 'Sağa-sola tam çevirir', { k: 'axis', a: 'x' }], ['Y', 'Gaz', 'Sonuna kadar basar', { k: 'axis', a: 'y' }], ['Z', 'Fren', 'Sonuna kadar basar', { k: 'axis', a: 'z' }], ['XR', 'Debriyaj', 'X Rot ekseni', { k: 'axis', a: 'rx' }], ['YR', 'El freni ekseni', 'Y Rot ekseni', { k: 'axis', a: 'ry' }]] },
+  { h: 'Vites', rows: [['1', 'Vites yükselt', '+ / D', { k: 'btn', n: 1 }], ['2', 'Vites düşür', '− / R', { k: 'btn', n: 2 }],
+    ...[1, 2, 3, 4, 5, 6, 7].map((g) => [String(g + 2), g + '. vites', 'H kalıbı', { k: 'btn', n: g + 2 }]), ['10', 'Geri vites', 'H kalıbı', { k: 'btn', n: 10 }],
+    ...['P', 'R', 'N', 'D'].map((x, i) => [String(11 + i), 'Otomatik ' + x, 'P R N D', { k: 'btn', n: 11 + i }])] },
+  { h: 'Tuşlar', rows: ACTIONS.map((a, i) => [String(15 + i), a.name, '', { k: 'btn', n: 15 + i }]) },
+];
+function renderBind() {
+  const box = $('#bind-list'); if (!box) return;
+  box.innerHTML = BIND.map((g) => `<div class="bind-g"><h3>${g.h}</h3><div class="group">` + g.rows.map((r, i) =>
+    `<div class="brow"><span class="bk">${r[0]}</span><div><b>${r[1]}</b><small>${r[2] || ('Düğme ' + r[3].n)}</small></div><button type="button" data-bind='${JSON.stringify(r[3])}'>Gönder</button></div>`).join('') + '</div></div>').join('');
+}
+const bl = $('#bind-list');
+if (bl) bl.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-bind]'); if (!b) return;
+  const l = C.link;
+  if (!(l && l.ready)) { C.toastMsg('Önce bilgisayara bağlanın'); return; }
+  l.sendText(JSON.stringify({ t: 'wtest', ...JSON.parse(b.dataset.bind) }));
+  b.classList.remove('sent'); void b.offsetWidth; b.classList.add('sent'); b.textContent = 'Gönderildi';
+  setTimeout(() => { b.textContent = 'Gönder'; }, 1200);
+});
+
 const ORDER = ['wheel', 'gas', 'brake', 'clutch', 'shift', 'padL', 'padR', 'dash', 'center', ...ACTIONS.map((a) => 'a:' + a.id)];
 function renderItems() {
   const box = $('#witems'); if (!box) return;
   box.innerHTML = ORDER.map((id) => {
     const it = ITEMS[id], l = L[id];
-    const beh = it.act !== undefined ? `<div class="wseg wbeh" data-beh="${id}"><button data-v="hold" class="${(l.beh || 'hold') === 'hold' ? 'on' : ''}">Basılı</button><button data-v="toggle" class="${l.beh === 'toggle' ? 'on' : ''}">Aç-kapa</button></div>` : '';
+    const bv = l.beh || 'hold';
+    const beh = it.act !== undefined ? `<div class="wseg wbeh" data-beh="${id}" title="Basılı: tutunca basılı · Aç-kapa: her dokunuş bir basış, ışık durumu gösterir · Kilitli: tekrar dokunana kadar basılı"><button data-v="hold" class="${bv === 'hold' ? 'on' : ''}">Basılı</button><button data-v="tap" class="${bv === 'tap' ? 'on' : ''}">Aç-kapa</button><button data-v="latch" class="${bv === 'latch' ? 'on' : ''}">Kilitli</button></div>` : '';
     return `<div class="wit ${l.on ? '' : 'dim'}" data-it="${id}"><span class="wic">${it.ic}</span>
       <div><b>${it.name}</b><small>${it.act !== undefined ? 'PC düğmesi ' + (15 + it.act) : (it.sub || '')}</small></div>
       <div class="wctl">${beh}<input type="range" min="50" max="180" step="5" value="${Math.round(l.s * 100)}" data-sz="${id}" ${l.on ? '' : 'disabled'}><span class="wsz">%${Math.round(l.s * 100)}</span><input type="checkbox" class="sw" data-on="${id}" ${l.on ? 'checked' : ''}></div></div>`;
@@ -628,7 +697,8 @@ if (witems) {
   witems.addEventListener('click', (e) => {
     const b = e.target.closest('.wbeh button'); if (!b) return;
     const id = b.closest('.wbeh').dataset.beh; L[id].beh = b.dataset.v;
-    if (b.dataset.v === 'hold' && S.latch[id]) { S.latch[id] = false; const i = ITEMS[id].act; S.btns &= ~(1 << (2 + i)); if (id === 'a:hbrake') S.hb = 0; const el = items.querySelector(`[data-wid="${id}"]`); if (el) el.classList.remove('latched'); }
+    if (b.dataset.v !== 'tap') { S.vis[id] = false; }
+    if (b.dataset.v !== 'latch' && S.latch[id]) { S.latch[id] = false; const i = ITEMS[id].act; S.btns &= ~(1 << (2 + i)); if (id === 'a:hbrake') S.hb = 0; const el = items.querySelector(`[data-wid="${id}"]`); if (el) el.classList.remove('latched'); }
     saveL(); renderItems();
   });
 }
@@ -649,11 +719,12 @@ function refresh() {
   $$('.wseg[data-w]').forEach((sg) => { const v = String(W[sg.dataset.w]); sg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); });
   $$('input[data-w]').forEach((i) => { if (i.type === 'checkbox') i.checked = !!W[i.dataset.w]; else i.value = W[i.dataset.w]; });
   $$('[data-wv]').forEach((s) => { const k = s.dataset.wv; s.textContent = FMT[k] ? FMT[k](W[k]) : W[k]; });
-  renderItems(); renderSlots(); applyLogo();
+  renderItems(); renderSlots(); applyLogo(); gameTip(); renderBind();
 }
 function changed(k) {
+  if (k === 'game') Object.assign(W, (GAME[W.game] || GAME.other).set);
   save(); applyLook();
-  if (['gearbox', 'shift', 'gears', 'clutch'].includes(k)) { S.gear = 0; if (autoMode()) S.auto = 0; layoutAll(); updateGearUi(); flush(); }
+  if (['gearbox', 'shift', 'gears', 'clutch', 'game'].includes(k)) { S.gear = 0; if (autoMode()) S.auto = 0; layoutAll(); updateGearUi(); flush(); }
   refresh();
 }
 $$('.wseg[data-w]').forEach((sg) => sg.addEventListener('click', (e) => {

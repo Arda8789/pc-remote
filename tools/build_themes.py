@@ -463,6 +463,10 @@ SWEEP = "linear-gradient(105deg,transparent 0 40%,rgba(255,255,255,.10) 47%,rgba
 COMMON = """
 @keyframes tp-rise{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-420px,0)}}
 @keyframes tp-fall{from{transform:translate3d(0,-420px,0)}to{transform:translate3d(0,0,0)}}
+@keyframes wt-run{from{transform:translate3d(-40%,0,0)}to{transform:translate3d(140%,0,0)}}
+@keyframes wt-lane{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,8%,0)}}
+@keyframes bmw-run{from{transform:translate3d(-30vw,0,0)}to{transform:translate3d(130vw,0,0)}}
+@keyframes wt-laser{0%{transform:translate3d(-20%,0,0);opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translate3d(180%,0,0);opacity:0}}
 @keyframes tp-sweep{0%,55%{transform:translate3d(-120%,0,0)}85%,100%{transform:translate3d(120%,0,0)}}
 @keyframes tp-breathe{0%,100%{transform:scale(1);opacity:var(--em-op)}50%{transform:scale(1.06);opacity:calc(var(--em-op)*1.6)}}
 @keyframes tp-ripple{0%{transform:scale(.25);opacity:.7}80%,100%{transform:scale(1.5);opacity:0}}
@@ -931,7 +935,7 @@ T("bmw", {
     "--deco1": f"{carbon(.5, '#0d0e12', '#13141a', '#101116', '#121318', '#0e0f13', '#16171c')}",
     "--deco2": "linear-gradient(180deg,transparent 0 calc(100% - 22px),#3fa9f5 calc(100% - 22px) calc(100% - 19px),#1c2a6e calc(100% - 19px) calc(100% - 16px),#e22718 calc(100% - 16px) calc(100% - 13px),transparent calc(100% - 13px))",
     "--deco3": f"{grain(.035)},radial-gradient(ellipse at center,transparent 48%,rgba(0,0,0,.65))",
-    "--emblem": U(f30_grille()), "--em-op": ".26",
+    "--emblem": "var(--pk-bmw,none)", "--em-op": ".2",
     "--acc": "#3fa9f5", "--acc2": "#1c2a6e",
     "--disp": "'Avenir Next','SF Pro Display','Segoe UI',sans-serif",
     "--c-bg": "linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 45%),linear-gradient(180deg,#1b1e25,#0b0c10)",
@@ -960,9 +964,8 @@ T("bmw", {
 [data-th=bmw] #deco .a1{{display:block;inset:0;background:linear-gradient(100deg,transparent 0 40%,rgba(200,230,255,.07) 46%,rgba(230,245,255,.2) 50%,rgba(200,230,255,.07) 54%,transparent 60% 100%);animation:tp-sweep 5s ease-in-out infinite}}
 [data-th=bmw] #deco .a2{{display:block;left:0;top:auto;bottom:14px;height:9px;width:22%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85) 50%,transparent);opacity:.7;animation:bmw-run 3.6s cubic-bezier(.5,0,.5,1) infinite}}
 @keyframes bmw-run{{from{{transform:translate3d(-30vw,0,0)}}to{{transform:translate3d(130vw,0,0)}}}}
-[data-th=bmw] #deco .em{{top:50%;width:min(36vw,68vh);height:min(12vw,22.7vh);margin:calc(min(12vw,22.7vh)/-2) 0 0 calc(min(36vw,68vh)/-2);animation:bmw-em 5s ease-in-out infinite;filter:drop-shadow(0 0 22px rgba(120,180,255,.18))}}
-@keyframes bmw-em{{0%,100%{{opacity:var(--em-op)}}50%{{opacity:calc(var(--em-op) + .06)}}}}
-body.has-logo[data-th=bmw] #deco .em{{background-image:var(--custom-logo);width:min(46vh,46vw);height:min(46vh,46vw);margin:calc(min(46vh,46vw)/-2) 0 0 calc(min(46vh,46vw)/-2)}}
+[data-th=bmw] #deco .em{{width:min(40vh,40vw);height:min(40vh,40vw);margin:calc(min(40vh,40vw)/-2) 0 0 calc(min(40vh,40vw)/-2);filter:drop-shadow(0 0 24px rgba(63,169,245,.35));animation:bmw-logo 6s ease-in-out infinite}}
+@keyframes bmw-logo{{0%,100%{{transform:scale(1) rotate(0);opacity:var(--em-op)}}50%{{transform:scale(1.05) rotate(0);opacity:calc(var(--em-op) + .1)}}}}
 [data-th=bmw] .tp-brand{{letter-spacing:.5em;font-weight:600}}
 [data-th=bmw] .ctl.on{{color:#cfeaff}}
 """)
@@ -1199,6 +1202,9 @@ T("gta6", {
 """)
 
 
+# ---------------- Direksiyon temaları (v7.2)
+exec(open(Path(__file__).with_name('wheel_themes.py'), encoding='utf-8').read())
+
 # ---------------- (tema sonu)
 ROLE_CSS = {
     "rise": "top:-420px;bottom:-420px;left:0;right:0;animation:tp-rise 16s linear infinite",
@@ -1220,7 +1226,7 @@ SWEEP_LAYERS = {"mercedes": ("a3",), "bmw": ("a1",)}
 
 PACK_KEYS = {"mercedes": ["mercedes"], "bmw": ["bmw"], "spider": [], "iron": ["ironhelm"],
              "hulk": ["hulkfist"], "thor": [], "batman": ["batman"], "barbie": ["barbie"],
-             "bjk": ["bjk", "bjkeagle"], "fb": ["fb"], "gs": ["gs"], "gta6": ["gta6"]}
+             "bjk": ["bjk", "bjkeagle"], "fb": ["fb"], "gs": ["gs"], "gta6": ["gta6"], "gti": ["vw"], "rline": ["vw"], "maybach": ["maybach"], "tourismo": ["mercedes"], "bmw_m": ["bmw"], "bmw_g": ["bmw"], "porsche": ["porsche"], "audi_r8": ["audi"], "ferrari": ["ferrari"]}
 DARK_BTN = {"bjk": "#0b0b0d", "fb": "#0b1f4b", "batman": "#141414"}
 DATA_URI = re.compile(r'url\("data:image/svg\+xml,([^"]*)"\)')
 

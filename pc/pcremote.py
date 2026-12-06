@@ -35,7 +35,7 @@ try:
 except Exception as e:  # pragma: no cover
     RTC_ERR = f"{type(e).__name__}: {e}"
 
-VERSION = "7.1.0"
+VERSION = "7.2.0"
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT.parent / "web"
 CFG_PATH = ROOT / "config.json"
@@ -247,6 +247,7 @@ VJ_AUTO = {0: 11, 1: 12, 2: 13, 3: 14}           # P R N D
 VJ_ACTION_BASE = 15                             # telefondaki eylem tuşları: bit2 → 15, bit3 → 16 ...
 ACTION_NAMES = ["El freni", "Korna", "Farlar", "Sol sinyal", "Sağ sinyal", "Dörtlü", "Motor", "Kamera",
                 "Silecek", "Hız sabitleyici", "Duraklat / Menü", "Ekstra 1", "Ekstra 2"]
+ACTION_NAMES[6] = "Kontak"
 HID_X, HID_Y, HID_Z, HID_RX, HID_RY = 0x30, 0x31, 0x32, 0x33, 0x34
 VJOY_URL = "https://github.com/BrunnerInnovation/vJoy/releases/download/v2.2.2.0/vJoySetup_v2.2.2.0_Win10_Win11.exe"
 VJOY_CFG_ARGS = "1 -f -a x y z rx ry rz sl0 sl1 -b 32"
@@ -391,6 +392,8 @@ class WheelOut:
         self.pulses: deque = deque() # +1 = yükselt, -1 = düşür
         self.pulse_btn = 0           # şu an basılı darbe düğmesi maskesi
         self._pulse_task = None
+        self.ov_btn: set[int] = set()        # bağlama yardımcısı: geçici basılı vJoy düğmeleri
+        self.ov_axis: dict[str, float] = {}  # bağlama yardımcısı: geçici eksen değerleri (0..1)
         prefer = session.hub.cfg.get("wheel_backend", "auto")
         if prefer in ("auto", "vjoy"):
             used = {x.wheel.dev.rid for x in session.hub.sessions.values()
@@ -456,13 +459,14 @@ class WheelOut:
     def apply(self, st) -> None:
         steer, gas, brake, clutch, hb, btn, gear, gmode, flags = st
         seq_bits = (btn & 3) | self.pulse_btn
+        ov = self.ov_axis
         if self.backend == "vjoy" and self.dev:
             d = self.dev
-            d.axis(HID_X, (steer + 32768) / 65535)
-            d.axis(HID_Y, gas / 65535)
-            d.axis(HID_Z, brake / 65535)
-            d.axis(HID_RX, clutch / 65535)
-            d.axis(HID_RY, hb / 65535)
+            d.axis(HID_X, ov.get("x", (steer + 32768) / 65535))
+            d.axis(HID_Y, ov.get("y", gas / 65535))
+            d.axis(HID_Z, ov.get("z", brake / 65535))
+            d.axis(HID_RX, ov.get("rx", clutch / 65535))
+            d.axis(HID_RY, ov.get("ry", hb / 65535))
             m = 0
             if seq_bits & 1: m |= 1 << (VJ_UP - 1)
             if seq_bits & 2: m |= 1 << (VJ_DOWN - 1)
@@ -477,6 +481,8 @@ class WheelOut:
                         m |= 1 << (n - 1)
             if hb > 32767:
                 m |= 1 << (VJ_ACTION_BASE - 1)       # el freni hem eksen hem düğme
+            for n in self.ov_btn:
+                m |= 1 << (n - 1)
             try:
                 d.buttons(m)
             except Exception as e:
@@ -492,10 +498,33 @@ class WheelOut:
                     b |= bit
             if hb > 32767:
                 b |= A
+            x360_btn = {1: RB, 2: LB, **{15 + i: bit for i, bit in enumerate(order)}}
+            for n in self.ov_btn:
+                b |= x360_btn.get(n, 0)
+            sx = int((ov["x"] * 2 - 1) * 32767) if "x" in ov else steer
+            gv = int(ov["y"] * 65535) if "y" in ov else gas
+            bv = int(ov["z"] * 65535) if "z" in ov else brake
+            cv = int(ov["rx"] * 65535) if "rx" in ov else clutch
             try:
-                self.s.pad.apply(b, steer, 0, 0, clutch // 2, brake >> 8, gas >> 8)
+                self.s.pad.apply(b, sx, 0, 0, cv // 2, bv >> 8, gv >> 8)
             except Exception as e:
                 log.error("Kol güncellenemedi: %s", e)
+
+    async def test(self, kind: str, n=None, axis=None) -> None:
+        """Oyunun 'tuşa bas / ekseni oynat' ekranı için: tek düğmeye kısa basış veya eksen süpürmesi."""
+        if kind == "btn" and isinstance(n, int) and 1 <= n <= 32:
+            self.ov_btn.add(n); self.apply(self.state)
+            await asyncio.sleep(0.35)
+            self.ov_btn.discard(n); self.apply(self.state)
+        elif kind == "axis" and axis in ("x", "y", "z", "rx", "ry"):
+            if axis == "x":
+                seq = [0.5 + 0.5 * i / 20 for i in range(21)] + [1 - i / 40 for i in range(41)] + [i / 40 * 0.5 for i in range(21)]
+            else:
+                seq = [i / 20 for i in range(21)] + [1] * 8 + [1 - i / 20 for i in range(21)]
+            for v in seq:
+                self.ov_axis[axis] = v; self.apply(self.state)
+                await asyncio.sleep(0.02)
+            self.ov_axis.pop(axis, None); self.apply(self.state)
 
     def neutral(self) -> None:
         st = self.state
@@ -779,6 +808,10 @@ class Hub:
             s.set_state(NEUTRAL)
             if s.wheel:
                 s.wheel.neutral()
+        elif s and t == "wtest":
+            if s.wheel is None:
+                s.enter_mode("wheel")
+            asyncio.ensure_future(s.wheel.test(str(m.get("k")), m.get("n"), m.get("a")))
         elif s and t == "mode":
             s.last_seq = None
             s.enter_mode("wheel" if m.get("m") == "wheel" else "pad")
