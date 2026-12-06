@@ -1,0 +1,70 @@
+# Windows kurulum dosyasını (TactPad-Setup.exe) GitHub'ın Windows makinesinde derler ve "Releases"a koyar.
+# Elle başlatma: GitHub → Actions → "Windows kurulum dosyası" → Run workflow
+name: Windows kurulum dosyası
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["pc/launcher.py", "pc/requirements.txt", "installer/**", ".github/workflows/windows-installer.yml"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Sürüm
+        id: ver
+        shell: pwsh
+        run: |
+          $v = (Get-Content web/version.json | ConvertFrom-Json)
+          "v=$($v.v)" >> $env:GITHUB_OUTPUT
+          "rt=$($v.runtime)" >> $env:GITHUB_OUTPUT
+      - name: Python paketleri
+        shell: pwsh
+        run: |
+          $env:VGAMEPAD_SKIP_VIGEMBUS_INSTALL = "true"
+          python -m pip install --upgrade pip
+          pip install -r pc/requirements.txt pyinstaller pystray
+      - name: ETS2/ATS telemetri eklentisini derle (RenCloud/scs-sdk-plugin)
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          git clone --depth 1 https://github.com/RenCloud/scs-sdk-plugin ext/scs
+          $msb = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -find "MSBuild\**\Bin\MSBuild.exe" | Select-Object -First 1
+          & $msb ext/scs/scs-telemetry/vs2012/scs-telemetry.sln /p:Configuration=Release /p:Platform=x64 /m
+          $dll = Get-ChildItem ext/scs -Recurse -Filter *.dll | Where-Object { $_.FullName -match "Release" } | Select-Object -First 1
+          New-Item -ItemType Directory -Force pc/plugins | Out-Null
+          Copy-Item $dll.FullName pc/plugins/scs-telemetry.dll
+          Get-Item pc/plugins/scs-telemetry.dll
+      - name: Sürücüler (ViGEmBus, vJoy)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force drivers | Out-Null
+          $vg = python -c "import vgamepad,os;print(os.path.join(os.path.dirname(vgamepad.__file__),'win','vigem','install','x64'))"
+          Copy-Item (Get-ChildItem $vg -Filter *.msi | Select-Object -First 1).FullName drivers/ViGEmBus_Setup_x64.msi
+          Invoke-WebRequest "https://github.com/BrunnerInnovation/vJoy/releases/download/v2.2.2.0/vJoySetup_v2.2.2.0_Win10_Win11.exe" -OutFile drivers/vJoySetup.exe
+      - name: TactPad.exe (PyInstaller)
+        shell: pwsh
+        run: pyinstaller --noconfirm --distpath dist --workpath build installer/tactpad.spec
+      - name: Kurulum dosyası (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          & $iscc "/DAppVer=${{ steps.ver.outputs.v }}" installer/tactpad.iss
+          Get-Item dist/TactPad-Setup.exe
+      - uses: actions/upload-artifact@v4
+        with: { name: TactPad-Setup, path: dist/TactPad-Setup.exe }
+      - name: Yayınla (Releases)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-r${{ steps.ver.outputs.rt }}-v${{ steps.ver.outputs.v }}
+          name: TactPad - PC Remote ${{ steps.ver.outputs.v }}
+          make_latest: true
+          files: dist/TactPad-Setup.exe
+          body: |
+            Tek dosyalık Windows kurulumu (Windows 10 / 11). İndirip çalıştırın; sürücüler ve her şey otomatik kurulur.
+            Masaüstünde "TactPad - PC Remote" simgesi oluşur. Güncellemeler uygulama her açıldığında otomatik gelir.

@@ -1530,6 +1530,26 @@ def open_app_window(url: str) -> None:
         pass
 
 
+def setup_runtime(log_file: str | None = None) -> None:
+    """Günlük, Windows zamanlayıcı çözünürlüğü ve olay döngüsü politikası (başlatıcı da bunu çağırır)."""
+    kw = {"filename": log_file, "encoding": "utf-8"} if log_file else {}
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s  %(message)s", datefmt="%H:%M:%S", **kw)
+    if RING not in log.handlers:
+        log.addHandler(RING)
+    logging.getLogger("aioice").setLevel(logging.WARNING)
+    logging.getLogger("aiortc").setLevel(logging.WARNING)
+    if os.name == "nt":
+        try:
+            import ctypes
+            ctypes.windll.winmm.timeBeginPeriod(1)
+        except Exception:
+            pass
+        try:
+            asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+        except Exception:
+            pass
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s  %(message)s", datefmt="%H:%M:%S")
     log.addHandler(RING)

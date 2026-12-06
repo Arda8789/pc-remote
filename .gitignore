@@ -5,3 +5,7 @@ __pycache__/
 node_modules/
 .vercel
 pc/themepack/
+drivers/
+build/
+dist/
+pc/plugins/
