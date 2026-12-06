@@ -302,3 +302,19 @@ body.mode-wheel.isl-r #wheelui{right:max(10px,calc(env(safe-area-inset-right) - 
 .st-nav button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* orta tuşların başlıkları: tuştan biraz aşağıda, net */
 .wh-items .wh-act .act-l{top:calc(100% + 7px)!important;bottom:auto!important;transform:none!important;padding:0!important;line-height:1!important}
+/* ===================== v8.2.6 ===================== */
+/* ayarlar her temada okunaklı: arka plan hep koyu, yazı renkleri temadan bağımsız */
+#settings{color:#eef1ff;--muted:rgba(226,231,246,.64);--fg:#eef1ff;--line:rgba(255,255,255,.09)}
+#settings .st-nav button:not(.on):not(.back):not(.home-btn){color:rgba(226,231,246,.72)}
+#settings .st-logo b{color:#fff}
+/* tema kapakları: temanın dünyası + logolu, büyük direksiyon */
+.th-card.wcard .wprev{height:132px;overflow:hidden}
+.th-card.wcard .wprev .d:nth-child(2){opacity:.85!important}
+.wprev .wp-vig{background:radial-gradient(60% 75% at 50% 52%,transparent 40%,rgba(0,0,0,.45))}
+.wprev .wp-art{width:122px;height:122px;margin:-61px 0 0 -61px;background:none!important;filter:drop-shadow(0 10px 16px rgba(0,0,0,.55))}
+.wprev .wp-art::after{content:"";position:absolute;left:12%;right:12%;bottom:-6%;height:12%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);z-index:-1}
+.wprev .wp-rot{position:absolute;background:center/100% no-repeat}
+.wprev .wp-logo{position:absolute;border-radius:50%}
+.th-card[data-th=tactpad] .wprev .wp-rot{background-image:url("wheel-tactpad.webp")!important}
+#settings .th-card .th-meta b{color:#fff}
+#settings .th-card .th-meta small{color:rgba(226,231,246,.66)}

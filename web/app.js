@@ -6,7 +6,7 @@
  */
 'use strict';
 (() => {
-const VERSION = '8.2.5';
+const VERSION = '8.2.6';
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
 const qs = new URLSearchParams(location.search);
@@ -1114,7 +1114,7 @@ async function cssDiag() {
         heals.push(still.length ? `onarım: ${still.length} kural hâlâ eksik` : 'otomatik onarıldı ✓');
       }
     }
-    const ios = (navigator.userAgent.match(/OS (\d+)_(\d+)/) || []).slice(1).join('.');
+    const ua = navigator.userAgent, ios = (ua.match(/Version\/(\d+(?:\.\d+)?)/) || [])[1] || (ua.match(/OS (\d+)_(\d+)/) || []).slice(1).join('.');   // Safari sürümü = iOS sürümü (UA'daki OS 18_7 sabitlenmiş olabilir)
     DIAG = (parts.length ? parts.join(' · ') + (heals.length ? ' · ' + heals.join(' · ') : '') : 'Tüm stil kuralları yüklü ✓') + ` · ${total} kural · iOS ${ios || '?'} · v${VERSION}`;
     DIAG += ' || ' + cssWho();
   } catch (e) { DIAG = 'tanı hatası: ' + (e && e.message); }
@@ -1233,6 +1233,20 @@ function showTab(t) {
 $$('.st-nav [data-tab]').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
 
 function fmtKB(b) { return b > 1024 * 1024 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+// Tema kapağındaki direksiyon: temanın kendi görseli + göbek logosu, telefondaki gibi yuvasına oturur
+const TP_W = { 'wr-x': '0%', 'wr-y': '1.41%', 'wr-k': '1.0281', 'wl-x': '0%', 'wl-y': '0%', 'wl-d': '26.44%', 'wl-size': '62%', lmode: 'tp' };
+function wheelPrev(id, idx) {
+  const w = id === 'tactpad' ? TP_W : (idx[id] && idx[id].w);
+  if (!w) return '<i class="wp-art"></i>';
+  const n = (k) => parseFloat(w[k]) || 0, k = n('wr-k') || 1, d = n('wl-d'), ls = w['wl-size'] || '62%', key = w.logo;
+  const art = id === 'tactpad' ? 'url("wheel-tactpad.webp")' : 'var(--wh-art)';
+  let lg = '';
+  if (w.lmode === 'tp') lg = `background:url("hub-logo.svg") center/${ls} no-repeat`;
+  else if (w.lmode === 'chrome') lg = `background:linear-gradient(160deg,#fff,#c9ced6 35%,#7a808a 55%,#eef1f4 70%,#8a9099);-webkit-mask:var(--pk-${key}) center/${ls} no-repeat;mask:var(--pk-${key}) center/${ls} no-repeat`;
+  else if (w.lmode === 'ferrari') lg = `background:#ffcc00 var(--pk-${key}) 50% 44%/${ls} no-repeat`;
+  else lg = `background:var(--pk-${key}) center/${ls} no-repeat${w.lmode === 'mono' ? ';filter:grayscale(1) brightness(1.25)' : ''}`;
+  return `<i class="wp-art"><i class="wp-rot" style="left:${50 + n('wr-x') - k * 50}%;top:${50 + n('wr-y') - k * 50}%;width:${k * 100}%;height:${k * 100}%;background-image:${art}"><i class="wp-logo" style="left:${50 + n('wl-x')}%;top:${50 + n('wl-y')}%;width:${d}%;height:${d}%;margin:${-d / 2}% 0 0 ${-d / 2}%;${lg}"></i></i></i>`;
+}
 async function renderThemes() {
   const idx = await TS.loadIndex();
   const wheelSec = themeSec === 'wheel', cur = wheelSec ? cfg.wtheme : cfg.theme;
@@ -1245,7 +1259,7 @@ async function renderThemes() {
       const upd = t.id !== 'tactpad' && idx[t.id] && TS.inst[t.id] && idx[t.id].v !== TS.inst[t.id].v;
       if (wheelSec) return `<div class="th-card wcard ${t.id === cur ? 'on' : ''}" data-th="${t.id}" data-pick="${t.id}" role="button">
     <span class="chk">✓</span>${t.badge ? `<span class="th-badge">${t.badge}</span>` : ''}${t.id !== 'tactpad' ? `<button class="th-del" data-del="${t.id}" aria-label="Temayı kaldır">✕</button>` : ''}
-    <div class="th-prev wprev"><div class="d" style="background:var(--bg)"></div><div class="d" style="background:var(--deco1,none);opacity:.6"></div><div class="d" style="background:var(--deco2,none)"></div><i class="wp-art"></i></div>
+    <div class="th-prev wprev"><div class="d" style="background:var(--bg)"></div><div class="d" style="background:var(--deco1,none);opacity:.6"></div><div class="d" style="background:var(--deco2,none)"></div><div class="d wp-vig"></div>${wheelPrev(t.id, idx)}</div>
     <div class="th-meta"><b>${t.name}</b><small>${upd ? '<span class="th-upd">Güncelleme var · dokun</span>' : (t.tag || 'Varsayılan direksiyon')}</small></div></div>`;
       return `<div class="th-card ${t.id === cur ? 'on' : ''}" data-th="${t.id}" data-pick="${t.id}" role="button">
     <span class="chk">✓</span>${t.badge ? `<span class="th-badge">${t.badge}</span>` : ''}${t.id !== 'tactpad' ? `<button class="th-del" data-del="${t.id}" aria-label="Temayı kaldır">✕</button>` : ''}
