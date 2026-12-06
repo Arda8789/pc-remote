@@ -66,59 +66,62 @@ def perforation(col='#000', op=.5, tile=7, r=1):
 
 
 def coach_cockpit():
-    """Uzun yol otobüsü kokpiti: geniş ön cam (gece otoyol ışıkları, yol çizgisi yok), sarmal gösterge paneli,
-    direksiyonun arkasında iki büyük kadran + orta ekran, sağda anahtar panelleri, havalandırma ızgaraları, mavi ambiyans."""
-    b = ("<defs><linearGradient id='sky' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#05070d'/><stop offset='.6' stop-color='#101a2c'/><stop offset='1' stop-color='#1c2a40'/></linearGradient>"
-         "<linearGradient id='dash' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#2a2d33'/><stop offset='.12' stop-color='#1b1d21'/><stop offset='1' stop-color='#0b0c0e'/></linearGradient>"
-         "<linearGradient id='top' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#3a3e46'/><stop offset='1' stop-color='#1d1f24'/></linearGradient>"
-         "<radialGradient id='dial' cx='.5' cy='.45' r='.6'><stop offset='0' stop-color='#141922'/><stop offset='.85' stop-color='#070a0f'/><stop offset='1' stop-color='#2c3440'/></radialGradient>"
-         "<linearGradient id='scr' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#0d2a4a'/><stop offset='1' stop-color='#06121f'/></linearGradient>"
-         "<filter id='gl' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='2'/></filter>"
-         "<pattern id='vent' width='6' height='6' patternUnits='userSpaceOnUse'><rect width='6' height='6' fill='#101114'/><rect y='0' width='6' height='2.4' fill='#2b2e35'/></pattern>"
-         "<pattern id='grain' width='4' height='4' patternUnits='userSpaceOnUse'><rect width='4' height='4' fill='#1b1d21'/><circle cx='1' cy='1' r='.45' fill='#22252a'/><circle cx='3' cy='3' r='.4' fill='#17191c'/></pattern></defs>")
-    # ön cam: gece otoyolu (uzakta şehir ışıkları ve karşı şerit farları)
-    b += "<rect width='800' height='170' fill='url(#sky)'/>"
-    b += "<path d='M0 150C120 140 260 146 400 140C540 146 680 140 800 150V170H0Z' fill='#0a0f18'/>"
-    for x, c, r in ((120, '#ffcf7a', 1.4), (170, '#ffcf7a', 1.1), (520, '#ffffff', 1.6), (560, '#ffffff', 1.2), (610, '#ff4a4a', 1.1), (660, '#ff4a4a', 1.4), (300, '#9fd0ff', .9), (720, '#ffcf7a', 1)):
-        b += f"<circle cx='{x}' cy='{146 + (x % 7) * .4:.1f}' r='{r}' fill='{c}' opacity='.85'/><circle cx='{x}' cy='146' r='{r * 4}' fill='{c}' opacity='.12' filter='url(#gl)'/>"
-    # ön cam üst bandı + A sütunları + güneşlik
-    b += "<path d='M0 0H800V18C620 30 180 30 0 18Z' fill='#0b0c0f'/><path d='M0 0L46 0L18 170H0Z' fill='#0c0d10'/><path d='M800 0L754 0L782 170H800Z' fill='#0c0d10'/>"
-    b += "<path d='M40 18C180 30 330 32 400 32V46C320 46 170 42 52 34Z' fill='#16181c' opacity='.9'/>"
-    # gösterge paneli (sarmal)
-    b += "<path d='M0 176C140 160 280 156 400 156C520 156 660 160 800 176V400H0Z' fill='url(#dash)'/>"
-    b += "<path d='M0 176C140 160 280 156 400 156C520 156 660 160 800 176' fill='none' stroke='#4a4f58' stroke-width='2'/>"
-    b += "<path d='M0 182C140 166 280 162 400 162C520 162 660 166 800 182' fill='none' stroke='#4fa3ff' stroke-width='1.6' opacity='.75' filter='url(#gl)'/>"
-    b += "<rect x='0' y='186' width='800' height='214' fill='url(#grain)' opacity='.55'/>"
-    # gösterge kümesi (direksiyonun arkasında, sol)
-    b += "<path d='M60 196C110 184 260 184 310 196L300 300C250 312 120 312 70 300Z' fill='#0c0d10' stroke='#2c3038' stroke-width='2'/>"
-    for cx, lab, val in ((120, 'km/h', 42), (250, 'x1000', 30)):
-        b += f"<circle cx='{cx}' cy='250' r='44' fill='url(#dial)' stroke='#3b434f' stroke-width='2'/>"
-        for i in range(11):
-            a = math.radians(140 + i * 26)
-            x1, y1 = cx + 38 * math.cos(a), 250 + 38 * math.sin(a)
-            x2, y2 = cx + (31 if i % 2 == 0 else 34) * math.cos(a), 250 + (31 if i % 2 == 0 else 34) * math.sin(a)
-            b += f"<line x1='{x1:.1f}' y1='{y1:.1f}' x2='{x2:.1f}' y2='{y2:.1f}' stroke='#dfe8f5' stroke-width='{1.6 if i % 2 == 0 else .9}' opacity='.9'/>"
-        a = math.radians(140 + val * 2.6)
-        b += (f"<g><line x1='{cx}' y1='250' x2='{cx + 33 * math.cos(a):.1f}' y2='{250 + 33 * math.sin(a):.1f}' stroke='#ff3b3b' stroke-width='2.2' stroke-linecap='round'/>"
-              f"<animateTransform attributeName='transform' type='rotate' values='0 {cx} 250;4 {cx} 250;-2 {cx} 250;0 {cx} 250' dur='{5 + cx % 3}s' repeatCount='indefinite'/></g>")
-        b += f"<circle cx='{cx}' cy='250' r='4' fill='#2a2f38'/>"
-    b += "<rect x='168' y='222' width='34' height='48' rx='4' fill='url(#scr)' stroke='#2c3a4e'/><rect x='172' y='228' width='26' height='4' rx='1' fill='#4fa3ff' opacity='.8'><animate attributeName='opacity' values='.8;.35;.8' dur='3s' repeatCount='indefinite'/></rect>"
-    b += "<rect x='172' y='238' width='18' height='3' rx='1' fill='#7fd0ff' opacity='.5'/><rect x='172' y='246' width='22' height='3' rx='1' fill='#7fd0ff' opacity='.5'/><rect x='172' y='256' width='12' height='3' rx='1' fill='#2ee66b' opacity='.7'/>"
-    # orta konsol: dokunmatik ekran + anahtar sıraları + havalandırma
-    b += "<rect x='372' y='190' width='110' height='66' rx='8' fill='#07090c' stroke='#30343c' stroke-width='2'/><rect x='378' y='196' width='98' height='54' rx='5' fill='url(#scr)'/>"
-    b += "<path d='M384 236C410 220 430 214 470 206' stroke='#4fa3ff' stroke-width='1.6' fill='none' opacity='.8'/><circle cx='470' cy='206' r='2.4' fill='#7fd0ff'/>"
-    for row in range(3):
-        for col in range(8):
-            x, y = 500 + col * 30, 196 + row * 26
-            on = (row * 8 + col) % 5 == 0
-            b += f"<rect x='{x}' y='{y}' width='24' height='18' rx='3' fill='#17191d' stroke='#33373f' stroke-width='.8'/>"
-            if on:
-                b += f"<rect x='{x + 8}' y='{y + 3}' width='8' height='2' rx='1' fill='#ffb020'><animate attributeName='opacity' values='1;.4;1' dur='{2 + col * .3:.1f}s' repeatCount='indefinite'/></rect>"
-            else:
-                b += f"<rect x='{x + 8}' y='{y + 3}' width='8' height='2' rx='1' fill='#3a3e46'/>"
-    for vx in (340, 760):
-        b += f"<rect x='{vx - 20}' y='196' width='44' height='28' rx='6' fill='url(#vent)' stroke='#30343c' stroke-width='1.5'/>"
-    b += "<path d='M0 330H800' stroke='#2a2d33' stroke-width='1.5'/><path d='M0 336H800' stroke='#4fa3ff' stroke-width='1' opacity='.35'/>"
+    """Modern uzun yol otobüsü kokpiti (Tourismo 2024 havası): panoramik ön camdan alacakaranlık otoyolu,
+    yumuşak hatlı mat siyah torpido, cam kaplı geniş dijital gösterge, ince ambiyans ışık çizgileri, minimal anahtar adaları."""
+    b = ("<defs>"
+         "<linearGradient id='sky' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#0d1630'/><stop offset='.45' stop-color='#2a3a66'/><stop offset='.75' stop-color='#c9687a'/><stop offset='.9' stop-color='#ffb27a'/><stop offset='1' stop-color='#ffd3a0'/></linearGradient>"
+         "<linearGradient id='mt1' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#3b3560'/><stop offset='1' stop-color='#2a2448'/></linearGradient>"
+         "<linearGradient id='mt2' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#1d1a33'/><stop offset='1' stop-color='#131226'/></linearGradient>"
+         "<linearGradient id='dash' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#26292f'/><stop offset='.05' stop-color='#17191d'/><stop offset='1' stop-color='#07080a'/></linearGradient>"
+         "<linearGradient id='glass' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#0e1626'/><stop offset='1' stop-color='#03060c'/></linearGradient>"
+         "<linearGradient id='amb' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='#4fa3ff' stop-opacity='0'/><stop offset='.2' stop-color='#4fa3ff'/><stop offset='.5' stop-color='#8fd0ff'/><stop offset='.8' stop-color='#4fa3ff'/><stop offset='1' stop-color='#4fa3ff' stop-opacity='0'/></linearGradient>"
+         "<linearGradient id='refl' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#fff' stop-opacity='.10'/><stop offset='.4' stop-color='#fff' stop-opacity='0'/></linearGradient>"
+         "<filter id='gl' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='2.2'/></filter>"
+         "<filter id='gl2' x='-20%' y='-200%' width='140%' height='500%'><feGaussianBlur stdDeviation='5'/></filter>"
+         "</defs>")
+    # panoramik ön cam: alacakaranlık, dağlar, ufukta otoyol ışıkları
+    b += "<rect width='800' height='200' fill='url(#sky)'/>"
+    b += "<circle cx='560' cy='176' r='26' fill='#ffe2b8' opacity='.55' filter='url(#gl2)'/>"
+    b += "<path d='M0 150C70 118 120 132 190 108C250 88 300 122 360 110C430 96 480 74 560 100C630 120 700 104 800 126V200H0Z' fill='url(#mt1)' opacity='.85'/>"
+    b += "<path d='M0 172C110 156 200 166 300 152C400 140 500 160 610 150C700 142 760 152 800 156V200H0Z' fill='url(#mt2)'/>"
+    for i, (x, c) in enumerate(((140, '#ffd27a'), (205, '#ffd27a'), (330, '#ffffff'), (372, '#ffffff'), (468, '#ff5a5a'), (520, '#ff5a5a'), (640, '#ffd27a'), (705, '#9fd0ff'))):
+        b += f"<circle cx='{x}' cy='{186 - (i % 3)}' r='1.3' fill='{c}'><animate attributeName='opacity' values='.4;1;.4' dur='{2.4 + i * .35:.2f}s' repeatCount='indefinite'/></circle>"
+    b += "<rect width='800' height='200' fill='url(#refl)'/>"
+    # ince A sütunları ve tavan konsolu
+    b += "<path d='M0 0H800V10C600 22 200 22 0 10Z' fill='#0a0b0e'/><path d='M0 0L30 0L10 200H0Z' fill='#0c0d10'/><path d='M800 0L770 0L790 200H800Z' fill='#0c0d10'/>"
+    b += "<path d='M300 10H500L488 22H312Z' fill='#141619'/><rect x='360' y='13' width='80' height='4' rx='2' fill='#4fa3ff' opacity='.6'/>"
+    # torpido: yumuşak tek parça yay
+    b += "<path d='M0 214C150 196 290 190 400 190C510 190 650 196 800 214V400H0Z' fill='url(#dash)'/>"
+    b += "<path d='M0 214C150 196 290 190 400 190C510 190 650 196 800 214' fill='none' stroke='#3a3e46' stroke-width='1.4'/>"
+    b += "<path d='M0 222C150 204 290 198 400 198C510 198 650 204 800 222' fill='none' stroke='url(#amb)' stroke-width='3' filter='url(#gl2)' opacity='.9'/>"
+    b += "<path d='M0 222C150 204 290 198 400 198C510 198 650 204 800 222' fill='none' stroke='url(#amb)' stroke-width='1.2'/>"
+    # geniş cam dijital gösterge (sol yarı + orta)
+    b += "<rect x='70' y='212' width='380' height='86' rx='14' fill='url(#glass)' stroke='#2e3644' stroke-width='1.5'/>"
+    b += "<rect x='70' y='212' width='380' height='40' rx='14' fill='url(#refl)'/>"
+    for cx, val, col in ((140, .62, '#8fd0ff'), (380, .38, '#7dffb4')):
+        b += f"<path d='M{cx - 40} 278A40 40 0 1 1 {cx + 40} 278' fill='none' stroke='#1c2636' stroke-width='5' stroke-linecap='round'/>"
+        a0 = math.pi
+        a1 = math.pi + math.pi * val
+        b += (f"<path d='M{cx - 40} 278A40 40 0 0 1 {cx + 40 * math.cos(a1):.1f} {278 + 40 * math.sin(a1):.1f}' fill='none' stroke='{col}' stroke-width='5' stroke-linecap='round' filter='url(#gl)'/>"
+              f"<path d='M{cx - 40} 278A40 40 0 0 1 {cx + 40 * math.cos(a1):.1f} {278 + 40 * math.sin(a1):.1f}' fill='none' stroke='{col}' stroke-width='3' stroke-linecap='round'/>")
+    b += "<text x='140' y='272' font-family='Arial' font-weight='700' font-size='22' fill='#eaf4ff' text-anchor='middle'>88</text><text x='140' y='286' font-family='Arial' font-size='7' fill='#8fa3c2' text-anchor='middle'>km/h</text>"
+    b += "<text x='380' y='272' font-family='Arial' font-weight='700' font-size='14' fill='#eaf4ff' text-anchor='middle'>D</text><text x='380' y='286' font-family='Arial' font-size='7' fill='#8fa3c2' text-anchor='middle'>12 / 12</text>"
+    # orta: navigasyon şeridi
+    b += "<rect x='206' y='224' width='108' height='62' rx='8' fill='#071122' stroke='#1d2a40'/>"
+    b += "<path d='M216 280C236 262 250 258 262 246C274 234 288 232 304 226' stroke='#4fa3ff' stroke-width='3' fill='none' stroke-linecap='round'/>"
+    b += "<circle cx='262' cy='246' r='4' fill='#fff'><animate attributeName='r' values='3;5;3' dur='2s' repeatCount='indefinite'/></circle>"
+    b += "<text x='260' y='236' font-family='Arial' font-size='7' fill='#8fa3c2' text-anchor='middle'>A1  ·  142 km</text>"
+    # sağ: ince anahtar adası (dokunmatik, ışıklı)
+    b += "<rect x='500' y='220' width='250' height='54' rx='12' fill='#0c0d10' stroke='#272b32' stroke-width='1.4'/>"
+    for i in range(7):
+        x = 520 + i * 32
+        on = i in (1, 4)
+        b += f"<rect x='{x}' y='232' width='22' height='30' rx='6' fill='#15171b' stroke='#2c3038' stroke-width='.8'/>"
+        b += f"<rect x='{x + 7}' y='236' width='8' height='2' rx='1' fill='{'#4fa3ff' if on else '#2f343c'}'/>"
+    # alt yan havalandırmalar (ince yatay)
+    for vx in (470, 770):
+        b += f"<rect x='{vx - 30}' y='300' width='60' height='14' rx='7' fill='#0b0c0e' stroke='#262a31'/>" + "".join(f"<rect x='{vx - 24}' y='{303 + k * 3}' width='48' height='1.2' fill='#2c3038'/>" for k in range(3))
+    b += "<path d='M0 334H800' stroke='#1e2126' stroke-width='1.4'/>"
     return U(_svgdoc(b, "0 0 800 400", "xMidYMax slice"))
 
 
@@ -143,13 +146,14 @@ CHROME_LOGO = "linear-gradient(160deg,#ffffff 0%,#c9ced6 35%,#7a808a 55%,#eef1f4
 
 
 # logo, göbekteki yuvanın (tools/process_wheels.py ölçer) içinde bu oranda yer kaplar
-LOGO_SIZE = {"bmw_m": "94%", "bmw_g": "94%", "maybach": "80%", "porsche": "64%", "ferrari": "128% auto",
+LOGO_SIZE = {"bmw_m": "94%", "bmw_g": "94%", "maybach": "64%", "porsche": "50%", "ferrari": "128% auto",
              "audi_r8": "92%", "gti": "76%", "rline": "76%", "tourismo": "96%"}
 _META = json.loads((Path(__file__).resolve().parent / "wheel_art" / "meta.json").read_text()) if (Path(__file__).resolve().parent / "wheel_art" / "meta.json").exists() else {}
 # direksiyonun üstüne düşen (dönmeyen) ortam ışığı rengi: direksiyon arka planla bütünleşir
-TINT = {"bmw_m": "rgba(63,169,245,.06)", "bmw_g": "rgba(226,39,24,.06)", "maybach": "rgba(255,180,150,.06)", "porsche": "rgba(245,196,0,.05)",
-        "ferrari": "rgba(220,20,30,.09)", "audi_r8": "rgba(208,16,30,.06)", "gti": "rgba(200,16,46,.07)", "rline": "rgba(10,160,255,.07)",
-        "tourismo": "rgba(80,160,255,.07)"}
+LOGO_SCALE = {"ferrari": .8}   # rozetin yuva içindeki boyutu (Ferrari sarı diski yuvadan küçük)
+TINT = {"bmw_m": "rgba(63,169,245,.03)", "bmw_g": "rgba(226,39,24,.03)", "maybach": "rgba(255,180,150,.03)", "porsche": "rgba(245,196,0,.02)",
+        "ferrari": "rgba(220,20,30,.04)", "audi_r8": "rgba(208,16,30,.03)", "gti": "rgba(200,16,46,.03)", "rline": "rgba(10,160,255,.03)",
+        "tourismo": "rgba(80,160,255,.03)"}
 RASTER = {}   # tema → (dosya adı, bayt): Gemini ile çizilip tools/process_wheels.py ile hazırlanan direksiyon fotoğrafları
 _ART = Path(__file__).resolve().parent / "wheel_art"
 
@@ -168,7 +172,7 @@ def WT(name, wheel, logo_key, logo_mode, vars, extra, logo_size='70%'):
         if h:                                   # logo tam yuvaya oturur
             v["--wl-x"] = f"{h['x'] * 100:.2f}%"
             v["--wl-y"] = f"{h['y'] * 100:.2f}%"
-            v["--wl-d"] = f"{h['r'] * 200:.2f}%"
+            v["--wl-d"] = f"{h['r'] * 200 * LOGO_SCALE.get(name, 1):.2f}%"
     else:
         v["--wh-art"] = U(_WH[wheel]())
     v["--wl-size"] = logo_size

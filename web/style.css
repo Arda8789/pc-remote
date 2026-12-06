@@ -689,7 +689,7 @@ body.mode-wheel #wheelui{display:block}
 .wh-shade>i{position:absolute;inset:-30%;will-change:transform;
   background:radial-gradient(55% 45% at 50% 26%,rgba(255,255,255,var(--wh-hl,.08)),transparent 70%),linear-gradient(180deg,transparent 45%,rgba(0,0,0,var(--wh-sd,.32)) 78%),var(--wh-tint,linear-gradient(transparent,transparent))}
 .wh-wheel::before{content:"";position:absolute;left:10%;right:10%;bottom:-3%;height:16%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.5),transparent);pointer-events:none}
-.wh-wheel::after{content:"";position:absolute;inset:-4%;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,transparent 86%,color-mix(in srgb,var(--glow) 35%,transparent) 93%,transparent 100%);opacity:.55}
+.wh-wheel::after{content:"";position:absolute;inset:-4%;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,transparent 86%,color-mix(in srgb,var(--glow) 35%,transparent) 93%,transparent 100%);opacity:.22}
 .wh-rot{z-index:1}.wh-wheel::before,.wh-wheel::after{z-index:0}
 /* v7.3.1: TactPad Original direksiyon: logo göbek yuvasına, uzay temasının ışığı */
-body{--wl-x:0%;--wl-y:1.41%;--wl-d:27.2%;--wl-size:62%;--wh-tint:linear-gradient(rgba(110,140,255,.07),rgba(110,140,255,.07))}
+body{--wl-x:0%;--wl-y:1.41%;--wl-d:27.2%;--wl-size:62%;--wh-tint:linear-gradient(rgba(110,140,255,.035),rgba(110,140,255,.035))}
