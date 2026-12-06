@@ -6,7 +6,7 @@
  */
 'use strict';
 (() => {
-const VERSION = '8.2.6';
+const VERSION = '8.2.7';
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
 const qs = new URLSearchParams(location.search);
@@ -1218,13 +1218,101 @@ const settings = $('#settings');
 function openSettings(tab) {
   if (tab === 'theme') { themeSec = null; $('#th-secs').hidden = false; $('#th-head').hidden = true; $('#themes').hidden = true; }
   releaseAll(); if (window.TPW) window.TPW.release();
+  if (settings.hidden && UIS) UIS.play('open');
   settings.hidden = false;
   const cur = $('.st-nav [data-tab].on');
   if (!tab && cur && cur.classList.contains(MODE === 'wheel' ? 'ponly' : 'wonly')) tab = MODE === 'wheel' ? 'wsteer' : 'conn';
   if (tab) showTab(tab);
   renderThemes(); renderSlots(); refreshSettings(); if (window.TPW) window.TPW.refresh();
 }
-function closeSettings() { settings.hidden = true; }
+function closeSettings() { if (!settings.hidden && UIS) UIS.play('close'); settings.hidden = true; }
+// =====================================================================
+// Ayar sesleri: Web Audio ile sentezlenir (dosya yok, gecikmesiz). Her öğe türünün kendi sesi var.
+//   menü (kenar çubuğu) · düğme · anahtar aç / kapa · seçim (segment, kart) · kaydırıcı · kapanış
+// Hepsi kısa, yumuşak, hafif yankılı; sert "bip" yok. Ses seviyesi: Performans → Ses seviyesi.
+// =====================================================================
+var UIS = {
+  ctx: null, out: null, wet: null, lastTick: 0,
+  on() { return store.get('uisfx', true); },
+  ensure() {
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
+      if (!this.ctx) {
+        const c = this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        // ana çıkış: hafif sıkıştırıcı (tepe sesleri yumuşatır) + kısa oda yankısı
+        const comp = c.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3; comp.attack.value = .002; comp.release.value = .12;
+        comp.connect(c.destination);
+        this.out = c.createGain(); this.out.connect(comp);
+        const len = Math.floor(c.sampleRate * .45), ir = c.createBuffer(2, len, c.sampleRate);
+        for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2) * .5; }
+        const conv = c.createConvolver(); conv.buffer = ir;
+        const damp = c.createBiquadFilter(); damp.type = 'lowpass'; damp.frequency.value = 4200;
+        this.wet = c.createGain(); this.wet.gain.value = .14;
+        this.wet.connect(conv); conv.connect(damp); damp.connect(comp);
+      }
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+    } catch {}
+    return this.ctx;
+  },
+  // tek ses katmanı: sinüs/üçgen + perde kayması + üstel sönüm
+  tone(t, f, f2, dur, g, type = 'sine', wet = 1) {
+    const c = this.ctx, o = c.createOscillator(), v = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur * .8);
+    v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + .004); v.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(v); v.connect(this.out); if (wet) v.connect(this.wet);
+    o.start(t); o.stop(t + dur + .02);
+  },
+  // dokunsal "tık": filtrelenmiş kısa gürültü
+  tap(t, freq, q, dur, g) {
+    const c = this.ctx, len = Math.floor(c.sampleRate * dur), b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 5);
+    const n = c.createBufferSource(); n.buffer = b;
+    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = q;
+    const v = c.createGain(); v.gain.value = g;
+    n.connect(bp); bp.connect(v); v.connect(this.out); n.start(t);
+  },
+  play(kind, x = 0) {
+    if (!this.on()) return;
+    const c = this.ensure(); if (!c || !this.out) return;
+    this.out.gain.value = .55 * (store.get('sfxVol', 70) / 100);
+    const t = c.currentTime + .003;
+    switch (kind) {
+      case 'nav':      // kenar çubuğu: cam gibi yumuşak "tink"
+        this.tone(t, 1568, 1480, .16, .22); this.tone(t, 3136, 2960, .09, .05); this.tap(t, 5200, 1.4, .012, .10); break;
+      case 'click':    // düğme: tok, dokunsal tuş
+        this.tap(t, 2300, 1.1, .018, .38); this.tone(t, 210, 120, .06, .30, 'sine', 0); this.tone(t, 1180, 1050, .05, .05); break;
+      case 'on':       // anahtar açık: yükselen iki nota (yumuşak "tıng-tıng")
+        this.tap(t, 3000, 1.2, .010, .14); this.tone(t, 988, 0, .12, .16); this.tone(t + .055, 1319, 0, .18, .17); this.tone(t + .055, 2638, 0, .08, .03); break;
+      case 'off':      // anahtar kapalı: alçalan, daha kısık
+        this.tap(t, 2200, 1.2, .010, .12); this.tone(t, 1175, 0, .10, .13); this.tone(t + .05, 784, 0, .16, .12); break;
+      case 'select':   // seçim: marimba vuruşu
+        this.tone(t, 1047, 0, .20, .20); this.tone(t, 4188, 0, .05, .04, 'sine', 0); this.tone(t, 523, 0, .12, .06); this.tap(t, 3800, 1.6, .008, .08); break;
+      case 'tick': {   // kaydırıcı: değere göre perdesi değişen ince tık (sık çalmaz)
+        const now = performance.now(); if (now - this.lastTick < 38) return; this.lastTick = now;
+        this.tone(t, 1400 + x * 1400, 0, .025, .07, 'triangle', 0); break;
+      }
+      case 'close':    // ayarlardan çıkış: yumuşak aşağı süpürme
+        this.tone(t, 880, 520, .16, .14); this.tone(t + .02, 1320, 780, .12, .05); break;
+      case 'open':     // ayarlar açılış: yukarı süpürme
+        this.tone(t, 520, 880, .16, .13); this.tone(t + .02, 780, 1320, .12, .05); break;
+    }
+  },
+};
+// Ayarlar ekranındaki etkileşimleri türüne göre seslendir (tek dinleyici)
+settings.addEventListener('click', (e) => {
+  const el = e.target.closest('button, .th-card, [data-pick], [data-dl], label'); if (!el || el.disabled) return;
+  if (el.matches('.st-nav button')) { if (!el.matches('.back, .home-btn')) UIS.play('nav'); return; }   // çıkış sesi closeSettings'te
+  if (el.closest('.seg, .wseg, .wcards, .wbeh') || el.matches('.th-card, [data-pick], [data-dl], [data-sec], [data-v]')) return UIS.play('select');
+  if (el.tagName === 'BUTTON') return UIS.play('click');
+}, true);
+settings.addEventListener('change', (e) => { const i = e.target; if (i.matches('input[type=checkbox]')) UIS.play(i.checked ? 'on' : 'off'); }, true);
+(() => {
+  const sw = $('#o-uisfx'), tb = $('#o-uisfxtest'); if (!sw) return;
+  sw.checked = store.get('uisfx', true);
+  sw.addEventListener('change', () => { store.set('uisfx', sw.checked); if (sw.checked) UIS.play('on'); });
+  if (tb) tb.addEventListener('click', (e) => { e.stopPropagation(); ['nav', 'click', 'on', 'off', 'select', 'open', 'close'].forEach((k, i) => setTimeout(() => UIS.play(k), i * 420)); for (let i = 0; i < 8; i++) setTimeout(() => UIS.play('tick', i / 7), 3000 + i * 60); });
+})();
+settings.addEventListener('input', (e) => { const i = e.target; if (i.matches('input[type=range]')) UIS.play('tick', (i.value - (i.min || 0)) / ((i.max || 100) - (i.min || 0))); }, true);
 function showTab(t) {
   $$('.st-nav [data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
   $$('.pane').forEach((p) => p.classList.toggle('on', p.dataset.pane === t));
