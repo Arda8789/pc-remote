@@ -13,8 +13,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg?v=6" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png?v=6">
-<link rel="stylesheet" href="style.css?v=81">
-<link rel="stylesheet" href="themes.css?v=81">
+<link rel="stylesheet" href="style.css?v=82">
+<link rel="stylesheet" href="themes.css?v=82">
 <script src="env.js"></script>
 </head>
 <body data-th="tactpad">
@@ -148,7 +148,7 @@
     <div id="wheelui" aria-label="Direksiyon seti">
       <button type="button" class="wh-ib wh-menu" id="wh-menu" aria-label="Ayarlar"><i class="wh-dot"></i><span id="wh-st">—</span><svg viewBox="0 0 24 24"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 000-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 00-1.7-1L15 3h-4l-.4 2.8a7.3 7.3 0 00-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 000 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 001.7 1L11 21h4l.4-2.8a7.3 7.3 0 001.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7z"/></svg></button>
       <div class="wh-items" id="wh-items">
-        <div class="wi wh-dash" data-wid="dash"><div class="wh-gear"><b id="wh-gear">N</b><small id="wh-gmode">MANUEL</small></div><div class="wh-meter"><i id="wh-sbar"></i><span id="wh-sdeg">0%</span></div><div class="wh-speed" id="wh-speed" hidden><b>0</b><small>km/h</small><i class="wh-rpmbar"><i id="wh-rpm"></i></i></div></div>
+        <div class="wi wh-dash" data-wid="dash"><div class="cl-side cl-l"><div class="wh-speed" id="wh-speed"><b>0</b><small>km/h</small></div><div class="cl-tags"><span class="cl-lim" id="wh-lim" hidden>0</span><span class="cl-cc" id="wh-cc" hidden>0</span></div><div class="wh-meter"><i id="wh-sbar"></i><span id="wh-sdeg">0%</span></div></div><div class="wh-gear"><b id="wh-gear">N</b></div><div class="cl-side cl-r"><small class="cl-mode" id="wh-gmode">MANUEL</small><div class="cl-rpm" id="wh-rpmseg"></div><div class="cl-rpmt"><b id="wh-rpmn">0</b><small>rpm</small></div><div class="cl-fuel" id="wh-fuel" hidden><i></i><span>0%</span></div><i class="wh-rpmbar" hidden><i id="wh-rpm"></i></i></div></div>
         <button type="button" class="wi wh-ib wh-center" data-wid="center" id="wh-center" aria-label="Direksiyonu ortala"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Ortala</span></button>
         <div class="wi wh-wheelbox" data-wid="wheel" id="wh-wheelbox">
           <div class="wh-wheel" id="wh-wheel">
@@ -181,9 +181,9 @@
         <div class="wi wh-shift" data-wid="shift" id="wh-shift"></div>
         <button type="button" class="wi wh-paddle" data-wid="padL" data-sq="-1" aria-label="Vites düşür">−</button>
         <button type="button" class="wi wh-paddle" data-wid="padR" data-sq="1" aria-label="Vites yükselt">+</button>
-        <div class="wi wh-ped" data-wid="clutch" data-ped="clutch" id="wp-clutch"><span class="wp-grip"></span><i class="wp-fill"></i><b class="wp-pct">0</b><em>DEBRİYAJ</em></div>
-        <div class="wi wh-ped" data-wid="brake" data-ped="brake" id="wp-brake"><span class="wp-grip"></span><i class="wp-fill"></i><b class="wp-pct">0</b><em>FREN</em></div>
-        <div class="wi wh-ped wh-gas" data-wid="gas" data-ped="gas" id="wp-gas"><span class="wp-grip"></span><i class="wp-fill"></i><b class="wp-pct">0</b><em>GAZ</em></div>
+        <div class="wi wh-ped" data-wid="clutch" data-ped="clutch" id="wp-clutch"><span class="wp-track"><i class="wp-fill"></i><span class="wp-grip"></span><span class="wp-lvl"><i></i></span></span><span class="wp-ticks"><i></i><i></i><i></i></span><b class="wp-pct">0</b><em>DEBRİYAJ</em></div>
+        <div class="wi wh-ped" data-wid="brake" data-ped="brake" id="wp-brake"><span class="wp-track"><i class="wp-fill"></i><span class="wp-grip"></span><span class="wp-lvl"><i></i></span></span><span class="wp-ticks"><i></i><i></i><i></i></span><b class="wp-pct">0</b><em>FREN</em></div>
+        <div class="wi wh-ped wh-gas" data-wid="gas" data-ped="gas" id="wp-gas"><span class="wp-track"><i class="wp-fill"></i><span class="wp-grip"></span><span class="wp-lvl"><i></i></span></span><span class="wp-ticks"><i></i><i></i><i></i></span><b class="wp-pct">0</b><em>GAZ</em></div>
       </div>
       <div class="wedit" id="wedit" hidden>
         <span class="we-name" id="we-name">Bir öğeye dokunun, sürükleyin</span>
@@ -396,7 +396,10 @@
           <div class="row"><div class="rl"><b>Debriyaj pedalı</b><small>Manuel viteste debriyajı göster</small></div><input type="checkbox" class="sw" data-w="clutch"></div>
         </div>
         <div class="group">
-          <div class="crow"><div class="rl"><b>H vitesi oyuna nasıl gitsin</b><small></small></div><div class="wseg wcards" data-w="hOut"><button data-v="buttons"><svg viewBox='0 0 64 40' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M14 6v28M28 6v28M42 6v28M14 20h28'/><text x='5' y='9' font-size='7' font-weight='700' fill='var(--acc)' stroke='none' font-family='Arial'>1</text><text x='19' y='9' font-size='7' font-weight='700' fill='var(--acc)' stroke='none' font-family='Arial'>3</text><text x='33' y='9' font-size='7' font-weight='700' fill='var(--acc)' stroke='none' font-family='Arial'>5</text><text x='5' y='38' font-size='7' font-weight='700' fill='var(--acc)' stroke='none' font-family='Arial'>2</text><text x='19' y='38' font-size='7' font-weight='700' fill='var(--acc)' stroke='none' font-family='Arial'>4</text><text x='33' y='38' font-size='7' font-weight='700' fill='var(--acc)' stroke='none' font-family='Arial'>6</text></svg><b>Vites düğmeleri</b><small>Oyunda H-shifter (Assetto Corsa)</small></button><button data-v="seq"><svg viewBox='0 0 64 40' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M14 6v28M28 6v28M42 6v28M14 20h28'/><path d='M54 26V8M50 12l4-4 4 4M54 14v18M50 28l4 4 4-4' stroke='var(--acc)' stroke-width='2.2'/></svg><b>Sıralı darbe</b><small>Oyunda yalnızca vites yükselt/düşür (ETS2)</small></button></div></div>
+          <div class="crow"><div class="rl"><b>H vitesi oyuna nasıl gitsin</b><small></small></div><div class="wseg wcards" data-w="hOut"><button data-v="buttons"><svg viewBox='0 0 64 40' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M14 6v28M28 6v28M42 6v28M14 20h28'/><text x='5' y='9' font-size='7' font-weight='700' fill='var(--acc)' stroke='none' font-family='Arial'>1</text><text x='19' y='9' font-size='7' font-weight='700' fill='var(--acc)' stroke='none' font-family='Arial'>3</text><text x='33' y='9' font-size='7' font-weight='700' fill='var(--acc)' stroke='none' font-family='Arial'>5</text><text x='5' y='38' font-size='7' font-weight='700' fill='var(--acc)' stroke='none' font-family='Arial'>2</text><text x='19' y='38' font-size='7' font-weight='700' fill='var(--acc)' stroke='none' font-family='Arial'>4</text><text x='33' y='38' font-size='7' font-weight='700' fill='var(--acc)' stroke='none' font-family='Arial'>6</text></svg><b>Vites düğmeleri</b><small>Oyunda H-shifter · debriyajla (ETS2, ATS, AC) — önerilen</small></button><button data-v="seq"><svg viewBox='0 0 64 40' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M14 6v28M28 6v28M42 6v28M14 20h28'/><path d='M54 26V8M50 12l4-4 4 4M54 14v18M50 28l4 4 4-4' stroke='var(--acc)' stroke-width='2.2'/></svg><b>Sıralı darbe</b><small>Oyunda yalnızca vites yükselt/düşür</small></button></div></div>
+          <div class="row"><div class="rl"><b>Aktarmalı vites (Range)</b><small>6–7 vitesi geçen kamyonlar için düşük/yüksek grup anahtarı. Vites kolunun altında görünür. ETS2/ATS ile uyumlu</small></div><input type="checkbox" class="sw" data-w="range"></div>
+          <div class="row"><div class="rl"><b>Ara vites (Splitter)</b><small>Her vitesi ikiye böler (L/H) · 12–24 vitesli şanzımanlar</small></div><input type="checkbox" class="sw" data-w="split"></div>
+          <div class="row"><div class="rl"><b>Aktarma anahtarı oyuna</b><small>Aç-kapa: her değişimde tek basış (oyunda "toggle") · Konum: yüksekteyken basılı kalır</small></div><div class="wseg" data-w="rgOut"><button data-v="tap">Aç-kapa</button><button data-v="hold">Konum</button></div></div>
           <div class="row"><div class="rl"><b>Otomatikte vites darbesi</b><small>P→R→N→D geçişlerini oyuna vites yükselt/düşür olarak da gönder (ETS2 için önerilir)</small></div><input type="checkbox" class="sw" data-w="autoPulse"></div>
           <div class="row"><div class="rl"><b>Vites titreşimi</b><small>Vites değişince kısa titreşim (Android)</small></div><input type="checkbox" class="sw" data-w="gearHap"></div>
         </div>
@@ -467,8 +470,8 @@
 </svg>
 
 <script src="qrcode.js"></script>
-<script src="themes.js?v=81"></script>
-<script src="app.js?v=81"></script>
-<script src="wheel.js?v=81"></script>
+<script src="themes.js?v=82"></script>
+<script src="app.js?v=82"></script>
+<script src="wheel.js?v=82"></script>
 </body>
 </html>

@@ -38,7 +38,7 @@ try:
 except Exception as e:  # pragma: no cover
     RTC_ERR = f"{type(e).__name__}: {e}"
 
-VERSION = "8.0.0"
+VERSION = "8.1.0"
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT.parent / "web"
 CFG_PATH = ROOT / "config.json"
@@ -249,7 +249,8 @@ VJ_GEAR = {1: 3, 2: 4, 3: 5, 4: 6, 5: 7, 6: 8, 7: 9, -1: 10}
 VJ_AUTO = {0: 11, 1: 12, 2: 13, 3: 14}           # P R N D
 VJ_ACTION_BASE = 15                             # telefondaki eylem tuşları: bit2 → 15, bit3 → 16 ...
 ACTION_NAMES = ["El freni", "Korna", "Farlar", "Sol sinyal", "Sağ sinyal", "Dörtlü", "Motor", "Kamera",
-                "Silecek", "Hız sabitleyici", "Duraklat / Menü", "Ekstra 1", "Ekstra 2", "Uzun far"]
+                "Silecek", "Hız sabitleyici", "Duraklat / Menü", "Ekstra 1", "Ekstra 2", "Uzun far",
+                "Aktarma (Range)", "Ara vites (Splitter)"]
 ACTION_NAMES[6] = "Kontak"
 HID_X, HID_Y, HID_Z, HID_RX, HID_RY = 0x30, 0x31, 0x32, 0x33, 0x34
 VJOY_URL = "https://github.com/BrunnerInnovation/vJoy/releases/download/v2.2.2.0/vJoySetup_v2.2.2.0_Win10_Win11.exe"
@@ -1303,6 +1304,7 @@ class App:
         self.hub = Hub(self.cfg)
         global TELE
         TELE = Telemetry(self.hub, ROOT / "plugins" / "scs-telemetry.dll")
+        round_window_corners()
         self.sig = Signaling(self.hub)
         self.stop = asyncio.Event()
         self.ip = lan_ip()
@@ -1506,6 +1508,46 @@ def banner(app: App, panel: str) -> None:
     print(f"  Yönetim paneli     : {panel}")
     print(f"  Sanal kol sürücüsü : {'HAZIR' if vg else 'YOK -> ' + str(VG_ERR)}")
     print(f"{line}\n  Kapatmak için bu pencerede Ctrl+C veya paneldeki 'Kapat'.\n")
+
+
+def round_window_corners() -> None:
+    """Windows 11: panel penceresinin köşelerini yuvarlat (DWM). Pencere açılıp kapandıkça arka planda yeniden uygular."""
+    if os.name != "nt":
+        return
+    import ctypes
+    import threading
+    from ctypes import wintypes
+
+    def worker():
+        try:
+            u32, dwm = ctypes.windll.user32, ctypes.windll.dwmapi
+        except Exception:
+            return
+        done: set[int] = set()
+        PROC = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+
+        def cb(hwnd, _):
+            n = u32.GetWindowTextLengthW(hwnd)
+            if n and hwnd not in done and u32.IsWindowVisible(hwnd):
+                buf = ctypes.create_unicode_buffer(n + 1)
+                u32.GetWindowTextW(hwnd, buf, n + 1)
+                if buf.value.startswith("TactPad"):
+                    pref = ctypes.c_int(2)                  # DWMWCP_ROUND
+                    dwm.DwmSetWindowAttribute(hwnd, 33, ctypes.byref(pref), 4)   # DWMWA_WINDOW_CORNER_PREFERENCE
+                    dark = ctypes.c_int(1)                  # koyu başlık çubuğu
+                    dwm.DwmSetWindowAttribute(hwnd, 20, ctypes.byref(dark), 4)
+                    cap = ctypes.c_int(0x00140A04)          # başlık rengi (koyu lacivert, BGR)
+                    dwm.DwmSetWindowAttribute(hwnd, 35, ctypes.byref(cap), 4)
+                    done.add(hwnd)
+            return True
+        proc = PROC(cb)
+        while True:
+            try:
+                u32.EnumWindows(proc, 0)
+            except Exception:
+                return
+            time.sleep(2)
+    threading.Thread(target=worker, daemon=True).start()
 
 
 def open_app_window(url: str) -> None:

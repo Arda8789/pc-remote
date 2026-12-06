@@ -194,3 +194,19 @@ Uygulama artık **ana menü** ile açılır: **Gamepad** veya **Direksiyon Seti*
 
 Geliştirici notu: kurulum dosyası `.github/workflows/windows-installer.yml` ile GitHub'ın Windows makinesinde derlenir (PyInstaller + Inno Setup) ve Releases'a konur.
 Yalnızca kod değişikliklerinde yeni kurulum gerekmez (uygulama kendini günceller); yeni Python paketi eklenirse `web/version.json` içindeki `runtime` artırılır ve kullanıcılar yeni kurulumu otomatik alır.
+
+## v8.1
+- Pedallar bırakılınca 1 saniyede yumuşakça iner; inerken tekrar tutulursa o değerden devam eder.
+- Daha küçük, modern pedallar: renkli dolum, parlayan dokunma çizgisi, yeni yüzde göstergesi. Artık vitesle çakışmıyor.
+- Vites kolu: sürüklerken oyuna hiçbir şey gitmez, vites topuz bırakıldığı an gönderilir. Oyunda vites atamaları artık doğru çalışır.
+- ETS2/ATS: H vitesi yeniden "vites düğmeleri" olarak gider (H-shifter, debriyajla).
+- Aktarmalı vites (varsayılan kapalı · Ayarlar → Vites):
+  - Range (LO/HI): Düğme 29
+  - Splitter (L/H): Düğme 30
+  - Gönderim şekli: "Aç-kapa" veya "Konum".
+- Üst orta gösterge: hız, vites, devir şeridi, hız sınırı, hız sabitleyici ve yakıt.
+- PC paneli:
+  - pencereyi tam doldurur
+  - pencere durumunda yuvarlak köşeli
+  - üst çubuk daha geniş, uygulama adı daha büyük
+- Mercedes Tourismo teması sıfırdan: gece seferinde lüks yolcu salonu.

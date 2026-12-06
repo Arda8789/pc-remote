@@ -66,69 +66,153 @@ def perforation(col='#000', op=.5, tile=7, r=1):
 
 
 def coach_cockpit():
-    """Tourismo · Gündüz Ekspres (v8, sıfırdan): aydınlık, ferah, modern lüks otobüs sürücü yeri.
-    Panoramik ön cam: sabah ışığı, yumuşak bulutlar, mavi dağlar, gölde yansıma; cama düşen güneş parlaması.
-    Torpido: mat antrasit güneşlik + fırçalanmış alüminyum şerit + turkuaz ambiyans; yüzen cam ekran adası (sağda)."""
-    import math as _m
-    b = ("<defs>"
-         "<linearGradient id='sk' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#4f8fd6'/><stop offset='.5' stop-color='#9cc8ef'/><stop offset='.82' stop-color='#e6f1fb'/><stop offset='1' stop-color='#fff4e2'/></linearGradient>"
-         "<radialGradient id='sun' cx='.5' cy='.5' r='.5'><stop offset='0' stop-color='#fffdf5'/><stop offset='.25' stop-color='#fff3cf' stop-opacity='.9'/><stop offset='1' stop-color='#ffe1a6' stop-opacity='0'/></radialGradient>"
-         "<linearGradient id='m1' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#7d9dc4'/><stop offset='1' stop-color='#a9c2de'/></linearGradient>"
-         "<linearGradient id='m2' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#4f6f8f'/><stop offset='1' stop-color='#6f8aa6'/></linearGradient>"
-         "<linearGradient id='lake' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#9fc4e6'/><stop offset='1' stop-color='#5e88b4'/></linearGradient>"
-         "<linearGradient id='visor' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#3b3f46'/><stop offset='.25' stop-color='#262a30'/><stop offset='1' stop-color='#15171b'/></linearGradient>"
-         "<linearGradient id='low' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#2f3238'/><stop offset='1' stop-color='#17191d'/></linearGradient>"
-         "<linearGradient id='alu' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#f4f6f8'/><stop offset='.45' stop-color='#b7bdc6'/><stop offset='.55' stop-color='#8d949e'/><stop offset='1' stop-color='#d7dce2'/></linearGradient>"
-         "<pattern id='brush' width='200' height='4' patternUnits='userSpaceOnUse'><rect width='200' height='4' fill='none'/><path d='M0 1H200M0 3H200' stroke='#fff' stroke-opacity='.12' stroke-width='.4'/></pattern>"
-         "<linearGradient id='tl' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='#2ad4c8' stop-opacity='0'/><stop offset='.2' stop-color='#2ad4c8'/><stop offset='.5' stop-color='#8ff6ee'/><stop offset='.8' stop-color='#2ad4c8'/><stop offset='1' stop-color='#2ad4c8' stop-opacity='0'/></linearGradient>"
-         "<linearGradient id='gl' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#1b2430' stop-opacity='.92'/><stop offset='1' stop-color='#0b1017' stop-opacity='.96'/></linearGradient>"
-         "<linearGradient id='ref' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#fff' stop-opacity='.35'/><stop offset='.45' stop-color='#fff' stop-opacity='0'/></linearGradient>"
-         "<filter id='b3' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='3'/></filter>"
-         "<filter id='b8' x='-50%' y='-300%' width='200%' height='700%'><feGaussianBlur stdDeviation='7'/></filter>"
-         "<filter id='cl' x='-20%' y='-50%' width='140%' height='200%'><feGaussianBlur stdDeviation='6'/></filter>"
+    """Tourismo · Gece Seferi (v8.1, sıfırdan): lüks bir otobüsün yolcu salonu, koridordan arkaya bakış.
+    Perspektif kabin: tavanda birleşen LED şeritleri, bagaj rafları altında okuma lambaları, iki yanda
+    gece manzarasının aktığı geniş camlar, beyaz başlık örtülü deri koltuk sıraları, koridorda adım ışıkları.
+    Ekran/gösterge yok."""
+    VX, VY = 400.0, 168.0                          # kaçış noktası
+    def P(x, y, z):                                # yakın düzlem koordinatı (x,y) → derinlik z'de ekran noktası
+        s = 1.0 / (1.0 + z * .55)
+        return VX + (x - VX) * s, VY + (y - VY) * s
+    def pt(x, y, z): a, b = P(x, y, z); return f"{a:.1f} {b:.1f}"
+    def quad(p1, p2, p3, p4, fill, extra=""):
+        return f"<path d='M{pt(*p1)}L{pt(*p2)}L{pt(*p3)}L{pt(*p4)}Z' fill='{fill}' {extra}/>"
+    ZF = 9.0                                       # arka duvar derinliği
+    L, R, CE, FL = -140.0, 940.0, -70.0, 470.0     # kabin kesiti (yakın düzlemde)
+    WT, WB = 30.0, 245.0                           # cam bandı üst/alt
+    d = ("<defs>"
+         "<linearGradient id='ce' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#2a2826'/><stop offset='1' stop-color='#3b3732'/></linearGradient>"
+         "<linearGradient id='fl' x1='0' y1='1' x2='0' y2='0'><stop offset='0' stop-color='#141518'/><stop offset='1' stop-color='#25252a'/></linearGradient>"
+         "<linearGradient id='wl' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#34322f'/><stop offset='1' stop-color='#1e1d1c'/></linearGradient>"
+         "<linearGradient id='gls' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#0a1424'/><stop offset='.55' stop-color='#1b3354'/><stop offset='.72' stop-color='#4a4560'/><stop offset='.8' stop-color='#1a1a22'/><stop offset='1' stop-color='#0b0d12'/></linearGradient>"
+         "<linearGradient id='fab' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#4d5870'/><stop offset='.5' stop-color='#2f3849'/><stop offset='1' stop-color='#1a2030'/></linearGradient>"
+         "<linearGradient id='cus' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#323946'/><stop offset='1' stop-color='#161a21'/></linearGradient>"
+         "<linearGradient id='hc' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#f6f3ec'/><stop offset='1' stop-color='#cfc9bd'/></linearGradient>"
+         "<linearGradient id='led' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='#fff1d6'/><stop offset='1' stop-color='#ffd49a'/></linearGradient>"
+         "<radialGradient id='pool' cx='.5' cy='.5' r='.5'><stop offset='0' stop-color='#ffdca8' stop-opacity='.55'/><stop offset='1' stop-color='#ffdca8' stop-opacity='0'/></radialGradient>"
+         "<radialGradient id='bk' cx='.5' cy='.5' r='.5'><stop offset='0' stop-color='#fff' stop-opacity='.9'/><stop offset='1' stop-color='#fff' stop-opacity='0'/></radialGradient>"
+         "<radialGradient id='fog' cx='.5' cy='.42' r='.55'><stop offset='0' stop-color='#000' stop-opacity='.0'/><stop offset='1' stop-color='#000' stop-opacity='.38'/></radialGradient>"
+         "<filter id='g2' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='2'/></filter>"
+         "<filter id='g5' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='5'/></filter>"
+         "<filter id='g1' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='.8'/></filter>"
          "</defs>")
-    # ---- panoramik ön cam (0..175)
-    b += "<rect width='800' height='175' fill='url(#sk)'/>"
-    for cx, cy, rx, ry, op in ((150, 52, 90, 16, .85), (230, 44, 60, 12, .7), (560, 36, 110, 18, .8), (690, 60, 70, 12, .6), (380, 70, 80, 10, .5)):
-        b += f"<ellipse cx='{cx}' cy='{cy}' rx='{rx}' ry='{ry}' fill='#ffffff' opacity='{op}' filter='url(#cl)'><animate attributeName='cx' values='{cx};{cx + 18};{cx}' dur='{40 + cx % 17}s' repeatCount='indefinite'/></ellipse>"
-    b += "<circle cx='610' cy='118' r='70' fill='url(#sun)'/><circle cx='610' cy='118' r='12' fill='#fffdf3'/>"
-    b += "<path d='M0 132C70 112 120 120 180 98C230 82 270 104 320 96C380 86 420 70 480 84C540 98 590 92 650 78C710 66 760 86 800 92V175H0Z' fill='url(#m1)'/>"
-    b += "<path d='M0 150C90 136 160 144 240 128C320 114 380 136 450 130C520 124 600 112 680 126C730 134 770 130 800 134V175H0Z' fill='url(#m2)'/>"
-    b += "<path d='M0 158H800V175H0Z' fill='url(#lake)'/><path d='M560 160H660' stroke='#fff7df' stroke-width='2' opacity='.7'/><path d='M585 166H640' stroke='#fff7df' stroke-width='1.4' opacity='.5'/>"
-    # cam yansıması ve güneş parlaması çizgileri
-    b += "<path d='M0 0H800V175H0Z' fill='url(#ref)' opacity='.35'/>"
-    b += "<path d='M560 0L470 175M600 0L520 175' stroke='#fff' stroke-opacity='.10' stroke-width='18'/>"
-    # ince ön cam çerçevesi ve iç dikiz aynası (ortada, modern çerçevesiz)
-    b += "<path d='M0 0H800V10H0Z' fill='#1d2026'/><rect x='352' y='8' width='96' height='26' rx='8' fill='#15181d' stroke='#3a3f48'/><rect x='357' y='12' width='86' height='18' rx='5' fill='#33475e'/><rect x='357' y='12' width='86' height='7' rx='4' fill='#fff' opacity='.10'/>"
-    b += "<path d='M0 0H20L8 175H0Z' fill='#1d2026'/><path d='M800 0H780L792 175H800Z' fill='#1d2026'/>"
-    # ---- torpido: güneşlik yayı
-    b += "<path d='M0 186C170 170 300 164 400 164C500 164 630 170 800 186V224C630 210 500 204 400 204C300 204 170 210 0 224Z' fill='url(#visor)'/>"
-    b += "<path d='M0 186C170 170 300 164 400 164C500 164 630 170 800 186' fill='none' stroke='#5a606a' stroke-width='1.2'/>"
-    # cama yansıyan torpido (aydınlık camlarda gerçekçi)
-    b += "<path d='M0 175C170 162 300 158 400 158C500 158 630 162 800 175' fill='none' stroke='#2a2e35' stroke-width='6' opacity='.25'/>"
-    # alüminyum şerit (tam genişlik) + turkuaz ambiyans altında
-    b += "<path d='M0 224C170 210 300 204 400 204C500 204 630 210 800 224V236C630 222 500 216 400 216C300 216 170 222 0 236Z' fill='url(#alu)'/>"
-    b += "<path d='M0 224C170 210 300 204 400 204C500 204 630 210 800 224V236C630 222 500 216 400 216C300 216 170 222 0 236Z' fill='url(#brush)'/>"
-    b += "<path d='M0 240C170 226 300 220 400 220C500 220 630 226 800 240' fill='none' stroke='url(#tl)' stroke-width='6' filter='url(#b8)'><animate attributeName='opacity' values='1;.6;1' dur='6s' repeatCount='indefinite'/></path>"
-    b += "<path d='M0 240C170 226 300 220 400 220C500 220 630 226 800 240' fill='none' stroke='url(#tl)' stroke-width='1.4'/>"
-    # alt torpido
-    b += "<path d='M0 242C170 228 300 222 400 222C500 222 630 228 800 242V400H0Z' fill='url(#low)'/>"
-    # ---- yüzen cam ekran adası (sağ, vites/pedal alanının üst kenarında görünür)
-    b += "<g><rect x='560' y='246' width='224' height='70' rx='14' fill='url(#gl)' stroke='#3a4656' stroke-width='1.2'/><rect x='560' y='246' width='224' height='26' rx='14' fill='#fff' opacity='.06'/>"
-    b += "<path d='M576 302C600 284 618 280 640 270C660 262 676 262 694 256' stroke='#2ad4c8' stroke-width='2.6' fill='none' stroke-linecap='round'/><circle cx='640' cy='270' r='3.4' fill='#fff'><animate attributeName='r' values='2.6;4.2;2.6' dur='2s' repeatCount='indefinite'/></circle>"
-    b += "<text x='712' y='268' font-family='Arial' font-weight='700' font-size='15' fill='#eafffd'>142</text><text x='746' y='268' font-family='Arial' font-size='7' fill='#8fb9b6'>km</text>"
-    b += "<text x='712' y='286' font-family='Arial' font-size='7.5' fill='#8fb9b6'>Ankara · 1 sa 34 dk</text>"
-    b += "<rect x='712' y='294' width='58' height='4' rx='2' fill='#22303a'/><rect x='712' y='294' width='38' height='4' rx='2' fill='#2ad4c8'/></g>"
-    # gösterge (direksiyonun arkasında, kollar arasından görünür)
-    b += "<rect x='86' y='244' width='172' height='72' rx='14' fill='url(#gl)' stroke='#3a4656' stroke-width='1.2'/>"
-    for cx, val, col in ((126, .58, '#2ad4c8'), (218, .3, '#9ad7ff')):
-        b += f"<circle cx='{cx}' cy='282' r='26' fill='none' stroke='#22303a' stroke-width='4'/>"
-        a1 = _m.radians(140 + 260 * val)
-        b += f"<path d='M{cx + 26 * _m.cos(_m.radians(140)):.1f} {282 + 26 * _m.sin(_m.radians(140)):.1f}A26 26 0 {1 if 260 * val > 180 else 0} 1 {cx + 26 * _m.cos(a1):.1f} {282 + 26 * _m.sin(a1):.1f}' fill='none' stroke='{col}' stroke-width='4' stroke-linecap='round'/>"
-    b += "<text x='126' y='287' font-family='Arial' font-weight='700' font-size='13' fill='#fff' text-anchor='middle'>88</text><text x='172' y='287' font-family='Arial' font-weight='800' font-size='15' fill='#2ad4c8' text-anchor='middle'>D</text>"
-    # alt kenar: kapı tarafı yumuşak panel ve zemin
-    b += "<path d='M0 360H800V400H0Z' fill='#0e0f12'/><path d='M0 360H800' stroke='#2a2e35' stroke-width='1'/>"
-    return U(_svgdoc(b, "0 0 800 400", "xMidYMax slice"))
+    b = d + "<rect width='800' height='450' fill='#0d0e11'/>"
+    # ---- tavan, zemin, yan duvarlar
+    b += quad((L, CE, 0), (R, CE, 0), (R, CE, ZF), (L, CE, ZF), "url(#ce)")
+    b += quad((L, FL, 0), (R, FL, 0), (R, FL, ZF), (L, FL, ZF), "url(#fl)")
+    for X in (L, R):
+        b += quad((X, CE, 0), (X, FL, 0), (X, FL, ZF), (X, CE, ZF), "url(#wl)")
+    # ---- arka duvar + arka cam (gece, uzak araç farları)
+    b += quad((L, CE, ZF), (R, CE, ZF), (R, FL, ZF), (L, FL, ZF), "#17181c")
+    b += quad((L + 160, WT - 10, ZF), (R - 160, WT - 10, ZF), (R - 160, WB + 10, ZF), (L + 160, WB + 10, ZF), "url(#gls)")
+    for i, (x, c) in enumerate(((330, '#ffefd0'), (352, '#ffefd0'), (452, '#ff5a4a'), (470, '#ff5a4a'), (395, '#bcd6ff'))):
+        y = 176 + (i % 2)
+        b += f"<circle cx='{x * .9 + 40:.1f}' cy='{y}' r='1.6' fill='{c}' filter='url(#g1)'><animate attributeName='opacity' values='.4;1;.4' dur='{3 + i}s' repeatCount='indefinite'/></circle>"
+    # ---- yan camlar: gece manzarası akar (şehir ışıkları, yol lambaları)
+    for side, X in (("l", L), ("r", R)):
+        b += quad((X, WT, .15), (X, WB, .15), (X, WB, ZF - .3), (X, WT, ZF - .3), "url(#gls)")
+        # ufuk çizgisinde şehir ışıkları (kayar)
+        for k in range(16):
+            z0 = .2 + k * .55
+            if z0 > ZF - .5:
+                break
+            x0, y0 = P(X, WB - 42 + (k * 7) % 18, z0)
+            x1, y1 = P(X, WB - 42 + (k * 7) % 18, min(ZF - .4, z0 + 2.2))
+            col = ('#ffd9a0', '#ffffff', '#9cc4ff', '#ffb36b')[k % 4]
+            dur = 2.2 + (k % 5) * .35
+            b += (f"<circle r='{1.2 + (k % 3) * .5:.1f}' fill='{col}' filter='url(#g1)' opacity='0'>"
+                  f"<animateMotion path='M{x0:.1f} {y0:.1f}L{x1:.1f} {y1:.1f}' dur='{dur:.2f}s' begin='{(k * .37) % dur:.2f}s' repeatCount='indefinite'/>"
+                  f"<animate attributeName='opacity' values='0;1;0' dur='{dur:.2f}s' begin='{(k * .37) % dur:.2f}s' repeatCount='indefinite'/></circle>")
+        # yol lambası çizgileri (cama yansıyan sıcak ışık süpürmesi)
+        p0, p1 = P(X, WT + 10, .3), P(X, WT + 10, ZF - .6)
+        b += (f"<path d='M{p0[0]:.1f} {p0[1]:.1f}L{p1[0]:.1f} {p1[1]:.1f}' stroke='#ffcf8a' stroke-width='3' stroke-linecap='round' filter='url(#g2)' opacity='0' stroke-dasharray='26 400'>"
+              f"<animate attributeName='stroke-dashoffset' values='0;-420' dur='3.4s' repeatCount='indefinite'/><animate attributeName='opacity' values='0;.55;.55;0' dur='3.4s' repeatCount='indefinite'/></path>")
+        # cam yansıması
+        b += quad((X, WT, .15), (X, WT + 40, .15), (X, WT + 40, ZF - .3), (X, WT, ZF - .3), "#ffffff", "opacity='.035'")
+        # direkler (pencere araları)
+        for z in (.15, 1.4, 2.9, 4.7, 6.8, ZF - .3):
+            b += quad((X, WT - 6, z), (X, WB + 6, z), (X, WB + 6, z + .12), (X, WT - 6, z + .12), "#26282d")
+        # perdeler (direklerin yanında katlı, şık)
+        for z in (1.4, 4.7):
+            b += quad((X, WT - 4, z - .22), (X, WB + 4, z - .22), (X, WB + 4, z), (X, WT - 4, z), "#3a3428", "opacity='.9'")
+        # bagaj rafı (camın üstünde kabine taşan raf) + altında okuma lambaları
+        dx = 120 if side == "l" else -120
+        b += quad((X, WT - 14, 0), (X + dx, WT - 14, 0), (X + dx, WT - 14, ZF), (X, WT - 14, ZF), "#202227")
+        b += quad((X + dx, WT - 30, 0), (X + dx, WT - 14, 0), (X + dx, WT - 14, ZF), (X + dx, WT - 30, ZF), "#2e3036")
+        p0, p1 = P(X + dx, WT - 14, 0), P(X + dx, WT - 14, ZF)
+        b += f"<path d='M{p0[0]:.1f} {p0[1]:.1f}L{p1[0]:.1f} {p1[1]:.1f}' stroke='url(#led)' stroke-width='2.2' filter='url(#g2)' opacity='.9'/>"
+        b += f"<path d='M{p0[0]:.1f} {p0[1]:.1f}L{p1[0]:.1f} {p1[1]:.1f}' stroke='#fff3dc' stroke-width='.7' opacity='.9'/>"
+        for z in (.9, 2.2, 3.7, 5.6, 7.6):
+            cx, cy = P(X + dx * .55, WT - 14, z)
+            sc = 1 / (1 + z * .55)
+            b += f"<ellipse cx='{cx:.1f}' cy='{cy + 2:.1f}' rx='{5 * sc + 1:.1f}' ry='{1.6 * sc + .6:.1f}' fill='#fff4dd'/>"
+            px, py = P(X + dx * .55, 210, z)
+            b += f"<ellipse cx='{px:.1f}' cy='{py:.1f}' rx='{90 * sc:.1f}' ry='{60 * sc:.1f}' fill='url(#pool)' opacity='.55'/>"
+    # ---- tavan: iki ana LED şerit kaçış noktasına koşar + ortada gömme spotlar
+    for x in (300, 500):
+        p0, p1 = P(x, CE, 0), P(x, CE, ZF)
+        b += f"<path d='M{p0[0]:.1f} {p0[1]:.1f}L{p1[0]:.1f} {p1[1]:.1f}' stroke='#ffd9a6' stroke-width='9' filter='url(#g5)' opacity='.55'/>"
+        b += f"<path d='M{p0[0]:.1f} {p0[1]:.1f}L{p1[0]:.1f} {p1[1]:.1f}' stroke='#fff6e6' stroke-width='2.2'/>"
+    for z in (.7, 1.9, 3.4, 5.3, 7.5):
+        cx, cy = P(400, CE, z); sc = 1 / (1 + z * .55)
+        b += f"<ellipse cx='{cx:.1f}' cy='{cy:.1f}' rx='{9 * sc + 1:.1f}' ry='{2.6 * sc + .5:.1f}' fill='#fffaf0'/><ellipse cx='{cx:.1f}' cy='{cy:.1f}' rx='{22 * sc + 2:.1f}' ry='{7 * sc + 1:.1f}' fill='url(#bk)' opacity='.35'/>"
+    # tavanda sıcak ışık yansıması
+    b += f"<ellipse cx='400' cy='{P(400, CE, 1.5)[1]:.1f}' rx='260' ry='30' fill='#ffd7a0' opacity='.07' filter='url(#g5)'/>"
+    # ---- zemin: koridor halısı ve adım ışıkları
+    b += quad((310, FL, 0), (490, FL, 0), (490, FL, ZF), (310, FL, ZF), "#1d1b1a")
+    for x in (310, 490):
+        p0, p1 = P(x, FL, 0), P(x, FL, ZF)
+        b += f"<path d='M{p0[0]:.1f} {p0[1]:.1f}L{p1[0]:.1f} {p1[1]:.1f}' stroke='#3a332b' stroke-width='1.2'/>"
+    for z in (.5, 1.3, 2.2, 3.2, 4.4, 5.8, 7.4):
+        for x in (318, 482):
+            cx, cy = P(x, FL - 4, z); sc = 1 / (1 + z * .55)
+            b += f"<ellipse cx='{cx:.1f}' cy='{cy:.1f}' rx='{4 * sc + .6:.1f}' ry='{1.4 * sc + .3:.1f}' fill='#ffcf8e'/><ellipse cx='{cx:.1f}' cy='{cy:.1f}' rx='{18 * sc:.1f}' ry='{5 * sc:.1f}' fill='url(#pool)'/>"
+    # ---- en yakın sağ/sol duvar kenarı: sıcak ambiyans hattı (cam altı)
+    for X in (L, R):
+        p0, p1 = P(X, WB + 14, 0), P(X, WB + 14, ZF)
+        b += f"<path d='M{p0[0]:.1f} {p0[1]:.1f}L{p1[0]:.1f} {p1[1]:.1f}' stroke='#ffbf73' stroke-width='5' filter='url(#g5)' opacity='.45'/>"
+        b += f"<path d='M{p0[0]:.1f} {p0[1]:.1f}L{p1[0]:.1f} {p1[1]:.1f}' stroke='#ffd9a6' stroke-width='1' opacity='.8'/>"
+    # ---- koltuk sıraları (uzaktan yakına çizilir): yüzü bize dönük deri koltuk, beyaz başlık örtüsü
+    def seat(cx, z):
+        sc = 1 / (1 + z * .55)
+        w = 128
+        o = ""
+        # oturak
+        o += quad((cx - w / 2, 372, z - .05), (cx + w / 2, 372, z - .05), (cx + w / 2 + 6, 392, z - .55), (cx - w / 2 - 6, 392, z - .55), "url(#cus)")
+        o += quad((cx - w / 2 - 6, 392, z - .55), (cx + w / 2 + 6, 392, z - .55), (cx + w / 2 + 6, 414, z - .55), (cx - w / 2 - 6, 414, z - .55), "#14171d")
+        # ayak
+        o += quad((cx - 8, 414, z - .4), (cx + 8, 414, z - .4), (cx + 8, FL, z - .4), (cx - 8, FL, z - .4), "#0f1014")
+        # sırtlık (yuvarlak üst)
+        x0, y0 = P(cx - w / 2, 178, z); x1, y1 = P(cx + w / 2, 382, z)
+        r = 22 * sc
+        o += f"<rect x='{x0:.1f}' y='{y0:.1f}' width='{x1 - x0:.1f}' height='{y1 - y0:.1f}' rx='{r:.1f}' fill='url(#fab)'/>"
+        # dikiş kanalları
+        for fx in (-.2, .2):
+            ax, ay = P(cx + w * fx, 222, z); bx, by = P(cx + w * fx, 362, z)
+            o += f"<path d='M{ax:.1f} {ay:.1f}L{bx:.1f} {by:.1f}' stroke='#11141a' stroke-width='{1.6 * sc + .3:.1f}' opacity='.7'/>"
+        # bel desteği yatay dikiş ve şampanya biye
+        ax, ay = P(cx - w / 2 + 8, 300, z); bx, _ = P(cx + w / 2 - 8, 300, z)
+        o += f"<path d='M{ax:.1f} {ay:.1f}H{bx:.1f}' stroke='#c9a86a' stroke-width='{1.1 * sc + .2:.1f}' opacity='.55'/>"
+        o += f"<rect x='{x0:.1f}' y='{y0:.1f}' width='{x1 - x0:.1f}' height='{y1 - y0:.1f}' rx='{r:.1f}' fill='none' stroke='#c9a86a' stroke-opacity='.35' stroke-width='{1 * sc + .2:.1f}'/>"
+        # başlık + beyaz örtü
+        hx0, hy0 = P(cx - w * .34, 128, z); hx1, hy1 = P(cx + w * .34, 204, z)
+        o += f"<rect x='{hx0:.1f}' y='{hy0:.1f}' width='{hx1 - hx0:.1f}' height='{hy1 - hy0:.1f}' rx='{18 * sc:.1f}' fill='url(#fab)'/>"
+        cx0, cy0 = P(cx - w * .3, 150, z); cx1, cy1 = P(cx + w * .3, 200, z)
+        o += f"<path d='M{cx0:.1f} {cy0:.1f}H{cx1:.1f}V{cy1 - 6 * sc:.1f}Q{(cx0 + cx1) / 2:.1f} {cy1 + 8 * sc:.1f} {cx0:.1f} {cy1 - 6 * sc:.1f}Z' fill='url(#hc)' opacity='.78'/>"
+        # kolçak
+        for sx in (-1, 1):
+            ax0, ay0 = P(cx + sx * (w / 2 + 4) - 6, 312, z - .1); ax1, ay1 = P(cx + sx * (w / 2 + 4) + 6, 346, z - .1)
+            o += f"<rect x='{min(ax0, ax1):.1f}' y='{ay0:.1f}' width='{abs(ax1 - ax0):.1f}' height='{ay1 - ay0:.1f}' rx='{4 * sc:.1f}' fill='#0f1115'/>"
+        # derinlikle kararma
+        o = f"<g opacity='{max(.35, 1 - z * .08):.2f}'>{o}</g>"
+        return o
+    rows = (7.6, 6.2, 4.9, 3.7, 2.6, 1.6)
+    for z in rows:
+        for cx in (-20, 130, 670, 820):
+            b += seat(cx, z)
+    # sinematik kenar kararması
+    b += "<rect width='800' height='450' fill='url(#fog)'/>"
+    return U(_svgdoc(b, "0 0 800 450", "xMidYMid slice"))
 
 
 def audi_sport(red='#d0101e', grey='#3a3c42'):
@@ -275,20 +359,20 @@ WT("maybach", "maybach", "maybach", "color", {
 
 # ---------------- MERCEDES TOURISMO (otobüs)
 WT("tourismo", "tourismo", "mercedes", "chrome", {
-    "--bg": "#17191d",
-    "--deco1": f"{coach_cockpit()} center bottom/cover no-repeat",
-    "--deco2": "radial-gradient(60% 30% at 70% 0%,rgba(255,244,214,.25),transparent 70%)",
-    "--deco3": "radial-gradient(ellipse at 40% 55%,transparent 60%,rgba(0,0,0,.35))",
-    "--emblem": "none", "--em-op": "0", "--acc": "#2ad4c8", "--acc2": "#127a86",
+    "--bg": "#0d0e11",
+    "--deco1": f"{coach_cockpit()} center/cover no-repeat",
+    "--deco2": "radial-gradient(50% 40% at 50% 0%,rgba(255,214,160,.10),transparent 70%)",
+    "--deco3": "linear-gradient(90deg,rgba(0,0,0,.35),transparent 30%,transparent 70%,rgba(0,0,0,.35))",
+    "--emblem": "none", "--em-op": "0", "--acc": "#e2b878", "--acc2": "#9a7240",
     "--disp": "'Avenir Next','SF Pro Display','Segoe UI',sans-serif",
-    "--c-bg": "linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 50%),linear-gradient(180deg,#2d3036,#16181c)", "--c-bd": "rgba(170,200,205,.28)", "--c-fg": "#eefcfb",
-    "--c-sh": "inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 5px rgba(0,0,0,.55),0 8px 20px rgba(0,0,0,.45)",
-    "--c-on": "linear-gradient(180deg,#46e3d7,#127a86)", "--c-on-bd": "#c8fffa", "--glow": "rgba(42,212,200,.55)",
-    "--tp-bg": "linear-gradient(180deg,#2d3036,#16181c)", "--tp-fg": "#fff", "--muted": "rgba(205,225,228,.75)", "--menu-bg": "rgba(20,23,28,.82)",
-    "--ped-bg": "linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 30%),repeating-linear-gradient(180deg,#24272c 0 4px,#34383f 4px 9px)", "--ped-bd": "rgba(170,200,205,.35)",
-    "--sh-panel": "linear-gradient(180deg,#24272d,#121417)",
+    "--c-bg": "linear-gradient(180deg,rgba(255,240,215,.08),rgba(255,255,255,0) 50%),linear-gradient(180deg,rgba(40,38,36,.92),rgba(20,19,18,.95))", "--c-bd": "rgba(226,184,120,.22)", "--c-fg": "#fbf3e6",
+    "--c-sh": "inset 0 1px 0 rgba(255,240,215,.12),inset 0 -2px 5px rgba(0,0,0,.55),0 8px 20px rgba(0,0,0,.5)",
+    "--c-on": "linear-gradient(180deg,#f0cd92,#9a7240)", "--c-on-bd": "#fff0d4", "--glow": "rgba(226,184,120,.5)",
+    "--tp-bg": "linear-gradient(180deg,#2c2a27,#161514)", "--tp-fg": "#fff", "--muted": "rgba(235,222,200,.7)", "--menu-bg": "rgba(22,20,18,.84)",
+    "--ped-bg": "linear-gradient(180deg,rgba(255,240,215,.08),rgba(255,255,255,0) 30%),linear-gradient(180deg,#2a2826,#121110)", "--ped-bd": "rgba(226,184,120,.28)",
+    "--sh-panel": "linear-gradient(180deg,rgba(38,36,33,.95),rgba(16,15,14,.96))",
 }, """
-[data-th=tourismo] #deco .d2{animation:tp-pulse 8s ease-in-out infinite}
+[data-th=tourismo] #deco .d2{animation:tp-pulse 9s ease-in-out infinite}
 """, '64%')
 
 # ---------------- BMW M (F serisi)

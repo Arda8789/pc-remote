@@ -28,10 +28,13 @@ const DEF = {
   gasMode: 'analog', brakeMode: 'analog', clutchMode: 'analog', gasCurve: 'lin', brakeCurve: 'soft', clutchCurve: 'lin',
   pedIn: 'abs', pedLo: 4, pedHi: 6, pedRamp: 120, speedSens: 30, autoGame: true,
   gearbox: 'manual', shift: 'h', gears: 6, clutch: true, hOut: 'buttons', autoPulse: true, gearHap: true,
+  range: false, split: false, rgOut: 'tap',      // aktarmalı (range / splitter) — varsayılan kapalı
 };
 const W = Object.assign({}, DEF, C.store.get('wheel', {}));
 if (W.steer !== 'slide' && W.steer !== 'touch') W.steer = 'touch';
 if ((W._v || 0) < 72) { W.steer = 'touch'; W.game = W.game || 'ets2'; if (W.game === 'ets2') { W.autoPulse = true; W.hOut = 'seq'; } W._v = 72; C.store.set('wheel', W); }   // v7.2: gerçek direksiyon gibi döndürme varsayılan
+// v8.1: ETS2'de H vitesi yeniden "vites düğmeleri" (oyunda H-shifter, debriyajla, her vites ayrı düğme)
+if ((W._v || 0) < 81) { if (W.hOut === 'seq') W.hOut = 'buttons'; W._v = 81; C.store.set('wheel', W); }
 const save = () => C.store.set('wheel', W);
 
 // Sıra PC ile aynı (ACTION_NAMES): bit 2 + i
@@ -51,6 +54,8 @@ const ACTIONS = [
   { id: 'ex1', name: 'Ekstra 1', ic: I('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M11 9l2-1.5V16"/>') },
   { id: 'ex2', name: 'Ekstra 2', ic: I('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9.5 10a2.5 2.5 0 1 1 4.3 1.8L9.5 16h5"/>') },
   { id: 'highbeam', name: 'Uzun far', short: 'Uzun far', ic: I('<path d="M12.5 6C8 6 6 8.7 6 12s2 6 6.5 6c1 0 1.5-.7 1.5-1.6V7.6C14 6.7 13.5 6 12.5 6z" fill="currentColor" fill-opacity=".25"/><path d="M16.5 8h4.5M16.5 10.7h4.5M16.5 13.3h4.5M16.5 16h4.5"/>') },
+  { id: 'range', name: 'Aktarma (Range)', short: 'Range', ic: I('<rect x="7" y="3" width="10" height="18" rx="5"/><path d="M12 7v4M10 9l2-2 2 2M12 17v-4M10 15l2 2 2-2"/>') },
+  { id: 'split', name: 'Ara vites (Splitter)', short: 'Split', ic: I('<rect x="7" y="3" width="10" height="18" rx="5"/><path d="M9.5 12h5M12 7.5v9"/>') },
 ];
 
 // ------------------------------------------------------------------ yerleşim
@@ -64,30 +69,35 @@ const IC = {
 };
 const ITEMS = {
   wheel: { name: 'Direksiyon', ic: IC.wheel, base: [.86, .86] },
-  gas: { name: 'Gaz pedalı', ic: IC.ped, base: [.22, .56] },
-  brake: { name: 'Fren pedalı', ic: IC.ped, base: [.2, .52] },
-  clutch: { name: 'Debriyaj pedalı', ic: IC.ped, base: [.19, .5], sub: 'Yalnızca manuel viteste' },
+  gas: { name: 'Gaz pedalı', ic: IC.ped, base: [.2, .47] },
+  brake: { name: 'Fren pedalı', ic: IC.ped, base: [.19, .45] },
+  clutch: { name: 'Debriyaj pedalı', ic: IC.ped, base: [.18, .43], sub: 'Yalnızca manuel viteste' },
   shift: { name: 'Vites kolu', ic: IC.shift, base: [.52, .42] },
   padL: { name: 'Kulakçık: vites düşür', ic: IC.pad, base: [.16, .24], sub: 'Sıralı viteste direksiyon yanına' },
   padR: { name: 'Kulakçık: vites yükselt', ic: IC.pad, base: [.16, .24], sub: 'Sıralı viteste direksiyon yanına' },
-  dash: { name: 'Vites göstergesi', ic: IC.dash, base: [.42, .13] },
+  dash: { name: 'Hız ve vites göstergesi', ic: IC.dash, base: [.6, .17] },
   center: { name: 'Ortala düğmesi', ic: IC.center, base: [.2, .12] },
 };
 ACTIONS.forEach((a, i) => { ITEMS['a:' + a.id] = { name: a.name, ic: a.ic, base: [.15, .15], act: i }; });
 const P = (x, y, on = true, s = 1, beh) => ({ x, y, s, on, ...(beh ? { beh } : {}) });
 const DEF_L = {
-  wheel: P(.215, .565), dash: P(.53, .075), center: P(.37, .075),
-  shift: P(.80, .245), padL: P(.445, .5, false), padR: P(.6, .5, false),
-  clutch: P(.69, .735), brake: P(.805, .735), gas: P(.93, .715),
+  wheel: P(.215, .565), dash: P(.5, 0), center: P(.275, .075),
+  shift: P(.80, .25), padL: P(.445, .5, false), padR: P(.6, .5, false),
+  clutch: P(.695, .775), brake: P(.81, .765), gas: P(.925, .755),
   'a:indL': P(.475, .30), 'a:indR': P(.575, .30), 'a:lights': P(.475, .48), 'a:horn': P(.575, .48),
   'a:cam': P(.475, .66), 'a:pause': P(.575, .66), 'a:engine': P(.475, .85, true, 1, 'tap'), 'a:hbrake': P(.575, .85, true, 1, 'tap'),
   'a:hazard': P(.5, .5, false), 'a:wiper': P(.5, .5, false), 'a:cruise': P(.5, .5, false, 1, 'hold'),
   'a:ex1': P(.5, .5, false), 'a:ex2': P(.5, .5, false), 'a:highbeam': P(.5, .5, false, 1, 'tap'),
+  'a:range': P(.5, .5, false, 1, 'tap'), 'a:split': P(.5, .5, false, 1, 'tap'),
 };
 const copyL = (o) => JSON.parse(JSON.stringify(o));
 let L = Object.assign(copyL(DEF_L), C.store.get('wlayout', {}));
 for (const k of Object.keys(L)) if (!ITEMS[k]) delete L[k];
 for (const k of Object.keys(L)) if (L[k].beh === 'toggle') L[k].beh = 'latch';
+if (!C.store.get('wl81', false)) {        // v8.1: küçük pedallar vitesle çakışmaz, üst orta gösterge
+  for (const k of ['dash', 'center', 'shift', 'clutch', 'brake', 'gas']) L[k] = { ...copyL(DEF_L[k]), on: L[k] ? L[k].on : true };
+  C.store.set('wl81', true); C.store.set('wlayout', L);
+}
 if (!C.store.get('wl80', false)) {        // v8: farlar aç-kapa (uzun basış = uzun far)
   if (L['a:lights']) L['a:lights'].beh = 'tap';
   if (!L['a:highbeam']) L['a:highbeam'] = P(.5, .5, false, 1, 'tap');
@@ -104,7 +114,7 @@ if (!C.store.get('wl72', false)) {        // v7.2: kontak el freninin yanına, i
 const saveL = () => C.store.set('wlayout', L);
 
 // ------------------------------------------------------------------ durum
-const S = { steer: 0, hb: 0, btns: 0, gear: 0, auto: 0, latch: {}, vis: {} };
+const S = { steer: 0, hb: 0, btns: 0, gear: 0, auto: 0, latch: {}, vis: {}, range: 0, split: 0 };
 const ped = {};
 for (const k of ['gas', 'brake', 'clutch']) ped[k] = { el: null, v: 0, target: 0, pid: null, f0: 0 };
 const touch = { deg: 0, pid: null, lastA: 0, x0: 0, d0: 0, lastLock: false };
@@ -120,11 +130,11 @@ function packet(seq) {
   const flags = (W.autoPulse ? 1 : 0) | (W.hOut === 'seq' ? 2 : 0);
   dv.setUint8(0, 4); dv.setUint8(1, flags); dv.setUint16(2, seq, true);
   dv.setInt16(4, Math.round(clamp(S.steer, -1, 1) * 32767), true);
-  dv.setUint16(6, Math.round(ped.gas.v * 65535), true);
-  dv.setUint16(8, Math.round(ped.brake.v * 65535), true);
-  dv.setUint16(10, clutchOn() ? Math.round(ped.clutch.v * 65535) : 0, true);
+  dv.setUint16(6, Math.round(pedFall(ped.gas) * 65535), true);
+  dv.setUint16(8, Math.round(pedFall(ped.brake) * 65535), true);
+  dv.setUint16(10, clutchOn() ? Math.round(pedFall(ped.clutch) * 65535) : 0, true);
   dv.setUint16(12, S.hb ? 65535 : 0, true);
-  dv.setUint32(14, S.btns >>> 0, true);
+  dv.setUint32(14, (S.btns | rgBits()) >>> 0, true);
   dv.setInt8(18, autoMode() ? S.auto : S.gear);
   dv.setUint8(19, gmode());
   dv.setUint16(20, 0, true);
@@ -195,6 +205,20 @@ function pedLevel(k, e) {
   f = clamp((f - lo) / Math.max(0.05, 1 - lo - hi), 0, 1);
   return Math.pow(f, CURVE[W[k + 'Curve']] || 1);
 }
+// yeniden tutma: parmak dokunduğu yerde pedalın o anki değeri; yukarısı [l0..1]→[base..1], aşağısı [0..l0]→[0..base]
+function pedHeld(p, l) {
+  const h = p.hold; if (!h) return l;
+  if (l >= h.l0) return h.l0 >= 1 ? h.base : h.base + (l - h.l0) * (1 - h.base) / (1 - h.l0);
+  return h.l0 <= 0 ? h.base : l * h.base / h.l0;
+}
+const PED_FALL = 1;                                  // 100 → 0 süresi (sn)
+// bırakılan analog pedal: zamana bağlı iner (kare hızından bağımsız; paket de anlık değeri okur)
+function pedFall(p) {
+  if (p.pid !== null || !p.rel) return p.v;
+  p.v = Math.max(0, p.rel.v - (performance.now() - p.rel.t) / 1000 / PED_FALL);
+  if (!p.v) p.rel = null;
+  return p.v;
+}
 for (const k of Object.keys(ped)) {
   const p = ped[k];
   p.el = $(`[data-ped="${k}"]`);
@@ -204,7 +228,14 @@ for (const k of Object.keys(ped)) {
     p.pid = e.pointerId;
     const r = p.el.getBoundingClientRect();
     p.f0 = clamp((r.bottom - e.clientY) / r.height, 0, 1);
-    if (W[k + 'Mode'] === 'digital') p.target = 1; else p.v = pedLevel(k, e);
+    if (W[k + 'Mode'] === 'digital') p.target = 1;
+    else {
+      // bırakılmış pedal hâlâ iniyorsa: tutulduğu değerden devam et (zıplama yok)
+      pedFall(p); p.rel = null;
+      const l0 = pedLevel(k, e);
+      p.hold = p.v > .02 ? { base: p.v, l0 } : null;
+      p.v = pedHeld(p, l0);
+    }
     p.el.classList.add('on');
     try { p.el.setPointerCapture(e.pointerId); } catch {}
     flush();
@@ -214,13 +245,14 @@ for (const k of Object.keys(ped)) {
     e.preventDefault(); e.stopPropagation();
     if (W[k + 'Mode'] !== 'digital') {
       const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
-      p.v = pedLevel(k, evs && evs.length ? evs[evs.length - 1] : e);
+      p.v = pedHeld(p, pedLevel(k, evs && evs.length ? evs[evs.length - 1] : e));
     }
   }, { passive: false });
   const up = (e) => {
     if (e.pointerId !== p.pid) return;
     p.pid = null; p.target = 0;
-    if (W[k + 'Mode'] !== 'digital') p.v = 0;
+    p.hold = null;                                   // analog: 1 sn'de yumuşakça 0'a iner
+    if (W[k + 'Mode'] !== 'digital' && p.v > 0) p.rel = { t: performance.now(), v: p.v };
     p.el.classList.remove('on');
     flush();
   };
@@ -291,6 +323,7 @@ function buildActs() {
       try { b.setPointerCapture(e.pointerId); } catch {}
       if (id === 'a:indL' || id === 'a:indR') { b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 140); signalTap(id); hap(9); return; }
       if (id === 'a:lights') { lightsDown(b); hap(9); return; }
+      if (id === 'a:range' || id === 'a:split') { b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 140); rgToggle(a.id); return; }
       const beh = L[id].beh || 'hold';
       if (beh === 'latch') {
         S.latch[id] = !S.latch[id]; set(S.latch[id]); b.classList.toggle('latched', S.latch[id]);
@@ -310,6 +343,7 @@ function buildActs() {
     const up = (e) => {
       e.stopPropagation();
       if (id === 'a:lights') { lightsUp(b); return; }
+      if (id === 'a:range' || id === 'a:split') return;
       if (id === 'a:indL' || id === 'a:indR') return;
       if ((L[id].beh || 'hold') === 'hold') { set(false); b.classList.remove('on'); flush(); }
     };
@@ -321,6 +355,35 @@ function buildActs() {
 // ------------------------------------------------------------------ vites
 const shiftEl = $('#wh-shift');
 const gearTxt = (g) => (g < 0 ? 'R' : g === 0 ? 'N' : String(g));
+// ---- aktarmalı şanzıman (ETS2/ATS: range = düşük/yüksek grup, splitter = her vitesin yarımı)
+const rgUse = () => !autoMode() && W.shift === 'h' && (W.range || W.split);
+// telefonda görünen vites: kalıp vitesi + yüksek grupta ileri vites sayısı, splitter'da L/H
+function gearShow(g) {
+  if (g <= 0 || autoMode() || W.shift !== 'h') return gearTxt(g);
+  return String(g + (W.range && S.range ? +W.gears : 0)) + (W.split ? (S.split ? 'H' : 'L') : '');
+}
+// "Konum" modunda yüksek konumdaki anahtar oyuna basılı tutulur (gerçek kamyon anahtarı gibi)
+function rgBits() {
+  if (W.rgOut !== 'hold' || !rgUse()) return 0;
+  return (W.range && S.range ? bitOf('a:range') : 0) | (W.split && S.split ? bitOf('a:split') : 0);
+}
+function rgToggle(k) {
+  if (k === 'range' ? !W.range : !W.split) { C.toastMsg((k === 'range' ? 'Aktarmalı vites' : 'Splitter') + ' kapalı · Ayarlar → Vites', 1600); return; }
+  S[k] = S[k] ? 0 : 1;
+  if (W.rgOut !== 'hold') pulse('a:' + k);   // "Aç-kapa": her değişimde oyuna tek basış
+  else flush();
+  if (W.gearHap) C.Hap.tap(16);
+  rgUi(); updateGearUi();
+}
+function rgUi() {
+  shiftEl.querySelectorAll('[data-rg]').forEach((b) => {
+    const k = b.dataset.rg, on = !!S[k];
+    b.classList.toggle('hi', on);
+    b.querySelector('b').textContent = k === 'range' ? (on ? 'HI' : 'LO') : (on ? 'H' : 'L');
+  });
+  shiftEl.querySelectorAll('svg.gate .gl').forEach((x) => { const g = +x.dataset.g; if (g > 0) x.querySelector('text').textContent = String(g + (W.range && S.range ? +W.gears : 0)); });
+  for (const k of ['range', 'split']) { const e = elOf('a:' + k); if (e) e.classList.toggle('latched', !!S[k]); }
+}
 function setGear(g) {
   if (autoMode()) { if (g === S.auto) return; S.auto = g; } else { if (g === S.gear) return; S.gear = g; }
   if (W.gearHap) C.Hap.tap(22);
@@ -328,8 +391,8 @@ function setGear(g) {
 }
 function stepGear(d) { setGear(clamp(S.gear + d, -1, +W.gears)); }
 function updateGearUi() {
-  const t = autoMode() ? 'PRND'[S.auto] : gearTxt(S.gear);
-  $('#wh-gear').textContent = t;
+  const t = autoMode() ? 'PRND'[S.auto] : gearShow(S.gear);
+  if (!TEL()) $('#wh-gear').textContent = t;
   $('#wh-gmode').textContent = autoMode() ? 'OTOMATİK' : W.shift === 'h' ? `MANUEL · ${W.gears} İLERİ` : 'MANUEL · SIRALI';
   const sg = shiftEl.querySelector('.sq-gear'); if (sg) sg.textContent = t;
   shiftEl.querySelectorAll('svg.gate [data-g]').forEach((x) => x.classList.toggle('on', x.dataset.g === String(autoMode() ? S.auto : S.gear)));
@@ -340,7 +403,7 @@ function hLayout(n) {
   if (n === 7) return [[1, 2], [3, 4], [5, 6], [7, -1]];
   return [[1, 2], [3, 4], [5, 6], [-1, null]];
 }
-function shiftBase() { return autoMode() ? [.52, .2] : W.shift === 'seq' ? [.46, .24] : [.52, .42]; }
+function shiftBase() { return autoMode() ? [.52, .2] : W.shift === 'seq' ? [.46, .24] : rgUse() ? [.52, .5] : [.52, .42]; }
 // sıralı düğmeler ve kulakçıklar: aynı mantık (basılıyken düğme biti, vites ±1)
 function bindSeq(b) {
   const d = +b.dataset.sq, bit = d > 0 ? 1 : 2;
@@ -372,7 +435,8 @@ function renderShift() {
 function gLabel(x, y, g) { return `<g class="gl" data-g="${g}"><circle cx="${x}" cy="${y}" r="8.5"/><text x="${x}" y="${y}">${gearTxt(g)}</text></g>`; }
 function svgGate(w, h, body) { return `<svg class="gate" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${body}</svg>`; }
 function renderH() {
-  const w = shiftEl.clientWidth, h = shiftEl.clientHeight;
+  const strip = rgUse() ? 38 : 0;
+  const w = shiftEl.clientWidth, h = shiftEl.clientHeight - strip;
   if (!w || !h) return;
   const cols = hLayout(+W.gears), n = cols.length;
   const px = Math.min(30, w * .14), py = Math.max(24, Math.min(34, h * .25));   // uçlarda numara için yer
@@ -386,10 +450,23 @@ function renderH() {
     if (c[0] !== null) body += gLabel(xs[i], yT - 14, c[0]);   // kanalın üst ucunun hemen üstünde
     if (c[1] !== null) body += gLabel(xs[i], yB + 14, c[1]);   // alt ucunun hemen altında
   });
-  shiftEl.innerHTML = svgGate(w, h, body) + '<i class="sh-knob snap"></i>';
+  shiftEl.innerHTML = svgGate(w, h, body) + '<i class="sh-knob snap"></i>' + (strip ? rgStrip() : '');
+  if (strip) {
+    shiftEl.classList.add('rg');
+    shiftEl.querySelectorAll('[data-rg]').forEach((b) => b.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); e.stopPropagation(); b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 160); rgToggle(b.dataset.rg);
+    }, { passive: false }));
+    rgUi();
+  }
   const at = findSlot(S.gear);
   if (at) { H.kx = xs[at.i]; H.ky = at.top ? yT : yB; } else { H.kx = (xs[1] + xs[Math.max(1, n - 2)]) / 2; H.ky = yM; S.gear = 0; }
   placeKnob(); updateGearUi();
+}
+function rgStrip() {
+  let h = '<div class="sh-rg">';
+  if (W.range) h += '<button type="button" data-rg="range"><i></i><small>RANGE</small><b>LO</b></button>';
+  if (W.split) h += '<button type="button" data-rg="split"><i></i><small>SPLITTER</small><b>L</b></button>';
+  return h + '</div>';
 }
 function findSlot(g) {
   if (!H || g === 0) return null;
@@ -466,13 +543,17 @@ function moveShift(e) {
     const g = Math.abs(H.ky - H.yM) < .5 ? 0 : hGearAt(H.kx, H.ky);
     H.eng = g || null;
     placeKnob();
-    if (g !== S.gear) setGear(g);
+    preGear(g);                                      // sürüklerken oyuna HİÇBİR ŞEY gitmez: yalnız hedef gösterilir
   } else if (A) {
     A.kx = clamp(A.kx + dx, A.xs[0], A.xs[3]);
-    let bi = 0; A.xs.forEach((x, i) => { if (Math.abs(x - A.kx) < Math.abs(A.xs[bi] - A.kx)) bi = i; });
     placeAuto();
-    if (bi !== S.auto) setGear(bi);
+    preGear(autoAt());
   }
+}
+function autoAt() { let bi = 0; A.xs.forEach((x, i) => { if (Math.abs(x - A.kx) < Math.abs(A.xs[bi] - A.kx)) bi = i; }); return bi; }
+function preGear(g) {
+  shiftEl.querySelectorAll('svg.gate [data-g]').forEach((x) => x.classList.toggle('pre', x.dataset.g === String(g) && String(g) !== String(autoMode() ? S.auto : S.gear)));
+  shiftEl.classList.toggle('moving', true);
 }
 shiftEl.addEventListener('pointerdown', (e) => {
   const st = H || A; if (!st) return;
@@ -490,7 +571,13 @@ const shiftUp = (e) => {
   const st = H || A; if (!st || e.pointerId !== st.pid) return;
   st.pid = null;
   const k = shiftEl.querySelector('.sh-knob'); if (k) { k.classList.remove('drag'); k.classList.add('snap'); }
+  shiftEl.classList.remove('moving');
+  shiftEl.querySelectorAll('svg.gate .pre').forEach((x) => x.classList.remove('pre'));
+  // bırakılan nokta hedef vitestir: vites ancak şimdi (tek sefer) gönderilir
+  if (H) setGear(Math.abs(H.ky - H.yM) < .5 ? 0 : hGearAt(H.kx, H.ky));
+  else if (A) setGear(autoAt());
   if (H) {
+    H.eng = null;
     const at = findSlot(S.gear);
     if (at) { H.kx = H.xs[at.i]; H.ky = at.top ? H.yT : H.yB; } else H.ky = H.yM;
     placeKnob();
@@ -642,6 +729,7 @@ function hint(t) { const h = $('#wh-hint'); h.textContent = t; h.style.opacity =
 const shadeIn = $('#wh-shade-in');
 const rot = $('#wh-rot'), sbar = $('#wh-sbar'), sdeg = $('#wh-sdeg');
 const pctEls = {}; for (const k of Object.keys(ped)) pctEls[k] = { fill: ped[k].el.querySelector('.wp-fill'), pct: ped[k].el.querySelector('.wp-pct'), last: -1 };
+const dashEl = document.querySelector('[data-wid="dash"]');
 const CENTER = { off: 0, slow: 2.2, normal: 5, fast: 10 };
 function loop(t) {
   raf = 0;
@@ -658,15 +746,17 @@ function loop(t) {
   const lock = Math.abs(S.steer) > .985;
   if (lock && !touch.lastLock) hap(8);                 // tam dönüşte küçük tık (Android)
   touch.lastLock = lock;
+  if (dashEl && dashEl.classList.contains('tel') && !TEL()) cluster(null);
   for (const k of Object.keys(ped)) {
     const p = ped[k];
     if (W[k + 'Mode'] === 'digital') {
       const step = W.pedRamp > 0 ? dt * 1000 / W.pedRamp : 1;
       const dn = W.pedRamp > 0 ? dt * 1000 / (W.pedRamp * .6) : 1;
       p.v = p.target > p.v ? Math.min(p.target, p.v + step) : Math.max(p.target, p.v - dn);
-    }
+    } else pedFall(p);
+    p.el.classList.toggle('fall', p.pid === null && p.v > 0);
     const e = pctEls[k], q = Math.round(p.v * 100);
-    e.fill.style.transform = `scaleY(${p.v.toFixed(3)})`;
+    p.el.style.setProperty('--v', p.v.toFixed(3));
     if (q !== e.last) { e.last = q; e.pct.textContent = q; }
   }
   // Döndür: ekrandaki direksiyon parmağı birebir izler · Kaydır: ayarlanan görsel dönüş
@@ -690,7 +780,7 @@ function enter() {
   startLoop();
 }
 function release() {
-  for (const k of Object.keys(ped)) { const p = ped[k]; p.pid = null; p.v = 0; p.target = 0; p.el.classList.remove('on'); }
+  for (const k of Object.keys(ped)) { const p = ped[k]; p.pid = null; p.v = 0; p.rel = null; p.hold = null; p.target = 0; p.el.classList.remove('on'); }
   // aç-kapa tuşları açık kalır, basılı tutulanlar bırakılır
   let keep = 0;
   ACTIONS.forEach((a, i) => { if (S.latch['a:' + a.id]) keep |= 1 << (2 + i); });
@@ -821,14 +911,30 @@ function onTel(m) {
   // vites ve hız göstergesi
   const g = $('#wh-gear');
   if (g && 'gear' in m) { g.textContent = m.gear < 0 ? 'R' + (m.gear < -1 ? -m.gear : '') : m.gear === 0 ? 'N' : String(m.gear); g.classList.add('live'); }
-  const sp = $('#wh-speed');
-  if (sp) { sp.hidden = false; sp.querySelector('b').textContent = Math.round(m.speed || 0); const r = $('#wh-rpm'); if (r) r.style.transform = `scaleX(${Math.min(1, (m.rpm || 0) / (m.rmax || 3000)).toFixed(3)})`; }
+  cluster(m);
+}
+// üst orta gösterge: oyundan gelen hız, devir, hız sınırı, sabitleyici, yakıt
+const RPM_N = 16;
+function cluster(m) {
+  const d = elOf('dash'); if (!d) return;
+  d.classList.toggle('tel', !!m);
+  if (!m) return;
+  const sp = $('#wh-speed b'); if (sp) sp.textContent = Math.round(m.speed || 0);
+  const seg = $('#wh-rpmseg');
+  if (seg && seg.children.length !== RPM_N) seg.innerHTML = '<i></i>'.repeat(RPM_N);
+  const r = clamp((m.rpm || 0) / (m.rmax || 3000), 0, 1), lit = Math.round(r * RPM_N);
+  if (seg && seg._lit !== lit) { seg._lit = lit; [...seg.children].forEach((x, i) => x.classList.toggle('on', i < lit)); seg.classList.toggle('redline', r > .9); }
+  const rn = $('#wh-rpmn'); if (rn) rn.textContent = Math.round(m.rpm || 0);
+  const lim = $('#wh-lim'); if (lim) { const v = m.limit || 0; lim.hidden = !(v > 0); lim.textContent = v; lim.classList.toggle('over', v > 0 && (m.speed || 0) > v + 2); }
+  const cc = $('#wh-cc'); if (cc) { cc.hidden = !(m.cc && m.ccs > 0); cc.textContent = m.ccs || 0; }
+  const fu = $('#wh-fuel');
+  if (fu) { const f = m.fuel; fu.hidden = f == null; if (f != null) { fu.querySelector('i').style.setProperty('--f', f / 100); fu.querySelector('span').textContent = f + '%'; fu.classList.toggle('low', f < 15); } }
 }
 function onGame(m) {
   game = m.id ? m : null;
   const st = $('#wgame-live');
   if (st) st.innerHTML = game ? `<b>${game.name}</b> çalışıyor · ${m.tel ? '<span class="ok">canlı veri akıyor</span>' : '<span>canlı veri bekleniyor</span>'}` : 'Oyun algılanmadı';
-  if (!game) { tel = null; const sp = $('#wh-speed'); if (sp) sp.hidden = true; const g = $('#wh-gear'); if (g) g.classList.remove('live'); return; }
+  if (!game) { tel = null; cluster(null); const g = $('#wh-gear'); if (g) g.classList.remove('live'); updateGearUi(); return; }
   if (!W.autoGame) return;
   const prof = { ets2: 'ets2', ats: 'ets2', ac: 'ac', acc: 'ac' }[game.id];
   if (prof && W.game !== prof) { W.game = prof; Object.assign(W, (GAME[prof] || {}).set || {}); save(); applyLook(); refresh(); }
@@ -841,11 +947,11 @@ const FMT = {
 };
 // ------------------------------------------------------------------ oyun profili ve bağlama yardımcısı
 const GAME = {
-  ets2: { set: { autoPulse: true, hOut: 'seq' }, tip: () => autoMode()
+  ets2: { set: { autoPulse: true, hOut: 'buttons' }, tip: () => autoMode()
     ? `ETS2 otomatik şanzımanda <b>D</b> ve <b>R</b>, oyuna <span class="k">Vites yükselt</span> / <span class="k">Vites düşür</span> olarak gider. Oyunda <b>Seçenekler → Kontroller</b>'de bu ikisini <b>Oyuna bağla</b> sayfasından bağlayın (Düğme 1 ve 2). Oyunda şanzıman: <b>Otomatik</b>.`
     : W.shift === 'h' && W.hOut === 'seq'
       ? `H kolunu çektikçe oyuna gereken kadar <span class="k">Vites yükselt</span> / <span class="k">Vites düşür</span> gider. Oyunda şanzıman <b>Sıralı</b>, Düğme 1 ve 2'yi bağlayın.`
-      : W.shift === 'h' ? `Oyunda şanzımanı <b>H-Shifter</b> yapın ve her vitesi <b>Oyuna bağla</b> sayfasından bağlayın (Düğme 3–10).`
+      : W.shift === 'h' ? `Oyunda şanzımanı <b>H-Shifter</b> yapın ve her vitesi <b>Oyuna bağla</b> sayfasından bağlayın (Düğme 3–10). Topuzu bıraktığınız an vites oyuna gider; debriyajı <b>X Rot</b> ekseni olarak bağlayın.` + (W.range || W.split ? `<br><b>Aktarmalı:</b> oyunda H-shifter düzenini <b>aktarmalı</b> (range/splitter) seçin; ${W.range ? '<span class="k">Range</span> = Düğme 29' : ''}${W.range && W.split ? ', ' : ''}${W.split ? '<span class="k">Splitter</span> = Düğme 30' : ''}.` : '')
         : `Oyunda şanzıman <b>Sıralı</b>; <span class="k">+</span> ve <span class="k">−</span> için Düğme 1 ve 2'yi bağlayın.` },
   ac: { set: { autoPulse: false, hOut: 'buttons', gearbox: 'manual' }, tip: () => W.shift === 'h'
     ? `Assetto Corsa'da <b>Kontroller → Shifter</b> bölümünde her vitesi <b>Oyuna bağla</b> sayfasından bağlayın (Düğme 3–10). Debriyajı <b>X Rot</b> ekseni olarak bağlayın.`
@@ -944,6 +1050,7 @@ function changed(k) {
   if (k === 'game') Object.assign(W, (GAME[W.game] || GAME.other).set);
   save(); applyLook();
   if (['gearbox', 'shift', 'gears', 'clutch', 'game'].includes(k)) { S.gear = 0; if (autoMode()) S.auto = 0; layoutAll(); updateGearUi(); flush(); }
+  if (k === 'range' || k === 'split') { S[k] = 0; layoutAll(); updateGearUi(); flush(); }
   refresh();
 }
 $$('.wseg[data-w]').forEach((sg) => sg.addEventListener('click', (e) => {

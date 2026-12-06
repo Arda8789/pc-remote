@@ -228,7 +228,7 @@ class Telemetry:
             t = time.monotonic() - t0
             st = {"speed": round(45 + 40 * math.sin(t / 6), 1), "rpm": round(1200 + 600 * math.sin(t / 2)), "rmax": 2500, "gear": 6, "gears": 12,
                   "pb": False, "eng": True, "bl": True, "br": False, "blOn": (t % 0.8) < 0.4, "brOn": False, "hz": False,
-                  "lo": True, "hi": False, "park": False, "cc": False, "wip": False}
+                  "lo": True, "hi": False, "park": False, "cc": True, "ccs": 80, "limit": 90, "fuel": 62, "wip": False}
             self.state = st
             self.broadcast({"t": "tel", **st})
             await asyncio.sleep(0.066)

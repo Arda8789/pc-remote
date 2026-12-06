@@ -1,6 +1,6 @@
 // Uygulama kabuğu: önce ağ (her zaman en güncel sürüm), internet yoksa önbellek (ana ekrandan çevrimdışı açılır).
-const CACHE = 'tactpad-v81';
-const FILES = ['./', 'index.html', 'style.css?v=81', 'themes.css?v=81', 'themes.js?v=81', 'app.js?v=81', 'wheel.js?v=81', 'qrcode.js', 'icon.svg?v=6', 'hub-logo.svg', 'wheel-tactpad.webp', 'icon-180.png?v=6', 'manifest.webmanifest'];
+const CACHE = 'tactpad-v82';
+const FILES = ['./', 'index.html', 'style.css?v=82', 'themes.css?v=82', 'themes.js?v=82', 'app.js?v=82', 'wheel.js?v=82', 'qrcode.js', 'icon.svg?v=6', 'hub-logo.svg', 'wheel-tactpad.webp', 'icon-180.png?v=6', 'manifest.webmanifest'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).catch(() => {}).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));

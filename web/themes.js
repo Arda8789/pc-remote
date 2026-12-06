@@ -10,7 +10,7 @@ window.TACTPAD_THEMES = [
   { id: 'audi_r8', kind: 'wheel', name: 'Audi R8', tag: 'Karbon · kırmızı şerit · START STOP', color: '#111215' },
   { id: 'gti', kind: 'wheel', name: 'Volkswagen GTI', tag: 'Kareli kumaş · petek ızgara · kırmızı', color: '#151517' },
   { id: 'rline', kind: 'wheel', name: 'Volkswagen R-Line', tag: 'Delikli deri · mavi ambiyans', color: '#101318' },
-  { id: 'tourismo', kind: 'wheel', name: 'Mercedes Tourismo', tag: 'Otobüs kokpiti · yol görüşü', color: '#1a1c20' },
+  { id: 'tourismo', kind: 'wheel', name: 'Mercedes Tourismo', tag: 'Gece seferi · lüks yolcu salonu', color: '#2a2622' },
   // ---- Gamepad temaları
   { id: 'tactpad', name: 'TactPad Original', tag: 'Neon aurora, cam yüzeyler', color: '#05060e', badge: 'Varsayılan' },
   { id: 'gta6', name: 'GTA VI', tag: 'Leonida günbatımı, palmiyeler, gerçek logo', color: '#d6336c', badge: 'Popüler' },
