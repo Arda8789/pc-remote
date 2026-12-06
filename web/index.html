@@ -13,9 +13,22 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg?v=6" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png?v=6">
-<link rel="stylesheet" href="style.css?v=86">
-<link rel="stylesheet" href="style2.css?v=86">
-<link rel="stylesheet" href="themes.css?v=86">
+<link rel="stylesheet" href="style.css?v=87">
+<link rel="stylesheet" href="style2.css?v=87">
+<link rel="stylesheet" href="themes.css?v=87">
+<script>
+// Açılışta bir hata olursa siyah ekran yerine sebebi ekranda göster (ve 6 sn içinde arayüz gelmezse uyar)
+(function () {
+  function show(msg) {
+    var d = document.getElementById('boot-err');
+    if (!d) { d = document.createElement('div'); d.id = 'boot-err'; d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;padding:12px 14px;border-radius:14px;background:#2a0d14;border:1px solid #ff5a6a;color:#ffd6db;font:13px/1.4 -apple-system,system-ui,sans-serif;white-space:pre-wrap'; (document.body || document.documentElement).appendChild(d); }
+    d.textContent = (d.textContent ? d.textContent + '\n' : 'TactPad açılırken sorun oldu (ekran görüntüsünü gönderin):\n') + msg;
+  }
+  window.addEventListener('error', function (e) { show((e.message || 'hata') + (e.filename ? ' · ' + e.filename.split('/').pop() + ':' + e.lineno : '')); }, true);
+  window.addEventListener('unhandledrejection', function (e) { show('Promise: ' + (e.reason && (e.reason.message || e.reason))); });
+  window.__tpBoot = setTimeout(function () { if (!window.TPC) show('Arayüz 6 sn içinde yüklenemedi (bağlantı yavaş ya da dosya eksik). Sayfayı yenileyin.'); }, 6000);
+})();
+</script>
 <script src="env.js"></script>
 </head>
 <body data-th="tactpad">
@@ -472,8 +485,8 @@
 </svg>
 
 <script src="qrcode.js"></script>
-<script src="themes.js?v=86"></script>
-<script src="app.js?v=86"></script>
-<script src="wheel.js?v=86"></script>
+<script src="themes.js?v=87"></script>
+<script src="app.js?v=87"></script>
+<script src="wheel.js?v=87"></script>
 </body>
 </html>

@@ -38,7 +38,7 @@ try:
 except Exception as e:  # pragma: no cover
     RTC_ERR = f"{type(e).__name__}: {e}"
 
-VERSION = "8.2.3"
+VERSION = "8.2.4"
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT.parent / "web"
 CFG_PATH = ROOT / "config.json"
@@ -1363,7 +1363,8 @@ class App:
     async def h_winshow(self, req):
         """Başlatıcı penceresini öne getir (ikinci açılış)."""
         if WIN_HOOK:
-            WIN_HOOK()
+            import threading
+            threading.Thread(target=WIN_HOOK, daemon=True).start()   # pencere işlemleri sunucuyu asla bekletmesin
             return web.Response(text="ok")
         raise web.HTTPNotFound()
 
