@@ -223,36 +223,130 @@ input{background:rgba(5,6,18,.55)}
 #v-main .col{gap:12px}.card{padding:14px 16px}
 .field{margin-top:9px}.type{padding:7px 10px}
 /* ===== v8.1: pencereyi tam doldur · pencere durumunda yuvarlak köşe · daha geniş üst çubuk ===== */
-#fit{left:0;top:0;transform-origin:0 0;grid-template-rows:96px 1fr!important}
-body.win{background:#020308}
-body.win #fit{border-radius:22px;overflow:hidden;box-shadow:0 0 0 1px rgba(124,156,255,.22),0 20px 60px rgba(0,0,0,.6)}
-body.win #bg{inset:8px;border-radius:22px;overflow:hidden}
-.top{height:80px!important;margin:14px 20px 0!important;padding:0 18px 0 14px!important;gap:16px;border-radius:24px!important}
-.logo{width:54px!important;height:54px!important;border-radius:16px!important}
-.title b{font-size:27px!important;line-height:1.05!important}
+#fit{left:0;top:0;transform-origin:0 0;grid-template-rows:76px 1fr!important}
 .title{flex:none}.title b{white-space:nowrap}
-.title small{font-size:13.5px!important;display:block;margin-top:3px}
+/* ===== v8.2: uygulamanın KENDİ pencere çerçevesi (Windows'ta yerel pencere; geniş başlık çubuğu, yuvarlak köşe) ===== */
+#tbar{display:none}
+body.native #tbar{display:flex;position:fixed;left:0;right:0;top:0;height:46px;z-index:50;align-items:center;gap:12px;padding:0 0 0 16px;user-select:none;
+  background:linear-gradient(180deg,rgba(12,14,34,.96),rgba(6,7,20,.92));border-bottom:1px solid rgba(124,156,255,.14);box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#tbar img{width:24px;height:24px;border-radius:7px;pointer-events:none}
+#tbar .tt{font:800 15px var(--disp);letter-spacing:.02em;pointer-events:none;white-space:nowrap}
+#tbar .tt span{background:linear-gradient(90deg,#9fdcff,#c3a8ff 45%,#ffb6e6);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.12em}
+#tbar .tt small{font:600 12px var(--font);color:var(--muted);margin-left:8px}
+#tbar .drag{flex:1;align-self:stretch}
+#tbar .wb{width:54px;height:46px;border:0;background:none;color:#c9d0ea;display:grid;place-items:center;cursor:default;transition:background .15s}
+#tbar .wb svg{width:14px;height:14px}
+#tbar .wb:hover{background:rgba(255,255,255,.08)}
+#tbar .wb.x:hover{background:#e81123;color:#fff}
+body.native .rz{position:fixed;z-index:60}
+.rz{display:none}
+body.native:not(.max) .rz{display:block}
+.rz.n{top:0;left:8px;right:8px;height:5px;cursor:n-resize}.rz.s{bottom:0;left:8px;right:8px;height:6px;cursor:s-resize}
+.rz.w{left:0;top:8px;bottom:8px;width:6px;cursor:w-resize}.rz.e{right:0;top:8px;bottom:8px;width:6px;cursor:e-resize}
+.rz.nw{left:0;top:0;width:10px;height:10px;cursor:nw-resize}.rz.ne{right:0;top:0;width:10px;height:10px;cursor:ne-resize}
+.rz.sw{left:0;bottom:0;width:10px;height:10px;cursor:sw-resize}.rz.se{right:0;bottom:0;width:12px;height:12px;cursor:se-resize}
 #fit{grid-template-columns:minmax(0,1fr)}
 .top{min-width:0;overflow:hidden}
 .top .pill{min-width:0;flex-shrink:1;overflow:hidden;text-overflow:ellipsis}
 .top .pill>span{overflow:hidden;text-overflow:ellipsis}
 .top .pill i{flex:none}
 .top .btn{flex:none}
+/* ===== v8.2: bağlı aygıt kartları ===== */
+.slot::after{display:none!important;animation:none!important}
+.slot{padding:14px 16px 12px;gap:10px;background:linear-gradient(160deg,rgba(24,28,62,.72),rgba(9,11,28,.78))}
+.slot .flow{position:absolute;inset:0;z-index:0;overflow:hidden;border-radius:inherit;pointer-events:none}
+.slot .flow i{position:absolute;width:60%;height:80%;border-radius:50%;filter:blur(46px);opacity:.28;mix-blend-mode:screen}
+.slot .flow i:nth-child(1){left:-10%;top:-20%;background:var(--pc);animation:fl1 14s ease-in-out infinite alternate}
+.slot .flow i:nth-child(2){right:-15%;bottom:-30%;background:var(--acc2);opacity:.18;animation:fl2 18s ease-in-out infinite alternate}
+.slot .flow i:nth-child(3){left:30%;top:30%;width:40%;height:50%;background:var(--acc3);opacity:.10;animation:fl3 22s ease-in-out infinite alternate}
+@keyframes fl1{to{transform:translate(40%,30%) scale(1.2)}}
+@keyframes fl2{to{transform:translate(-35%,-25%) scale(1.15)}}
+@keyframes fl3{to{transform:translate(-30%,20%) scale(1.3)}}
+.slot.off .flow{opacity:.35}
+.slot .sh{position:relative;z-index:1}
+.slot .who{min-width:0}
+.slot .nm{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .nm em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--pc);margin-left:6px}
+.slot .body{position:relative;z-index:1;flex:1;min-height:0;display:flex;gap:14px}
+.slot .viz{flex:1;min-width:0;margin:0}
+.slot.is-wheel .viz{flex:1.05}
+.wstage{position:absolute;inset:0;display:grid;place-items:center}
+.wbox{position:relative;height:100%;max-width:100%;aspect-ratio:1}
+.wrot{position:absolute;background:center/100% no-repeat;transition:transform .06s linear;filter:drop-shadow(0 14px 22px rgba(0,0,0,.55))}
+.wlogo{position:absolute;border-radius:50%}
+.wdeg{position:absolute;left:0;bottom:0;font:700 12px var(--disp);color:var(--muted);padding:3px 9px;border-radius:99px;background:rgba(0,0,0,.35);border:1px solid var(--line)}
+.slot .side{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;justify-content:center}
+.gbox{display:flex;align-items:center;gap:12px}
+.gbox b{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:900 34px var(--disp);color:#fff;
+  background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.14),transparent 60%),radial-gradient(circle,#161b30 55%,#0b0e1c);box-shadow:0 0 0 3px var(--pc),0 0 22px color-mix(in srgb,var(--pc) 50%,transparent),inset 0 -6px 12px rgba(0,0,0,.6)}
+.gbox span{font:800 11px var(--disp);letter-spacing:.16em;color:var(--muted)}
+.bars{display:flex;flex-direction:column;gap:7px}
+.bar2{display:grid;grid-template-columns:78px 1fr 40px;align-items:center;gap:8px}
+.bar2 span{font:800 10px var(--disp);letter-spacing:.12em;color:var(--muted)}
+.bar2>i{position:relative;height:8px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden}
+.bar2>i>i{position:absolute;left:0;top:0;bottom:0;width:100%;transform-origin:0 50%;transform:scaleX(0);border-radius:9px;transition:transform .06s linear}
+.bar2.gas>i>i{background:linear-gradient(90deg,#0fd384,#b8ff5a)}
+.bar2.brake>i>i{background:linear-gradient(90deg,#ff1f4b,#ff9a62)}
+.bar2.clutch>i>i{background:linear-gradient(90deg,#2f6bff,#56e0ff)}
+.bar2.steer>i::before{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:rgba(255,255,255,.35)}
+.bar2.steer>i>i{transform:none;width:0;left:50%;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.bar2 b{font:800 12px var(--disp);text-align:right;font-variant-numeric:tabular-nums}
+.flags{display:flex;gap:6px;flex-wrap:wrap}
+.flag{font:800 10px var(--disp);letter-spacing:.1em;padding:4px 9px;border-radius:99px;border:1px solid var(--line2);color:var(--dim);background:rgba(0,0,0,.25)}
+.flag.hb.on{color:#fff;background:#ff3b4e;border-color:#ff8090;box-shadow:0 0 12px rgba(255,59,78,.6)}
+.flag.be{color:#ffc24d}.flag.be.ok{color:var(--ok);border-color:rgba(52,232,168,.35)}
+/* veri kutuları */
+.slot .stats{position:relative;z-index:1;display:grid;grid-template-columns:1.8fr 1fr 1fr 1fr 1.2fr;gap:8px;align-items:stretch}
+.tile{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:8px 12px;border-radius:14px;background:rgba(6,8,22,.5);border:1px solid var(--line)}
+.tile b{font:800 18px/1.1 var(--disp);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tile b small{font-size:11px;color:var(--muted);font-weight:700}
+.tile span{font:700 9.5px var(--disp);color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
+.tile.lat{flex-direction:row;align-items:center;justify-content:space-between;gap:8px}
+.tile.lat canvas{width:96px;height:28px;flex:none}
+.tile.lat.good b{color:var(--ok)}.tile.lat.mid b{color:var(--warn)}.tile.lat.poor b{color:var(--bad)}
+.tile.rum .bar{height:6px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden;margin:4px 0}
+.tile.rum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--warn),var(--bad));transition:width .08s}
+.slot.empty .flow{display:none}
+.slot>.flow{position:absolute;z-index:0}
+.tile .tv{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tile b{font-size:17px}
+.tile span{font-size:9px;letter-spacing:.1em;white-space:nowrap}
+.slot .stats{grid-template-columns:1.7fr .9fr .9fr 1fr 1fr;gap:7px}
+.tile{padding:7px 10px}
+.gbox{gap:12px}.gbox b{width:54px;height:54px;font-size:28px;flex:none}
+.gbox span{display:block;margin-bottom:6px}
+.slot .side{gap:12px}
+.bars{gap:6px}
+.top .pill{font-size:12px;padding:6px 11px;flex-shrink:0}
+.top .pill.game{flex-shrink:1}
+.gbox>div{flex:1;min-width:0}
+.flags{flex-wrap:nowrap;gap:5px}
+.flag{white-space:nowrap;padding:3px 8px;font-size:9.5px}
+.tile.lat{position:relative;overflow:hidden;display:block}
+.tile.lat canvas{position:absolute;right:0;bottom:0;width:62%;height:70%;opacity:.55;pointer-events:none}
+.tile.lat .tv{position:relative;z-index:1}
+.slot .body{min-height:0;overflow:hidden}
+.slot .side{justify-content:center;min-height:0}
 </style>
 </head>
 <body>
 <div id="bg" aria-hidden="true"><i class="n1"></i><i class="n2"></i><i class="n3"></i><i class="n4"></i><canvas id="stars"></canvas><i class="grid"></i></div>
+<div id="tbar"><img src="/icon-192.png?v=6" alt=""><div class="tt"><span>TactPad</span> · PC Remote<small id="tbv"></small></div><div class="drag" id="tdrag"></div>
+  <button class="wb" id="w-min" title="Simge durumuna küçült"><svg viewBox="0 0 14 14"><path d="M2 7.5h10" stroke="currentColor" stroke-width="1.3"/></svg></button>
+  <button class="wb" id="w-max" title="Ekranı kapla"><svg viewBox="0 0 14 14"><rect x="2.5" y="2.5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
+  <button class="wb x" id="w-close" title="Kapat (TactPad simge tepsisinde çalışmaya devam eder)"><svg viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.3"/></svg></button></div>
+<i class="rz n" data-e="n"></i><i class="rz s" data-e="s"></i><i class="rz w" data-e="w"></i><i class="rz e" data-e="e"></i><i class="rz nw" data-e="nw"></i><i class="rz ne" data-e="ne"></i><i class="rz sw" data-e="sw"></i><i class="rz se" data-e="se"></i>
 <div id="fit">
   <header class="top">
     <img class="logo" src="/icon-192.png?v=6" alt="">
-    <div class="title"><b><span>TactPad</span> · PC Remote</b><small>Telefonun, oyun kolun · <span id="ver"></span></small></div>
+    <div class="title"><b><span>TactPad</span> · PC Remote</b><small>Telefonun, oyun kolun · <span id="ver"></span> · IP <span id="ipt"></span></small></div>
     <span class="sp"></span>
     <span class="pill" id="p-sig"><i></i><span>Eşleşme</span></span>
     <span class="pill" id="p-vg"><i></i><span>Sürücü</span></span>
     <span class="pill" id="p-pack"><i></i><span>Tema paketi</span></span>
     <span class="pill" id="p-vj"><i></i><span>Direksiyon</span></span>
     <span class="pill game" id="p-game" style="display:none"><i></i><span>Oyun</span></span>
-    <span class="pill info" id="p-ip"><i></i><span>IP</span></span>
+    <span class="pill info" id="p-ip" style="display:none"><i></i><span>IP</span></span>
     <button class="btn danger" id="quit"><svg viewBox="0 0 24 24"><path d="M12 3v9M6.3 6.3a8 8 0 1011.4 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Çıkış</button>
   </header>
 
@@ -298,7 +392,7 @@ body.win #bg{inset:8px;border-radius:22px;overflow:hidden}
       </div>
       <div id="alerts" style="display:none"></div>
       <section class="card slotsc">
-        <h2><svg viewBox="4 9 92 92"><path fill="currentColor" fill-rule="evenodd" d="M50 30C42 28 30 26 22 29C15 32 12 38 11 46C9 58 8 70 12 77C15 82 22 84 27 79C30 75 32 68 35 64C40 61 46 61 50 61C54 61 60 61 65 64C68 68 70 75 73 79C78 84 85 82 88 77C92 70 91 58 89 46C88 38 85 32 78 29C70 26 58 28 50 30ZM37 31.5H63C65 31.5 66 33 65.6 35L63.8 45.5C63.5 47 62.4 48 61 48H39C37.6 48 36.5 47 36.2 45.5L34.4 35C34 33 35 31.5 37 31.5ZM33.1 55a5.4 5.4 0 1 0 10.8 0a5.4 5.4 0 1 0 -10.8 0zM56.1 55a5.4 5.4 0 1 0 10.8 0a5.4 5.4 0 1 0 -10.8 0zM22.6 37.6h2.8v3.4h3.4v2.8h-3.4v3.4h-2.8v-3.4h-3.4v-2.8h3.4zM74.1 38.2a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0 -3.8 0zM74.1 46.6a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0 -3.8 0zM69.89999999999999 42.4a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0 -3.8 0zM78.3 42.4a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0 -3.8 0zM48.4 52.5a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0z"/></svg>Bağlı kollar</h2>
+        <h2><svg viewBox="4 9 92 92"><path fill="currentColor" fill-rule="evenodd" d="M50 30C42 28 30 26 22 29C15 32 12 38 11 46C9 58 8 70 12 77C15 82 22 84 27 79C30 75 32 68 35 64C40 61 46 61 50 61C54 61 60 61 65 64C68 68 70 75 73 79C78 84 85 82 88 77C92 70 91 58 89 46C88 38 85 32 78 29C70 26 58 28 50 30ZM37 31.5H63C65 31.5 66 33 65.6 35L63.8 45.5C63.5 47 62.4 48 61 48H39C37.6 48 36.5 47 36.2 45.5L34.4 35C34 33 35 31.5 37 31.5ZM33.1 55a5.4 5.4 0 1 0 10.8 0a5.4 5.4 0 1 0 -10.8 0zM56.1 55a5.4 5.4 0 1 0 10.8 0a5.4 5.4 0 1 0 -10.8 0zM22.6 37.6h2.8v3.4h3.4v2.8h-3.4v3.4h-2.8v-3.4h-3.4v-2.8h3.4zM74.1 38.2a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0 -3.8 0zM74.1 46.6a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0 -3.8 0zM69.89999999999999 42.4a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0 -3.8 0zM78.3 42.4a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0 -3.8 0zM48.4 52.5a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0z"/></svg>Bağlı aygıtlar</h2>
         <div class="slots" id="slots"></div>
       </section>
     </div>
@@ -340,16 +434,56 @@ const W = 1600, H = 900;
 // Pencereyi TAM doldur: ölçek 1600×900 tasarımından gelir, sahne ise pencerenin oranını alır (boşluk/şerit kalmaz)
 function fit() {
   const iw = innerWidth, ih = innerHeight;
-  const full = (outerWidth >= screen.availWidth - 4 && outerHeight >= screen.availHeight - 4) || ih >= screen.height - 2;
-  document.body.classList.toggle('win', !full);              // pencere durumunda: yuvarlak köşeli yüzen çerçeve
-  const m = full ? 0 : 8, w = iw - 2 * m, h = ih - 2 * m;
+  const tb = document.body.classList.contains('native') ? 46 : 0;   // kendi başlık çubuğumuz
+  const w = iw, h = ih - tb;
   const s = Math.max(.5, Math.min(w / W, h / H));
   const f = $('#fit');
-  f.style.left = m + 'px'; f.style.top = m + 'px';
+  f.style.left = '0px'; f.style.top = tb + 'px';
   f.style.width = (w / s) + 'px'; f.style.height = (h / s) + 'px';
   f.style.transform = `scale(${s})`;
 }
-addEventListener('resize', fit); fit(); setInterval(fit, 1500);   // büyüt/küçült bazen resize vermez
+addEventListener('resize', fit); fit();
+// ---- Windows uygulama penceresi (pywebview): başlık çubuğu, büyüt/küçült, kenardan boyutlandırma
+let WAPI = null;
+function nativeInit() {
+  if (WAPI || !(window.pywebview && window.pywebview.api && window.pywebview.api.geom)) return;
+  WAPI = window.pywebview.api; document.body.classList.add('native'); fit();
+  const setMax = (m) => { document.body.classList.toggle('max', !!m); };
+  WAPI.is_max().then(setMax);
+  window.__tpSetMax = setMax;
+  $('#w-min').onclick = () => WAPI.minimize();
+  $('#w-max').onclick = () => WAPI.toggle_max().then(setMax);
+  $('#w-close').onclick = () => WAPI.hide();
+  $('#tdrag').addEventListener('dblclick', () => WAPI.toggle_max().then(setMax));
+  // sürükle / boyutlandır: ekran koordinatlarıyla, imleç pencereden çıksa da izlenir (pointer capture)
+  const track = (el, edge) => el.addEventListener('pointerdown', async (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault(); el.setPointerCapture(e.pointerId);
+    let g = await WAPI.geom(); if (!g) return;
+    if (edge === 'move' && g.max) { g = await WAPI.restore_at(e.screenX * devicePixelRatio, e.screenY * devicePixelRatio, e.clientX / innerWidth); setMax(false); }
+    const sx = e.screenX, sy = e.screenY, r = devicePixelRatio || 1;
+    let busy = false, pend = null;
+    const go = async () => { if (busy || !pend) return; busy = true; const p = pend; pend = null; await WAPI.setgeom(p[0], p[1], p[2], p[3]); busy = false; go(); };
+    const mv = (ev) => {
+      const dx = (ev.screenX - sx) * r, dy = (ev.screenY - sy) * r;
+      let { x, y, w, h } = g; const mw = 1000 * r, mh = 620 * r;
+      if (edge === 'move') { x += dx; y += dy; }
+      else {
+        if (edge.includes('e')) w = Math.max(mw, g.w + dx);
+        if (edge.includes('s')) h = Math.max(mh, g.h + dy);
+        if (edge.includes('w')) { w = Math.max(mw, g.w - dx); x = g.x + g.w - w; }
+        if (edge.includes('n')) { h = Math.max(mh, g.h - dy); y = g.y + g.h - h; }
+      }
+      pend = [Math.round(x), Math.round(y), Math.round(w), Math.round(h)]; go();
+    };
+    const up = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); WAPI.snap_done(); };
+    el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  });
+  track($('#tdrag'), 'move');
+  document.querySelectorAll('.rz').forEach((el) => track(el, el.dataset.e));
+  addEventListener('keydown', (e) => { if (e.key === 'F11') { e.preventDefault(); WAPI.fullscreen(); } });
+}
+addEventListener('pywebviewready', nativeInit); setTimeout(nativeInit, 300); setTimeout(nativeInit, 1500);
 
 let ws, S = null, tab = 'web', lastQR = '', slotSig = '', logs = [], logRev = -1, lfilter = 'all';
 const pads = {};
@@ -370,7 +504,7 @@ function connect() {
 
 function render(s) {
   const first = !S; S = s;
-  $('#ver').textContent = 'v' + s.v;
+  $('#ver').textContent = 'v' + s.v; $('#tbv').textContent = 'v' + s.v;
   $('#code').innerHTML = s.code.split('').map((c) => `<span>${c}</span>`).join('');
   const url = tab === 'web' ? s.pair_url : s.lan_url;
   if (url !== lastQR) { $('#qr').innerHTML = qr(url); $('#qr-url').textContent = url; lastQR = url; }
@@ -381,7 +515,7 @@ function render(s) {
   const sigOk = s.sig === 'çevrimiçi';
   pill('#p-sig', sigOk ? 'ok' : (s.sig.startsWith('bağlan') ? '' : 'bad'), 'Eşleşme: <b>' + esc(s.sig) + '</b>');
   pill('#p-vg', s.vg_ok ? 'ok' : 'bad', 'Sürücü: <b>' + (s.vg_ok ? 'hazır' : 'yok') + '</b>');
-  pill('#p-ip', 'info', 'IP: <b>' + esc(s.ip) + '</b>');
+  pill('#p-ip', 'info', 'IP: <b>' + esc(s.ip) + '</b>'); $('#ipt').textContent = s.ip;
   if (s.vjoy) {
     const v = s.vjoy, ok = v.ok;
     pill('#p-vj', ok ? 'ok' : (v.win ? '' : 'bad'), 'Direksiyon: <b>' + (ok ? 'vJoy hazır' : v.installed ? 'yapılandır' : 'vJoy yok') + '</b>');
@@ -412,39 +546,44 @@ function render(s) {
   if (s.logs && s.log_rev !== logRev) { logRev = s.log_rev; logs = s.logs; renderLogs(); }
 }
 
+// Tema listesi (telefondaki direksiyonun görseli ve logo yuvası için)
+let TIDX = null; fetch('/themes/index.json').then((r) => r.json()).then((j) => { TIDX = j; slotSig = ''; if (S) renderSlots(S); }).catch(() => {});
+const TP_W = { 'wr-x': '0%', 'wr-y': '1.41%', 'wr-k': '1.0281', 'wl-x': '0%', 'wl-y': '0%', 'wl-d': '26.44%', 'wl-size': '62%', art: null, logo: null, lmode: 'tp' };
 class WheelViz {
-  constructor(el, col) {
-    const spokes = '<path d="M-58 4 H-22 M22 4 H58 M0 22 V58" stroke="#3a4060" stroke-width="14" stroke-linecap="round"/>';
-    el.innerHTML = `<svg class="wviz" viewBox="0 0 464 276">
-      <defs><linearGradient id="wr${col.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c3150"/><stop offset="1" stop-color="#121528"/></linearGradient></defs>
-      <g transform="translate(150 138)"><g data-w="rot">
-        <circle r="96" fill="none" stroke="url(#wr${col.slice(1)})" stroke-width="22"/><circle r="96" fill="none" stroke="${col}" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="3 5"/>
-        <rect x="-5" y="-108" width="10" height="22" rx="3" fill="${col}"/>${spokes}
-        <circle r="30" fill="#1b1f36" stroke="#3a4060" stroke-width="3"/><text class="wl" y="4">TACTPAD</text></g>
-        <text class="bk" y="128" data-w="deg">0°</text></g>
-      <text class="gear" x="300" y="70" data-w="gear">N</text><text class="bk" x="300" y="104" data-w="gm">manuel</text>
-      ${['clutch', 'brake', 'gas'].map((k, i) => `<g transform="translate(${348 + i * 38} 30)"><rect width="26" height="190" rx="8" fill="#151933" stroke="#2c3150"/>
-        <rect data-w="${k}" x="3" y="187" width="20" height="0" rx="6" fill="${['#4fa3ff', '#ff4d5e', '#3ddc84'][i]}"/>
-        <text class="wl" x="13" y="212">${['DEB', 'FREN', 'GAZ'][i]}</text></g>`).join('')}
-      <text class="bk" x="300" y="250" data-w="be"></text>
-      <g data-w="hb" opacity=".15"><rect x="262" y="140" width="76" height="26" rx="8" fill="#ff4d5e"/><text class="wl" x="300" y="157" style="fill:#fff">EL FRENİ</text></g>
-    </svg>`;
-    this.q = (k) => el.querySelector(`[data-w="${k}"]`);
+  // Telefondaki direksiyonun AYNISI: tema görseli + göbek logosu, direksiyon açısıyla döner
+  constructor(el, col, wt, card) {
+    const w = (TIDX && wt && TIDX[wt] && TIDX[wt].w) || TP_W;
+    const art = w.art ? `/themes/${wt}/${w.art}` : '/wheel-tactpad.webp';
+    const n = (k) => parseFloat(w[k]) || 0, k = n('wr-k') || 1, d = n('wl-d');
+    const logo = w.logo ? `/packlogo/${w.logo}` : '/hub-logo.svg';
+    const ls = w['wl-size'] || '62%';
+    let lst = '';
+    if (w.lmode === 'chrome') lst = `background:linear-gradient(160deg,#fff,#c9ced6 35%,#7a808a 55%,#eef1f4 70%,#8a9099);-webkit-mask:url(${logo}) center/${ls} no-repeat;mask:url(${logo}) center/${ls} no-repeat`;
+    else if (w.lmode === 'ferrari') lst = `background:#ffcc00 url(${logo}) 50% 44%/${ls} no-repeat`;
+    else lst = `background:url(${logo}) center/${ls} no-repeat;${w.lmode === 'mono' ? 'filter:grayscale(1) brightness(1.25)' : ''}`;
+    el.innerHTML = `<div class="wstage"><div class="wbox"><div class="wrot" data-w="rot" style="left:${50 + n('wr-x') - k * 50}%;top:${50 + n('wr-y') - k * 50}%;width:${k * 100}%;height:${k * 100}%;background-image:url(${art})">
+        <i class="wlogo" style="left:${50 + n('wl-x')}%;top:${50 + n('wl-y')}%;width:${d}%;height:${d}%;margin:${-d / 2}% 0 0 ${-d / 2}%;${lst}"></i></div></div>
+      <div class="wdeg" data-w="deg">0°</div></div>`;
+    const q = (k2) => (card || el).querySelector(`[data-w="${k2}"]`);
+    this.q = q;
   }
   update(x) {
     const w = x.wheel; if (!w) return;
-    this.q('rot').setAttribute('transform', `rotate(${(w.steer / 32767 * 135).toFixed(1)})`);
-    this.q('deg').textContent = Math.round(w.steer / 327.67) + '%';
-    for (const k of ['clutch', 'brake', 'gas']) { const h = w[k] / 65535 * 184; const r = this.q(k); r.setAttribute('height', h.toFixed(1)); r.setAttribute('y', (187 - h).toFixed(1)); }
-    this.q('gear').textContent = w.gmode === 2 ? 'PRND'[w.gear] || '?' : (w.gear < 0 ? 'R' : w.gear === 0 ? 'N' : w.gear);
-    this.q('gm').textContent = w.gmode === 2 ? 'otomatik' : w.gmode === 1 ? 'manuel · H' : 'manuel · sıralı';
-    this.q('hb').setAttribute('opacity', w.hb > 32767 ? 1 : .15);
-    this.q('be').textContent = w.backend === 'vjoy' ? 'vJoy direksiyon seti' : w.backend === 'x360' ? 'Xbox 360 üzerinden' : 'sürücü yok';
+    const q = this.q, st = w.steer / 32767;
+    q('rot').style.transform = `rotate(${(st * 135).toFixed(1)}deg)`;
+    q('deg').textContent = Math.round(st * 100) + '%';
+    for (const k of ['clutch', 'brake', 'gas']) { const v = w[k] / 65535; const b = q(k); if (b) b.style.transform = `scaleX(${v.toFixed(3)})`; const t = q(k + 't'); if (t) t.textContent = Math.round(v * 100) + '%'; }
+    const sb = q('steer'); if (sb) { sb.style.left = (st < 0 ? 50 + st * 50 : 50) + '%'; sb.style.width = Math.abs(st * 50) + '%'; }
+    const stt = q('steert'); if (stt) stt.textContent = Math.round(st * 100) + '%';
+    const g = q('gear'); if (g) g.textContent = w.gmode === 2 ? 'PRND'[w.gear] || '?' : (w.gear < 0 ? 'R' : w.gear === 0 ? 'N' : w.gear);
+    const gm = q('gm'); if (gm) gm.textContent = w.gmode === 2 ? 'OTOMATİK' : w.gmode === 1 ? 'MANUEL · H' : 'MANUEL · SIRALI';
+    const hb = q('hb'); if (hb) hb.classList.toggle('on', w.hb > 32767);
+    const be = q('be'); if (be) { be.textContent = w.backend === 'vjoy' ? 'vJoy direksiyon' : w.backend === 'x360' ? 'Xbox 360 üzerinden' : 'Sürücü yok'; be.classList.toggle('ok', w.backend === 'vjoy'); }
   }
 }
 
 function renderSlots(s) {
-  const sig = s.pad_type + '|' + s.sessions.map((x) => x.slot + ':' + x.id + ':' + x.name + ':' + x.mode).join(',');
+  const sig = s.pad_type + '|' + s.sessions.map((x) => x.slot + ':' + x.id + ':' + x.name + ':' + x.mode + ':' + (x.look ? x.look.wt : '')).join(',');
   const box = $('#slots');
   if (sig !== slotSig) {
     slotSig = sig;
@@ -453,23 +592,28 @@ function renderSlots(s) {
     for (let i = 1; i <= 4; i++) {
       const x = s.sessions.find((q) => q.slot === i);
       if (!x) { h += `<div class="slot empty" data-n="${i}"><div><div class="eic"><svg viewBox="4 9 92 92"><path fill="currentColor" fill-rule="evenodd" d="M50 30C42 28 30 26 22 29C15 32 12 38 11 46C9 58 8 70 12 77C15 82 22 84 27 79C30 75 32 68 35 64C40 61 46 61 50 61C54 61 60 61 65 64C68 68 70 75 73 79C78 84 85 82 88 77C92 70 91 58 89 46C88 38 85 32 78 29C70 26 58 28 50 30ZM37 31.5H63C65 31.5 66 33 65.6 35L63.8 45.5C63.5 47 62.4 48 61 48H39C37.6 48 36.5 47 36.2 45.5L34.4 35C34 33 35 31.5 37 31.5ZM33.1 55a5.4 5.4 0 1 0 10.8 0a5.4 5.4 0 1 0 -10.8 0zM56.1 55a5.4 5.4 0 1 0 10.8 0a5.4 5.4 0 1 0 -10.8 0zM22.6 37.6h2.8v3.4h3.4v2.8h-3.4v3.4h-2.8v-3.4h-3.4v-2.8h3.4zM74.1 38.2a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0 -3.8 0zM74.1 46.6a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0 -3.8 0zM69.89999999999999 42.4a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0 -3.8 0zM78.3 42.4a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0 -3.8 0zM48.4 52.5a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0z"/></svg></div><b>Oyuncu ${i}</b><div style="font-size:12px">Boş · telefonla QR kodu okutun</div></div></div>`; continue; }
-      h += `<div class="slot" data-n="${i}" data-id="${esc(x.id)}">
-        <div class="sh"><div class="pn">${i}</div><div><div class="nm">${esc(x.name)}</div><div class="chips"><span class="chip" data-f="state"></span><span class="chip" data-f="path"></span><span class="chip" data-f="up"></span></div></div>
+      const wheel = x.mode === 'wheel';
+      h += `<div class="slot ${wheel ? 'is-wheel' : 'is-pad'}" data-n="${i}" data-id="${esc(x.id)}">
+        <div class="flow"><i></i><i></i><i></i></div>
+        <div class="sh"><div class="pn">${i}</div><div class="who"><div class="nm">${esc(x.name)} <em>${wheel ? 'Direksiyon seti' : 'Oyun kolu'}</em></div><div class="chips"><span class="chip" data-f="state"></span><span class="chip" data-f="path"></span><span class="chip" data-f="up"></span></div></div>
           <div class="acts"><button class="btn sm" data-act="rumble">Titreşim testi</button><button class="btn sm danger" data-act="kick">Çıkar</button></div></div>
-        <div class="viz"></div>
+        <div class="body"><div class="viz"></div>${wheel ? `<div class="side">
+            <div class="gbox"><b data-w="gear">N</b><div><span data-w="gm">MANUEL</span><div class="flags"><span class="flag hb" data-w="hb">EL FRENİ</span><span class="flag be" data-w="be">—</span></div></div></div>
+            <div class="bars">${[['gas', 'GAZ'], ['brake', 'FREN'], ['clutch', 'DEBRİYAJ']].map(([k, n]) => `<div class="bar2 ${k}"><span>${n}</span><i><i data-w="${k}"></i></i><b data-w="${k}t">0%</b></div>`).join('')}
+              <div class="bar2 steer"><span>DİREKSİYON</span><i><i data-w="steer"></i></i><b data-w="steert">0%</b></div></div></div>` : ''}</div>
         <div class="stats">
-          <div class="st spark"><div><b data-f="rtt">—</b><span>gecikme</span></div><canvas data-f="chart" width="168" height="56"></canvas></div>
-          <div class="st"><b data-f="rate">0</b><span>paket/sn</span></div>
-          <div class="st"><b data-f="loss">%0</b><span>kayıp</span></div>
-          <div class="st"><b data-f="hz">—</b><span>gönderim</span></div>
-          <div class="st rum"><div class="bar"><i data-f="rum"></i></div><span>titreşim</span></div>
+          <div class="tile lat"><div class="tv"><b data-f="rtt">—</b><span>Gecikme</span></div><canvas data-f="chart" width="200" height="56"></canvas></div>
+          <div class="tile"><b data-f="rate">0</b><span>Paket / sn</span></div>
+          <div class="tile"><b data-f="loss">%0</b><span>Kayıp</span></div>
+          <div class="tile"><b data-f="hz">—</b><span>Gönderim</span></div>
+          <div class="tile rum"><div class="bar"><i data-f="rum"></i></div><span>Titreşim</span></div>
         </div>
       </div>`;
     }
     box.innerHTML = h;
     for (const x of s.sessions) {
       const el = box.querySelector(`.slot[data-id="${CSS.escape(x.id)}"] .viz`);
-      if (el) pads[x.id] = x.mode === 'wheel' ? new WheelViz(el, COLORS[x.slot - 1]) : new Pad2D(el, s.pad_type, COLORS[x.slot - 1]);
+      if (el) pads[x.id] = x.mode === 'wheel' ? new WheelViz(el, COLORS[x.slot - 1], x.look && x.look.wt, el.closest('.slot')) : new Pad2D(el, s.pad_type, COLORS[x.slot - 1]);
     }
   }
   for (const x of s.sessions) {
@@ -480,6 +624,7 @@ function renderSlots(s) {
     el.querySelector('[data-f=path]').textContent = x.transport === 'webrtc' ? 'WebRTC P2P' : x.transport === 'lan' ? 'Wi-Fi doğrudan' : '—';
     el.querySelector('[data-f=up]').textContent = x.connected ? dur(x.up) : (x.pad_ok ? 'kol hazır' : 'sanal kol yok');
     el.querySelector('[data-f=rtt]').innerHTML = x.rtt == null || !x.connected ? '—' : (x.rtt < 10 ? x.rtt.toFixed(1) : Math.round(x.rtt)) + '<small> ms</small>';
+    const lt = el.querySelector('.tile.lat'); lt.classList.toggle('good', x.connected && x.rtt != null && x.rtt < 15); lt.classList.toggle('mid', x.connected && x.rtt >= 15 && x.rtt < 40); lt.classList.toggle('poor', x.connected && x.rtt >= 40);
     el.querySelector('[data-f=rate]').textContent = x.rate;
     el.querySelector('[data-f=loss]').textContent = '%' + (x.loss || 0).toFixed(1);
     el.querySelector('[data-f=hz]').innerHTML = x.hz ? x.hz + '<small> Hz</small>' : '—';

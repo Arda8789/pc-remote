@@ -271,7 +271,19 @@
   "v": "5d837c14b2",
   "pack": [
    "vw"
-  ]
+  ],
+  "w": {
+   "wr-x": "0.00%",
+   "wr-y": "1.09%",
+   "wr-k": "1.0219",
+   "wl-x": "0%",
+   "wl-y": "0%",
+   "wl-d": "28.44%",
+   "wl-size": "76%",
+   "art": "wheel-ade07385a5.webp",
+   "logo": "vw",
+   "lmode": "chrome"
+  }
  },
  "rline": {
   "css": "rline.css",
@@ -284,7 +296,19 @@
   "v": "7887b2a2de",
   "pack": [
    "vw"
-  ]
+  ],
+  "w": {
+   "wr-x": "0.00%",
+   "wr-y": "1.56%",
+   "wr-k": "1.0312",
+   "wl-x": "0%",
+   "wl-y": "0%",
+   "wl-d": "27.88%",
+   "wl-size": "76%",
+   "art": "wheel-c8ceb587e1.webp",
+   "logo": "vw",
+   "lmode": "chrome"
+  }
  },
  "maybach": {
   "css": "maybach.css",
@@ -297,7 +321,19 @@
   "v": "3f58595c64",
   "pack": [
    "maybach"
-  ]
+  ],
+  "w": {
+   "wr-x": "0.31%",
+   "wr-y": "0.78%",
+   "wr-k": "1.0156",
+   "wl-x": "0%",
+   "wl-y": "0%",
+   "wl-d": "28.92%",
+   "wl-size": "64%",
+   "art": "wheel-aca0463a8c.webp",
+   "logo": "maybach",
+   "lmode": "color"
+  }
  },
  "tourismo": {
   "css": "tourismo.css",
@@ -309,7 +345,19 @@
   "v": "c9ef9eead3",
   "pack": [
    "mercedes"
-  ]
+  ],
+  "w": {
+   "wr-x": "-0.31%",
+   "wr-y": "2.03%",
+   "wr-k": "1.0406",
+   "wl-x": "0%",
+   "wl-y": "0%",
+   "wl-d": "14.72%",
+   "wl-size": "96%",
+   "art": "wheel-0d4c582277.webp",
+   "logo": "mercedes",
+   "lmode": "chrome"
+  }
  },
  "bmw_m": {
   "css": "bmw_m.css",
@@ -322,7 +370,19 @@
   "v": "b4d99998d3",
   "pack": [
    "bmw"
-  ]
+  ],
+  "w": {
+   "wr-x": "-0.16%",
+   "wr-y": "0.16%",
+   "wr-k": "1.0031",
+   "wl-x": "0%",
+   "wl-y": "0%",
+   "wl-d": "19.00%",
+   "wl-size": "94%",
+   "art": "wheel-d99f89a59e.webp",
+   "logo": "bmw",
+   "lmode": "color"
+  }
  },
  "bmw_g": {
   "css": "bmw_g.css",
@@ -335,7 +395,19 @@
   "v": "24cc9cb550",
   "pack": [
    "bmw"
-  ]
+  ],
+  "w": {
+   "wr-x": "0.00%",
+   "wr-y": "-0.31%",
+   "wr-k": "1.0063",
+   "wl-x": "0%",
+   "wl-y": "0%",
+   "wl-d": "16.14%",
+   "wl-size": "94%",
+   "art": "wheel-ecdea32442.webp",
+   "logo": "bmw",
+   "lmode": "color"
+  }
  },
  "porsche": {
   "css": "porsche.css",
@@ -348,7 +420,19 @@
   "v": "8f20ade2c6",
   "pack": [
    "porsche"
-  ]
+  ],
+  "w": {
+   "wr-x": "0.00%",
+   "wr-y": "2.50%",
+   "wr-k": "1.0500",
+   "wl-x": "0%",
+   "wl-y": "0%",
+   "wl-d": "24.40%",
+   "wl-size": "50%",
+   "art": "wheel-7c8f4fe134.webp",
+   "logo": "porsche",
+   "lmode": "color"
+  }
  },
  "audi_r8": {
   "css": "audi_r8.css",
@@ -361,7 +445,19 @@
   "v": "f42e2739f9",
   "pack": [
    "audi"
-  ]
+  ],
+  "w": {
+   "wr-x": "0.00%",
+   "wr-y": "2.50%",
+   "wr-k": "1.0500",
+   "wl-x": "0%",
+   "wl-y": "0%",
+   "wl-d": "21.72%",
+   "wl-size": "92%",
+   "art": "wheel-82c0e15464.webp",
+   "logo": "audi",
+   "lmode": "chrome"
+  }
  },
  "ferrari": {
   "css": "ferrari.css",
@@ -374,6 +470,18 @@
   "v": "a8f542893b",
   "pack": [
    "ferrari"
-  ]
+  ],
+  "w": {
+   "wr-x": "0.16%",
+   "wr-y": "-0.31%",
+   "wr-k": "1.0063",
+   "wl-x": "0%",
+   "wl-y": "0%",
+   "wl-d": "12.42%",
+   "wl-size": "128% auto",
+   "art": "wheel-63f9e57c10.webp",
+   "logo": "ferrari",
+   "lmode": "ferrari"
+  }
  }
 }

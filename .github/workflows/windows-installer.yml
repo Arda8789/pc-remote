@@ -54,6 +54,7 @@ jobs:
         shell: pwsh
         run: |
           $env:TACTPAD_SELFTEST = "$PWD\selftest.txt"
+          $env:TACTPAD_WINTEST = "1"
           $env:LOCALAPPDATA = "$PWD\st-appdata"
           Start-Process -FilePath dist\TactPad\TactPad.exe -Wait -NoNewWindow
           Get-Content selftest.txt

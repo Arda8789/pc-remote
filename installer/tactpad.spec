@@ -5,7 +5,7 @@ from PyInstaller.utils.hooks import collect_all
 
 ROOT = os.path.abspath(os.path.join(SPECPATH, ".."))
 datas, binaries, hidden = [], [], []
-for pkg in ("aiortc", "aioice", "av", "pylibsrtp", "vgamepad", "pystray", "aiohttp", "google_crc32c", "ifaddr", "pyee", "dns"):
+for pkg in ("aiortc", "aioice", "av", "pylibsrtp", "vgamepad", "pystray", "aiohttp", "google_crc32c", "ifaddr", "pyee", "dns", "webview", "clr_loader", "pythonnet"):
     try:
         d, b, h = collect_all(pkg)
         datas += d; binaries += b; hidden += h
@@ -30,7 +30,7 @@ datas += [(os.path.join(ROOT, "installer", "tactpad.ico"), ".")]
 
 a = Analysis([os.path.join(ROOT, "pc", "launcher.py")], pathex=[os.path.join(ROOT, "pc")], binaries=binaries, datas=datas,
              hiddenimports=hidden + ["pcremote", "telemetry", "tkinter", "tkinter.ttk", "PIL.Image", "pystray._win32",
-                                     "winreg", "aiohttp.web", "aiortc.contrib.media"],
+                                     "winreg", "aiohttp.web", "aiortc.contrib.media", "clr", "webview.platforms.winforms", "webview.platforms.edgechromium"],
              excludes=["matplotlib", "numpy.tests", "scipy"], noarchive=False)
 pyz = PYZ(a.pure)
 exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="TactPad", console=False, icon=os.path.join(ROOT, "installer", "tactpad.ico"),

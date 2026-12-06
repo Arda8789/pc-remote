@@ -248,6 +248,9 @@ RASTER = {}   # tema → (dosya adı, bayt): Gemini ile çizilip tools/process_w
 _ART = Path(__file__).resolve().parent / "wheel_art"
 
 
+WANCH = {}
+
+
 def WT(name, wheel, logo_key, logo_mode, vars, extra, logo_size='70%'):
     """Direksiyon teması: ortak alanlar + direksiyon görseli (fotoğraf varsa o, yoksa SVG çizim) + göbek logosu."""
     v = dict(vars)
@@ -269,6 +272,11 @@ def WT(name, wheel, logo_key, logo_mode, vars, extra, logo_size='70%'):
     else:
         v["--wh-art"] = U(_WH[wheel]())
     v["--wl-size"] = logo_size
+    WANCH[name] = {k: v.get("--" + k, d) for k, d in (("wr-x", "0%"), ("wr-y", "0%"), ("wr-k", "1"), ("wl-x", "0%"), ("wl-y", "0%"), ("wl-d", "28%"))}
+    WANCH[name]["wl-size"] = logo_size
+    WANCH[name]["art"] = RASTER[name][0] if name in RASTER else None
+    WANCH[name]["logo"] = logo_key
+    WANCH[name]["lmode"] = "ferrari" if name == "ferrari" else logo_mode
     if name in TINT:
         v["--wh-tint"] = f"linear-gradient({TINT[name]},{TINT[name]})"
     css = f"[data-th={name}] .wh-rot>svg{{display:none}}\n"

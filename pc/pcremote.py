@@ -38,11 +38,12 @@ try:
 except Exception as e:  # pragma: no cover
     RTC_ERR = f"{type(e).__name__}: {e}"
 
-VERSION = "8.1.0"
+VERSION = "8.2.0"
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT.parent / "web"
 CFG_PATH = ROOT / "config.json"
 PORT = int(os.environ.get("PCR_PORT", "8777"))
+WIN_HOOK = None          # başlatıcının yerel penceresi (varsa) öne getirilir
 ALPH = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 MAX_PLAYERS = 4
 FAILSAFE_S = 0.35          # bu sürede paket gelmezse kol nötre çekilir (takılı tuş olmaz)
@@ -638,7 +639,7 @@ class Session:
                 "hist": list(self.rtt_hist), "up": int(time.monotonic() - self.since), "rumble": list(self.rumble), "pad_ok": bool(self.pad and self.pad.ok),
                 "pad_err": (self.pad.error if self.pad and not self.pad.ok else None),
                 "b": b, "lx": lx, "ly": ly, "rx": rx, "ry": ry, "lt": lt, "rt": rt,
-                "mode": self.mode, "wheel": self.wheel_info()}
+                "mode": self.mode, "wheel": self.wheel_info(), "look": getattr(self, "look", None)}
 
     def wheel_info(self):
         w = self.wheel
@@ -821,6 +822,8 @@ class Hub:
         elif s and t == "mode":
             s.last_seq = None
             s.enter_mode("wheel" if m.get("m") == "wheel" else "pad")
+        elif s and t == "look":
+            s.look = {"wt": str(m.get("wt") or "tactpad")[:32], "th": str(m.get("th") or "tactpad")[:32]}
         elif s and t in ("m", "mb", "ms"):
             MOUSE.handle(m)
         elif s and t == "packreq":
@@ -1354,6 +1357,21 @@ class App:
         return web.Response(text="window.PCR_LAN = true;", content_type="application/javascript",
                             headers={"Cache-Control": "no-store"})
 
+    async def h_winshow(self, req):
+        """Başlatıcı penceresini öne getir (ikinci açılış)."""
+        if WIN_HOOK:
+            WIN_HOOK()
+            return web.Response(text="ok")
+        raise web.HTTPNotFound()
+
+    async def h_packlogo(self, req):
+        """Panel: telefondaki direksiyonun göbek logosu (tema paketinden)."""
+        v = PACK.manifest.get(req.match_info["key"]) if PACK else None
+        f = PACK.dir / v["file"] if v else None
+        if not f or not f.exists():
+            raise web.HTTPNotFound()
+        return web.FileResponse(f, headers={"Cache-Control": "max-age=3600"})
+
     async def h_index(self, req):
         return web.FileResponse(WEB / "index.html", headers={"Cache-Control": "no-store"})
 
@@ -1472,6 +1490,8 @@ class App:
         app.router.add_get("/panel", self.h_panel)
         app.router.add_get("/ws", self.h_ws)
         app.router.add_get("/panel-ws", self.h_panel_ws)
+        app.router.add_get("/packlogo/{key}", self.h_packlogo)
+        app.router.add_get("/winshow", self.h_winshow)
         app.router.add_static("/assets", ROOT / "assets", show_index=False)
         app.router.add_static("/", WEB, show_index=False)
         runner = web.AppRunner(app, access_log=None)

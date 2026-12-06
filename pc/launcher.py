@@ -47,6 +47,7 @@ os.environ.setdefault("VGAMEPAD_SKIP_VIGEMBUS_INSTALL", "true")   # sürücüyü
 if False:  # noqa — PyInstaller'ın uygulamanın tüm bağımlılıklarını pakete alması için
     import aiohttp, aiortc, PIL, vgamepad  # noqa: F401,E401
     import pystray  # noqa: F401
+    import webview  # noqa: F401  (v8.2: kendi pencere çerçevesi)
 
 
 def vtuple(v: str):
@@ -83,6 +84,178 @@ def open_window():
                 return
     import webbrowser
     webbrowser.open(url)
+
+
+# ---------------------------------------------------------------- uygulama penceresi (v8.2)
+# Edge/WebView2 ile çerçevesiz pencere: geniş başlık çubuğu panelin içinde çizilir; köşeler
+# Windows 11'de DWM ile yuvarlatılır, Windows 10'da pencere bölgesi yuvarlatılır.
+class WinApi:
+    def __init__(self):
+        self._win = None
+        self.saved = None          # büyütmeden önceki konum
+        self.maxed = False
+        self.quitting = False
+        try:
+            self.w11 = sys.getwindowsversion().build >= 22000
+        except Exception:
+            self.w11 = False
+
+    # --- yardımcılar (pywebview JS'e yalnız genel yöntemleri açar; _ ile başlayanlar gizli)
+    def _hwnd(self):
+        try:
+            return int(self._win.native.Handle.ToInt64())
+        except Exception:
+            return 0
+
+    def _u32(self):
+        import ctypes
+        return ctypes.windll.user32
+
+    def _rect(self, h):
+        import ctypes
+        from ctypes import wintypes
+        r = wintypes.RECT()
+        self._u32().GetWindowRect(wintypes.HWND(h), ctypes.byref(r))
+        return r.left, r.top, r.right - r.left, r.bottom - r.top
+
+    def _work(self, h):
+        import ctypes
+        from ctypes import wintypes
+
+        class MI(ctypes.Structure):
+            _fields_ = [("cb", wintypes.DWORD), ("mon", wintypes.RECT), ("work", wintypes.RECT), ("fl", wintypes.DWORD)]
+        u = self._u32()
+        u.MonitorFromWindow.restype = ctypes.c_void_p
+        hm = u.MonitorFromWindow(wintypes.HWND(h), 2)
+        mi = MI(); mi.cb = ctypes.sizeof(MI)
+        u.GetMonitorInfoW(ctypes.c_void_p(hm), ctypes.byref(mi))
+        w = mi.work
+        return w.left, w.top, w.right - w.left, w.bottom - w.top
+
+    def _place(self, x, y, w, h):
+        from ctypes import wintypes
+        hw = self._hwnd()
+        if hw:
+            self._u32().SetWindowPos(wintypes.HWND(hw), None, int(x), int(y), int(w), int(h), 0x0004 | 0x0010)
+            self._corners()
+
+    def _corners(self):
+        """Yuvarlak köşeler: Win11 DWM (kenar yumuşatmalı), Win10 pencere bölgesi. Büyütülünce köşesiz."""
+        import ctypes
+        from ctypes import wintypes
+        hw = self._hwnd()
+        if not hw:
+            return
+        try:
+            if self.w11:
+                pref = ctypes.c_int(1 if self.maxed else 2)
+                ctypes.windll.dwmapi.DwmSetWindowAttribute(wintypes.HWND(hw), 33, ctypes.byref(pref), 4)
+            else:
+                g = ctypes.windll.gdi32
+                if self.maxed:
+                    self._u32().SetWindowRgn(wintypes.HWND(hw), None, True)
+                else:
+                    _, _, w, h = self._rect(hw)
+                    g.CreateRoundRectRgn.restype = ctypes.c_void_p
+                    rgn = g.CreateRoundRectRgn(0, 0, w + 1, h + 1, 22, 22)
+                    self._u32().SetWindowRgn(wintypes.HWND(hw), ctypes.c_void_p(rgn), True)
+        except Exception:
+            pass
+
+    # --- JS'den çağrılanlar
+    def geom(self):
+        hw = self._hwnd()
+        if not hw:
+            return None
+        x, y, w, h = self._rect(hw)
+        return {"x": x, "y": y, "w": w, "h": h, "max": self.maxed}
+
+    def setgeom(self, x, y, w, h):
+        if not self.maxed:
+            self._place(x, y, w, h)
+        return True
+
+    def snap_done(self):
+        self._corners()
+        return True
+
+    def is_max(self):
+        return self.maxed
+
+    def toggle_max(self):
+        hw = self._hwnd()
+        if not hw:
+            return False
+        if self.maxed:
+            self.maxed = False
+            self._place(*(self.saved or (120, 80, 1500, 880)))
+        else:
+            self.saved = self._rect(hw)
+            self.maxed = True
+            self._place(*self._work(hw))           # görev çubuğu görünür kalır
+        return self.maxed
+
+    def restore_at(self, px, py, frac):
+        """Büyütülmüşken başlıktan sürüklenince: eski boyuta dönüp imlecin altına gelir."""
+        w, h = (self.saved or (0, 0, 1500, 880))[2:]
+        self.maxed = False
+        self._place(px - w * frac, py - 22, w, h)
+        return self.geom()
+
+    def minimize(self):
+        try:
+            self._win.minimize()
+        except Exception:
+            pass
+        return True
+
+    def hide(self):
+        try:
+            self._win.hide()                        # uygulama tepside çalışmayı sürdürür
+        except Exception:
+            pass
+        return True
+
+    def fullscreen(self):
+        try:
+            self._win.toggle_fullscreen()
+        except Exception:
+            pass
+        return True
+
+    def _show(self):
+        try:
+            self._win.show()
+            self._win.restore()
+            from ctypes import wintypes
+            hw = self._hwnd()
+            if hw:
+                self._u32().SetForegroundWindow(wintypes.HWND(hw))
+        except Exception:
+            pass
+
+
+def start_native_window(api: "WinApi"):
+    """Ana iş parçacığında çalışır; pencere kapanınca (Exit) döner. Hata olursa False."""
+    import webview
+    url = f"http://127.0.0.1:{PORT}/panel"
+    for _ in range(100):                       # sunucu hazır olana dek bekle
+        if running():
+            break
+        time.sleep(0.1)
+    win = webview.create_window(NAME, url, width=1500, height=880, min_size=(1000, 620), frameless=True, easy_drag=False,
+                                resizable=True, background_color="#04050a", js_api=api, text_select=True, shadow=True)
+    api._win = win
+
+    def on_closing():
+        return True if api.quitting else (api.hide() and False)
+    win.events.closing += on_closing
+
+    def on_shown():
+        api._corners()
+    win.events.shown += on_shown
+    webview.start(gui="edgechromium", private_mode=False, storage_path=str(HOME / "webview"))
+    return True
 
 
 def copy_tree(src: Path, dst: Path):
@@ -250,13 +423,21 @@ def run_app():
         logging.basicConfig(filename=str(HOME / "tactpad.log"), level=logging.INFO, format="%(asctime)s  %(message)s")
     app = pcremote.App()
     state = {"loop": None}
+    try:
+        import webview  # noqa: F401
+        native = os.name == "nt" and not os.environ.get("TACTPAD_EDGE")
+    except Exception:
+        native = False
+    api = WinApi() if native else None
+    if native:
+        pcremote.WIN_HOOK = lambda: api._show()           # ikinci açılış / tepsi: pencereyi öne getir
 
     def serve():
         loop = asyncio.new_event_loop()
         state["loop"] = loop
         asyncio.set_event_loop(loop)
         try:
-            loop.run_until_complete(app.run(True))
+            loop.run_until_complete(app.run(not native))
         finally:
             loop.close()
     th = threading.Thread(target=serve, daemon=True)
@@ -266,7 +447,18 @@ def run_app():
     from PIL import Image
 
     def on_open(icon, item):
-        open_window()
+        if api and api._win:
+            api._show()
+        else:
+            open_window()
+
+    def close_window():
+        if api and api._win:
+            api.quitting = True
+            try:
+                api._win.destroy()
+            except Exception:
+                pass
 
     def on_exit(icon, item):
         icon.visible = False
@@ -274,6 +466,7 @@ def run_app():
         if lp and lp.is_running():
             lp.call_soon_threadsafe(app.stop.set)
         th.join(timeout=6)
+        close_window()
         icon.stop()
 
     img = Image.open(BUNDLE / "tactpad.ico") if (BUNDLE / "tactpad.ico").exists() else Image.new("RGBA", (64, 64), "#7c9cff")
@@ -281,13 +474,24 @@ def run_app():
         pystray.MenuItem("Open", on_open, default=True),
         pystray.MenuItem("Exit", on_exit)))
 
-    def watch():                       # paneldeki "Çıkış" ile kapanırsa simge de gitsin
+    def watch():                       # paneldeki "Çıkış" ile kapanırsa simge de pencere de gitsin
         th.join()
+        close_window()
         try:
             icon.stop()
         except Exception:
             pass
     threading.Thread(target=watch, daemon=True).start()
+    if native:
+        icon.run_detached()
+        try:
+            start_native_window(api)         # pencere döngüsü ana iş parçacığında
+        except Exception:
+            import logging
+            logging.exception("Uygulama penceresi açılamadı; tarayıcı penceresine geçiliyor")
+            open_window()
+            th.join()
+        os._exit(0)
     icon.run()
     os._exit(0)                        # arka planda hiçbir şey kalmasın
 
@@ -299,7 +503,7 @@ def selftest():
     try:
         ensure_app()
         sys.path.insert(0, str(APP / "pc"))
-        for m in ("pcremote", "telemetry", "aiohttp", "aiortc", "av", "PIL", "pystray", "tkinter"):
+        for m in ("pcremote", "telemetry", "aiohttp", "aiortc", "av", "PIL", "pystray", "tkinter", "webview", "clr"):
             try:
                 __import__(m); res.append(f"OK {m}")
             except Exception as e:
@@ -308,6 +512,27 @@ def selftest():
         app = pcremote.App()
         res.append(f"OK App v{pcremote.VERSION}")
         res.append("OK plugin" if (APP / "pc" / "plugins" / "scs-telemetry.dll").exists() else "WARN plugin yok")
+        if os.environ.get("TACTPAD_WINTEST"):           # çerçevesiz uygulama penceresi gerçekten açılıyor mu?
+            import webview
+            got = {"v": None}
+            api = WinApi()
+            w = webview.create_window("t", html="<html><body style='background:#04050a'>ok</body></html>", frameless=True, easy_drag=False,
+                                      js_api=api, width=900, height=600)
+            api._win = w
+
+            def probe():
+                try:
+                    time.sleep(1.5)
+                    got["v"] = (w.evaluate_js("1+1"), api.geom(), api.toggle_max(), api.toggle_max())
+                except Exception as e:
+                    got["v"] = f"hata: {e}"
+                finally:
+                    w.destroy()
+            w.events.loaded += lambda: threading.Thread(target=probe, daemon=True).start()
+            threading.Timer(40, lambda: w.destroy()).start()
+            webview.start(gui="edgechromium")
+            ok = isinstance(got["v"], tuple) and got["v"][0] == 2 and got["v"][1]
+            res.append(("OK window " if ok else "WARN window ") + str(got["v"]))
     except Exception as e:
         res.append(f"FAIL genel: {type(e).__name__}: {e}")
     out.write_text("\n".join(res), "utf-8")
@@ -319,13 +544,20 @@ def main():
     HOME.mkdir(parents=True, exist_ok=True)
     if os.name == "nt":
         import ctypes
+        try:
+            ctypes.windll.shcore.SetProcessDpiAwareness(2)      # keskin pencere, doğru piksel ölçüleri
+        except Exception:
+            pass
         ctypes.windll.kernel32.CreateMutexW(None, False, "TactPadPCRemote")   # kurulum dosyası açık uygulamayı tanır
         try:
             ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("TactPad.PCRemote")
         except Exception:
             pass
     if running():                      # zaten açık: pencereyi getir
-        open_window()
+        try:
+            urllib.request.urlopen(f"http://127.0.0.1:{PORT}/winshow", timeout=2).read()
+        except Exception:
+            open_window()
         return
     ensure_app()
     try:

@@ -71,14 +71,14 @@ const ITEMS = {
   wheel: { name: 'Direksiyon', ic: IC.wheel, base: [.86, .86] },
   gas: { name: 'Gaz pedalı', ic: IC.ped, base: [.2, .47] },
   brake: { name: 'Fren pedalı', ic: IC.ped, base: [.19, .45] },
-  clutch: { name: 'Debriyaj pedalı', ic: IC.ped, base: [.18, .43], sub: 'Yalnızca manuel viteste' },
+  clutch: { name: 'Debriyaj pedalı', ic: IC.ped, base: [.195, .43], sub: 'Yalnızca manuel viteste' },
   shift: { name: 'Vites kolu', ic: IC.shift, base: [.52, .42] },
   padL: { name: 'Kulakçık: vites düşür', ic: IC.pad, base: [.16, .24], sub: 'Sıralı viteste direksiyon yanına' },
   padR: { name: 'Kulakçık: vites yükselt', ic: IC.pad, base: [.16, .24], sub: 'Sıralı viteste direksiyon yanına' },
-  dash: { name: 'Hız ve vites göstergesi', ic: IC.dash, base: [.6, .17] },
+  dash: { name: 'Hız ve vites göstergesi', ic: IC.dash, base: [.7, .17] },
   center: { name: 'Ortala düğmesi', ic: IC.center, base: [.2, .12] },
 };
-ACTIONS.forEach((a, i) => { ITEMS['a:' + a.id] = { name: a.name, ic: a.ic, base: [.15, .15], act: i }; });
+ACTIONS.forEach((a, i) => { ITEMS['a:' + a.id] = { name: a.name, ic: a.ic, base: [.14, .14], act: i }; });
 const P = (x, y, on = true, s = 1, beh) => ({ x, y, s, on, ...(beh ? { beh } : {}) });
 const DEF_L = {
   wheel: P(.215, .565), dash: P(.5, 0), center: P(.275, .075),
@@ -211,7 +211,7 @@ function pedHeld(p, l) {
   if (l >= h.l0) return h.l0 >= 1 ? h.base : h.base + (l - h.l0) * (1 - h.base) / (1 - h.l0);
   return h.l0 <= 0 ? h.base : l * h.base / h.l0;
 }
-const PED_FALL = 1;                                  // 100 → 0 süresi (sn)
+const PED_FALL = .5;                                 // 100 → 0 süresi (sn)
 // bırakılan analog pedal: zamana bağlı iner (kare hızından bağımsız; paket de anlık değeri okur)
 function pedFall(p) {
   if (p.pid !== null || !p.rel) return p.v;
@@ -376,7 +376,7 @@ function rgToggle(k) {
   rgUi(); updateGearUi();
 }
 function rgUi() {
-  shiftEl.querySelectorAll('[data-rg]').forEach((b) => {
+  rgEl.querySelectorAll('[data-rg]').forEach((b) => {
     const k = b.dataset.rg, on = !!S[k];
     b.classList.toggle('hi', on);
     b.querySelector('b').textContent = k === 'range' ? (on ? 'HI' : 'LO') : (on ? 'H' : 'L');
@@ -393,7 +393,8 @@ function stepGear(d) { setGear(clamp(S.gear + d, -1, +W.gears)); }
 function updateGearUi() {
   const t = autoMode() ? 'PRND'[S.auto] : gearShow(S.gear);
   if (!TEL()) $('#wh-gear').textContent = t;
-  $('#wh-gmode').textContent = autoMode() ? 'OTOMATİK' : W.shift === 'h' ? `MANUEL · ${W.gears} İLERİ` : 'MANUEL · SIRALI';
+  $('#wh-gmode').innerHTML = autoMode() ? '<b>OTOMATİK</b><small>P · R · N · D</small>'
+    : W.shift === 'h' ? `<b>MANUEL</b><small>${W.gears} İLERİ${W.range ? ' · RANGE' : ''}${W.split ? ' · SPLIT' : ''}</small>` : '<b>MANUEL</b><small>SIRALI + / −</small>';
   const sg = shiftEl.querySelector('.sq-gear'); if (sg) sg.textContent = t;
   shiftEl.querySelectorAll('svg.gate [data-g]').forEach((x) => x.classList.toggle('on', x.dataset.g === String(autoMode() ? S.auto : S.gear)));
   const kn = shiftEl.querySelector('.sh-knob'); if (kn) kn.textContent = t;
@@ -403,7 +404,7 @@ function hLayout(n) {
   if (n === 7) return [[1, 2], [3, 4], [5, 6], [7, -1]];
   return [[1, 2], [3, 4], [5, 6], [-1, null]];
 }
-function shiftBase() { return autoMode() ? [.52, .2] : W.shift === 'seq' ? [.46, .24] : rgUse() ? [.52, .5] : [.52, .42]; }
+function shiftBase() { return autoMode() ? [.52, .2] : W.shift === 'seq' ? [.46, .24] : [.52, .42]; }
 // sıralı düğmeler ve kulakçıklar: aynı mantık (basılıyken düğme biti, vites ±1)
 function bindSeq(b) {
   const d = +b.dataset.sq, bit = d > 0 ? 1 : 2;
@@ -435,8 +436,7 @@ function renderShift() {
 function gLabel(x, y, g) { return `<g class="gl" data-g="${g}"><circle cx="${x}" cy="${y}" r="8.5"/><text x="${x}" y="${y}">${gearTxt(g)}</text></g>`; }
 function svgGate(w, h, body) { return `<svg class="gate" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${body}</svg>`; }
 function renderH() {
-  const strip = rgUse() ? 38 : 0;
-  const w = shiftEl.clientWidth, h = shiftEl.clientHeight - strip;
+  const w = shiftEl.clientWidth, h = shiftEl.clientHeight;
   if (!w || !h) return;
   const cols = hLayout(+W.gears), n = cols.length;
   const px = Math.min(30, w * .14), py = Math.max(24, Math.min(34, h * .25));   // uçlarda numara için yer
@@ -450,23 +450,33 @@ function renderH() {
     if (c[0] !== null) body += gLabel(xs[i], yT - 14, c[0]);   // kanalın üst ucunun hemen üstünde
     if (c[1] !== null) body += gLabel(xs[i], yB + 14, c[1]);   // alt ucunun hemen altında
   });
-  shiftEl.innerHTML = svgGate(w, h, body) + '<i class="sh-knob snap"></i>' + (strip ? rgStrip() : '');
-  if (strip) {
-    shiftEl.classList.add('rg');
-    shiftEl.querySelectorAll('[data-rg]').forEach((b) => b.addEventListener('pointerdown', (e) => {
-      e.preventDefault(); e.stopPropagation(); b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 160); rgToggle(b.dataset.rg);
-    }, { passive: false }));
-    rgUi();
-  }
+  shiftEl.innerHTML = svgGate(w, h, body) + '<i class="sh-knob snap"></i>';
+  rgUi();
   const at = findSlot(S.gear);
   if (at) { H.kx = xs[at.i]; H.ky = at.top ? yT : yB; } else { H.kx = (xs[1] + xs[Math.max(1, n - 2)]) / 2; H.ky = yM; S.gear = 0; }
   placeKnob(); updateGearUi();
 }
-function rgStrip() {
-  let h = '<div class="sh-rg">';
-  if (W.range) h += '<button type="button" data-rg="range"><i></i><small>RANGE</small><b>LO</b></button>';
-  if (W.split) h += '<button type="button" data-rg="split"><i></i><small>SPLITTER</small><b>L</b></button>';
-  return h + '</div>';
+// Aktarma anahtarları: vites kutusuna DIŞARIDAN, sol kenarına takılı ayrı bir eklenti (kutunun içi değişmez)
+const rgEl = document.createElement('div');
+rgEl.className = 'wh-rg'; rgEl.hidden = true;
+items.appendChild(rgEl);
+function placeRg() {
+  const on = rgUse() && L.shift.on && !editing;
+  rgEl.hidden = !on;
+  if (!on) return;
+  const want = (W.range ? 'r' : '') + (W.split ? 's' : '');
+  if (rgEl.dataset.k !== want) {
+    rgEl.dataset.k = want;
+    rgEl.innerHTML = (W.range ? '<button type="button" data-rg="range"><small>RANGE</small><b>LO</b><i></i></button>' : '')
+      + (W.split ? '<button type="button" data-rg="split"><small>SPLIT</small><b>L</b><i></i></button>' : '');
+    rgEl.querySelectorAll('[data-rg]').forEach((b) => b.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); e.stopPropagation(); b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 160); rgToggle(b.dataset.rg);
+    }, { passive: false }));
+  }
+  const r = rectOf('shift'), n = (W.range ? 1 : 0) + (W.split ? 1 : 0);
+  const w = Math.min(54, r.w * .26), h = Math.min(r.h - 8, n * 52 + (n - 1) * 6);
+  Object.assign(rgEl.style, { left: (r.l - w + 2) + 'px', top: (r.t + (r.h - h) / 2) + 'px', width: w + 'px', height: h + 'px' });
+  rgUi();
 }
 function findSlot(g) {
   if (!H || g === 0) return null;
@@ -632,7 +642,7 @@ function place() {
     el.style.setProperty('--s', L[id].s);
   }
 }
-function layoutAll() { place(); renderShift(); }
+function layoutAll() { place(); renderShift(); placeRg(); }
 
 // ------------------------------------------------------------------ düzenleyici
 let sel = null, drag = null;
@@ -645,7 +655,7 @@ function selectItem(id) {
   if (id) { const r = rectOf(id); wedit.classList.toggle('low', r.t < 56 && r.b < items.clientHeight - 70); }
 }
 function startEdit() {
-  C.closeSettings(); release(); editing = true;
+  C.closeSettings(); release(); editing = true; placeRg();
   ui.classList.add('editing'); wedit.hidden = false; selectItem(null);
 }
 function endEdit() {
@@ -719,7 +729,22 @@ function applyLogo() {
   const brand = getComputedStyle(document.body).getPropertyValue('--wh-art').trim();
   ui.classList.toggle('wl-theme', W.logo === 'theme' && !!brand && brand !== 'none');
   ui.style.setProperty('--wlogo', v);
+  applyAnchor(brand && brand !== 'none');
   const pv = $('#wlogo-prev'); const d = C.store.get('wlogo', null); if (pv) pv.style.setProperty('--wlogo-c', d ? `url("${d}")` : 'none');
+}
+// Dönme merkezi ve logo yuvası: tema listesindeki ölçülerle SATIR İÇİ uygulanır.
+// (Telefonda eski bir tema paketi kalsa bile logo kendi yuvasına oturur.)
+const TP_ANCH = { 'wr-x': '0%', 'wr-y': '1.41%', 'wr-k': '1.0281', 'wl-x': '0%', 'wl-y': '0%', 'wl-d': '26.44%', 'wl-size': '62%' };
+function applyAnchor(brand) {
+  const th = document.body.dataset.th;
+  const a = (C.anchor && C.anchor(th)) || (th === 'tactpad' || !brand ? TP_ANCH : null);
+  const logo = $('#wh-logo'), rb = $('#wh-rot');
+  if (!a) { for (const e of [logo, rb]) e.removeAttribute('style'); return; }
+  const n = (k) => parseFloat(a[k]) || 0, k = n('wr-k') || 1, d = n('wl-d');
+  Object.assign(rb.style, { inset: 'auto', left: `${50 + n('wr-x') - k * 50}%`, top: `${50 + n('wr-y') - k * 50}%`, width: `${k * 100}%`, height: `${k * 100}%` });
+  Object.assign(logo.style, { left: `${50 + n('wl-x')}%`, top: `${50 + n('wl-y')}%`, width: `${d}%`, height: `${d}%`, margin: `${-d / 2}% 0 0 ${-d / 2}%` });
+  if (ui.classList.contains('wl-theme')) { logo.style.backgroundSize = a['wl-size']; logo.style.webkitMaskSize = a['wl-size']; logo.style.maskSize = a['wl-size']; }
+  else { logo.style.backgroundSize = ''; logo.style.webkitMaskSize = ''; logo.style.maskSize = ''; }
 }
 new MutationObserver(() => applyLogo()).observe(document.body, { attributes: true, attributeFilter: ['data-th'] });
 let hintT = null;

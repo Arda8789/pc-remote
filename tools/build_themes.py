@@ -1287,6 +1287,8 @@ def main() -> None:
         total = len(css.encode()) + sum(len(r.encode()) for r in files.values()) + extra
         ver = hashlib.sha1((css + "".join(sorted(files))).encode()).hexdigest()[:10]
         index[name] = {"css": f"{name}.css", "files": sorted(files), "bytes": total, "v": ver, "pack": PACK_KEYS.get(name, [])}
+        if name in globals().get("WANCH", {}):
+            index[name]["w"] = WANCH[name]          # dönme/logo yuvası: uygulama bunu satır içi uygular (eski paketler bozamaz)
         print(f"  {name:9s} css {len(css)/1024:5.1f} KB  doku {len(files):2d} dosya  toplam {total/1024:6.1f} KB")
     (tdir / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=1), "utf-8")
 

@@ -6,7 +6,7 @@
  */
 'use strict';
 (() => {
-const VERSION = '8.1.0';
+const VERSION = '8.2.0';
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
 const qs = new URLSearchParams(location.search);
@@ -48,7 +48,7 @@ const cfg = {
   dpi: store.get('dpi', 1200),
   nat: store.get('nat', true),
 };
-function setCfg(k, v) { cfg[k] = v; store.set(k, v); }
+function setCfg(k, v) { cfg[k] = v; store.set(k, v); if ((k === 'wtheme' || k === 'theme') && typeof sendLook === 'function') sendLook(); }
 let MODE = 'pad';                 // 'pad' = oyun kolu · 'wheel' = direksiyon seti
 cfg.wtheme = store.get('wtheme', 'tactpad');   // direksiyon modunun ayrı teması
 let clientId = store.get('cid', null);
@@ -121,6 +121,11 @@ function orient() {
   ROT = false; // dikey tutulunca arayüz döndürülmez; "yan çevirin" ekranı gösterilir
   document.body.classList.toggle('pad-on', !land.hidden);
   document.body.classList.toggle('rot', ROT);
+  // çentik/Dynamic Island hangi yanda: yalnız o yana boşluk bırakılır, diğer yan ekranı kullanır
+  let ang = (screen.orientation && typeof screen.orientation.angle === 'number') ? screen.orientation.angle : (typeof window.orientation === 'number' ? window.orientation : null);
+  if (ang !== null) ang = ((ang % 360) + 360) % 360;
+  document.body.classList.toggle('isl-l', ang === 90);
+  document.body.classList.toggle('isl-r', ang === 270);
   document.documentElement.style.setProperty('--lw', innerHeight + 'px');
   document.documentElement.style.setProperty('--lh', innerWidth + 'px');
 }
@@ -677,6 +682,19 @@ const TS = {
     store.set('thinst', this.inst);
     if (!MOUNTED.has(cfg.theme)) setCfg('theme', 'tactpad');
     applyTheme();
+    // liste gelince: direksiyonun logo yuvası değerleri uygulanır, eski paketler sessizce güncellenir
+    this.loadIndex().then(() => { if (window.TPW) window.TPW.refresh(); this.autoUpdate(); });
+  },
+  anchor(id) { return this.index && this.index[id] && this.index[id].w || null; },
+  async autoUpdate() {
+    const idx = this.index || {};
+    for (const id of Object.keys(this.inst)) {
+      const e = idx[id];
+      if (!e || e.v === this.inst[id].v || this.busy[id] !== undefined) continue;
+      if ((e.pack || []).some((k) => !document.body.classList.contains('pk-' + k))) continue;   // logolar bilgisayardan; bağlanınca
+      try { this.busy[id] = 0; await this.install(id, () => {}); } catch {} finally { delete this.busy[id]; }
+    }
+    applyTheme(); if (window.TPW) window.TPW.refresh();
   },
   async install(id, onp) {
     const idx = await this.loadIndex(), e = idx[id];
@@ -1052,7 +1070,9 @@ function setMode(m) {
   $('#st-close span').textContent = m === 'wheel' ? 'Direksiyona dön' : 'Kola dön';
   sendMode();
 }
-function sendMode() { if (link && link.ready) link.sendText(JSON.stringify({ t: 'mode', m: MODE })); }
+function sendMode() { if (link && link.ready) { link.sendText(JSON.stringify({ t: 'mode', m: MODE })); sendLook(); } }
+// PC paneli telefonun hangi direksiyonu/temayı kullandığını gösterir
+function sendLook() { if (link && link.ready) link.sendText(JSON.stringify({ t: 'look', wt: cfg.wtheme || 'tactpad', th: cfg.theme || 'tactpad' })); }
 function toPad() {
   setMode('pad');
   show('pad'); applyStyle(); setTimeout(() => FX.start(document.body.dataset.th), 300);
@@ -1072,7 +1092,7 @@ function toHome() {
   releaseAll(); closeSettings(); FX.stop();
   show('home');
   $('#hm-ver').textContent = VERSION;
-  $('#hm-code-t').textContent = LAN ? 'Wi-Fi' : (code || '—');
+  $('#hm-code-t').textContent = code || (LAN ? 'Wi-Fi' : '—');
   const lm = store.get('lastMode', '');
   $('#m-pad').classList.toggle('last', lm === 'pad'); $('#m-wheel').classList.toggle('last', lm === 'wheel');
   homeStatus();
@@ -1224,7 +1244,7 @@ function refreshSettings() {
   $('#s-path').textContent = ready ? (link.kind === 'lan' ? 'Wi-Fi doğrudan' : 'WebRTC · P2P') : '—';
   if (!ready) $('#s-rtt').textContent = '—';
   $('#s-slot').textContent = padKind || '—';
-  $('#s-code').textContent = LAN ? 'Wi-Fi' : (code || '—');
+  $('#s-code').textContent = code || (LAN ? 'Wi-Fi' : '—');
   $('#s-err').hidden = !lastErr; $('#s-err').textContent = lastErr;
   $('#s-ver').textContent = VERSION;
   $$('.seg').forEach((sg) => { const v = String(cfg[sg.dataset.opt] === true ? 1 : cfg[sg.dataset.opt] === false ? 0 : cfg[sg.dataset.opt]); sg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); });
@@ -1306,7 +1326,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
   } catch (e) { /* çevrimdışı: önbellekteki sürümle devam */ }
 })();
 
-window.TPC = { cfg, store, flush, Hap, toastMsg: (t, ms) => toastMsg(t, ms), openSettings, closeSettings, toHome: () => toHome(), get link() { return link; }, get mode() { return MODE; }, applyTheme: () => applyTheme(), THEMES };
+window.TPC = { cfg, store, flush, Hap, toastMsg: (t, ms) => toastMsg(t, ms), openSettings, closeSettings, toHome: () => toHome(), get link() { return link; }, get mode() { return MODE; }, applyTheme: () => applyTheme(), THEMES, anchor: (id) => TS.anchor(id), get wtheme() { return cfg.wtheme; } };
 window.__pcr = { L, rectOf, overlaps, toStage, setTheme: (t) => { setCfg('theme', t); applyTheme(); }, get layout() { return layout; }, get rot() { return ROT; } };
 if (LAN || code) toHome(); else toSetup();
 })();
