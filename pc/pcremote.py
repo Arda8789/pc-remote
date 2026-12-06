@@ -19,6 +19,7 @@ import logging
 import os
 import secrets
 import socket
+import re
 import struct
 import mimetypes
 mimetypes.add_type("image/webp", ".webp")
@@ -1223,7 +1224,10 @@ class Signaling:
     async def _on_offer(self, src: str, p: dict) -> None:
         if not src or "sdp" not in p:
             return
-        pc = RTCPeerConnection(RTCConfiguration(iceServers=[RTCIceServer(urls="stun:stun.l.google.com:19302")]))
+        pc = RTCPeerConnection(RTCConfiguration(iceServers=[
+            RTCIceServer(urls=["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"]),
+            RTCIceServer(urls=["turn:openrelay.metered.ca:80", "turn:openrelay.metered.ca:443?transport=tcp"],
+                         username="openrelayproject", credential="openrelayproject")]))
         link = RtcLink(pc)
         self.links.add(link)
         hub = self.hub
@@ -1255,6 +1259,8 @@ class Signaling:
 
         @pc.on("connectionstatechange")
         async def on_state():
+            if pc.connectionState == "connected":
+                log.info("WebRTC bağlandı: %s", name)
             if pc.connectionState == "failed":
                 log.warning("Doğrudan bağlantı kurulamadı (%s). Telefon ve PC aynı Wi-Fi'da mı? Güvenlik duvarı?", name)
             if pc.connectionState in ("failed", "closed"):
@@ -1270,7 +1276,10 @@ class Signaling:
             sdp = await resolve_mdns_candidates(p["sdp"])
             await pc.setRemoteDescription(RTCSessionDescription(sdp=sdp, type="offer"))
             await pc.setLocalDescription(await pc.createAnswer())
-            await self.send("ANSWER", src, {"sdp": pc.localDescription.sdp})
+            await self.send("ANSWER", src, {"sdp": pc.localDescription.sdp,
+                                            "lan": f"http://{lan_ip()}:{PORT}/#pc={self.hub.cfg['code']}"})
+            kinds = sorted(set(re.findall(r" typ (\w+)", pc.localDescription.sdp)))
+            log.info("Aday türleri (PC): %s · telefon: %s", ",".join(kinds), ",".join(sorted(set(re.findall(r" typ (\w+)", p["sdp"])))))
             log.info("Cevap gönderildi (%.0f ms), doğrudan bağlantı kuruluyor…", (time.monotonic() - t0) * 1000)
         except Exception as e:
             log.error("WebRTC teklif işlenemedi: %s: %s", type(e).__name__, e)

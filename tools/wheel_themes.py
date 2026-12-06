@@ -66,83 +66,68 @@ def perforation(col='#000', op=.5, tile=7, r=1):
 
 
 def coach_cockpit():
-    """Premium uzun yol otobüsü sürücü yeri (yeniden).
-    Yerleşim ekrana göre: direksiyon solda (merkez ≈ x 172, y 240) → gösterge kümesi tam direksiyonun ARKASINDA,
-    kollar arasından görünür; üst orta boşlukta ön cam + HUD; sağ kenarda ayna ve kapı paneli; torpido kalın, yumuşak dokulu."""
+    """Tourismo · Gündüz Ekspres (v8, sıfırdan): aydınlık, ferah, modern lüks otobüs sürücü yeri.
+    Panoramik ön cam: sabah ışığı, yumuşak bulutlar, mavi dağlar, gölde yansıma; cama düşen güneş parlaması.
+    Torpido: mat antrasit güneşlik + fırçalanmış alüminyum şerit + turkuaz ambiyans; yüzen cam ekran adası (sağda)."""
+    import math as _m
     b = ("<defs>"
-         "<linearGradient id='sky' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#101a36'/><stop offset='.45' stop-color='#2a3f73'/><stop offset='.8' stop-color='#6f86b8'/><stop offset='1' stop-color='#c7b6c8'/></linearGradient>"
-         "<radialGradient id='sun' cx='.5' cy='.5' r='.5'><stop offset='0' stop-color='#ffe9c4' stop-opacity='.85'/><stop offset='.4' stop-color='#ffb27a' stop-opacity='.35'/><stop offset='1' stop-color='#ff8a5a' stop-opacity='0'/></radialGradient>"
-         "<linearGradient id='hill' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#26305a'/><stop offset='1' stop-color='#151b36'/></linearGradient>"
-         "<linearGradient id='dash' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#2e3138'/><stop offset='.06' stop-color='#1b1d22'/><stop offset='.5' stop-color='#111216'/><stop offset='1' stop-color='#08090b'/></linearGradient>"
-         "<linearGradient id='lip' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#4a4e57'/><stop offset='1' stop-color='#1d1f24'/></linearGradient>"
-         "<linearGradient id='glass' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#0f1a2c'/><stop offset='1' stop-color='#03060b'/></linearGradient>"
-         "<linearGradient id='shine' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#fff' stop-opacity='.12'/><stop offset='.5' stop-color='#fff' stop-opacity='0'/></linearGradient>"
-         "<linearGradient id='amb' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='#5ab0ff' stop-opacity='0'/><stop offset='.15' stop-color='#5ab0ff'/><stop offset='.5' stop-color='#a8dcff'/><stop offset='.85' stop-color='#5ab0ff'/><stop offset='1' stop-color='#5ab0ff' stop-opacity='0'/></linearGradient>"
-         "<pattern id='tex' width='3' height='3' patternUnits='userSpaceOnUse'><rect width='3' height='3' fill='#14161a'/><circle cx='1' cy='1' r='.5' fill='#1b1e23'/><circle cx='2.4' cy='2.2' r='.35' fill='#101114'/></pattern>"
-         "<filter id='b2' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='2'/></filter>"
-         "<filter id='b6' x='-30%' y='-300%' width='160%' height='700%'><feGaussianBlur stdDeviation='6'/></filter>"
+         "<linearGradient id='sk' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#4f8fd6'/><stop offset='.5' stop-color='#9cc8ef'/><stop offset='.82' stop-color='#e6f1fb'/><stop offset='1' stop-color='#fff4e2'/></linearGradient>"
+         "<radialGradient id='sun' cx='.5' cy='.5' r='.5'><stop offset='0' stop-color='#fffdf5'/><stop offset='.25' stop-color='#fff3cf' stop-opacity='.9'/><stop offset='1' stop-color='#ffe1a6' stop-opacity='0'/></radialGradient>"
+         "<linearGradient id='m1' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#7d9dc4'/><stop offset='1' stop-color='#a9c2de'/></linearGradient>"
+         "<linearGradient id='m2' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#4f6f8f'/><stop offset='1' stop-color='#6f8aa6'/></linearGradient>"
+         "<linearGradient id='lake' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#9fc4e6'/><stop offset='1' stop-color='#5e88b4'/></linearGradient>"
+         "<linearGradient id='visor' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#3b3f46'/><stop offset='.25' stop-color='#262a30'/><stop offset='1' stop-color='#15171b'/></linearGradient>"
+         "<linearGradient id='low' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#2f3238'/><stop offset='1' stop-color='#17191d'/></linearGradient>"
+         "<linearGradient id='alu' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#f4f6f8'/><stop offset='.45' stop-color='#b7bdc6'/><stop offset='.55' stop-color='#8d949e'/><stop offset='1' stop-color='#d7dce2'/></linearGradient>"
+         "<pattern id='brush' width='200' height='4' patternUnits='userSpaceOnUse'><rect width='200' height='4' fill='none'/><path d='M0 1H200M0 3H200' stroke='#fff' stroke-opacity='.12' stroke-width='.4'/></pattern>"
+         "<linearGradient id='tl' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='#2ad4c8' stop-opacity='0'/><stop offset='.2' stop-color='#2ad4c8'/><stop offset='.5' stop-color='#8ff6ee'/><stop offset='.8' stop-color='#2ad4c8'/><stop offset='1' stop-color='#2ad4c8' stop-opacity='0'/></linearGradient>"
+         "<linearGradient id='gl' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#1b2430' stop-opacity='.92'/><stop offset='1' stop-color='#0b1017' stop-opacity='.96'/></linearGradient>"
+         "<linearGradient id='ref' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#fff' stop-opacity='.35'/><stop offset='.45' stop-color='#fff' stop-opacity='0'/></linearGradient>"
+         "<filter id='b3' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='3'/></filter>"
+         "<filter id='b8' x='-50%' y='-300%' width='200%' height='700%'><feGaussianBlur stdDeviation='7'/></filter>"
+         "<filter id='cl' x='-20%' y='-50%' width='140%' height='200%'><feGaussianBlur stdDeviation='6'/></filter>"
          "</defs>")
-    # ---- ön cam (üst %38): gece-alacakaranlık, ufuk ışığı, tepeler, uzak otoyol ışıkları
-    b += "<rect width='800' height='160' fill='url(#sky)'/>"
-    b += "<ellipse cx='470' cy='150' rx='160' ry='60' fill='url(#sun)'/>"
-    b += "<path d='M0 128C80 108 150 118 230 100C300 86 360 112 430 104C510 94 570 84 650 102C710 114 760 106 800 112V160H0Z' fill='url(#hill)' opacity='.9'/>"
-    b += "<path d='M0 146C120 136 240 142 360 134C480 128 600 140 800 136V160H0Z' fill='#0d1228'/>"
-    for i, x in enumerate((330, 352, 378, 520, 548, 600, 690, 735)):
-        c = '#ffe2a8' if i < 3 else '#ff6b6b' if i < 6 else '#cfe6ff'
-        b += f"<circle cx='{x}' cy='{148 - (i % 2)}' r='1.2' fill='{c}'><animate attributeName='opacity' values='.35;1;.35' dur='{2.6 + i * .4:.1f}s' repeatCount='indefinite'/></circle>"
-    b += "<rect width='800' height='160' fill='url(#shine)'/>"
-    # ince yağmur izleri/yansıma çizgileri ve silecek park yeri
-    b += "<path d='M380 20L470 150M520 10L600 140' stroke='#fff' stroke-opacity='.05' stroke-width='14' stroke-linecap='round'/>"
-    # HUD: ön cama yansıyan hız ve navigasyon (Ortala ile vites göstergesinin altındaki boşlukta görünür)
-    b += ("<g><rect x='356' y='94' width='132' height='18' rx='9' fill='#8fe3ff' opacity='.06'/>"
-          "<text x='372' y='107' font-family='Arial' font-weight='700' font-size='12' fill='#bff0ff'>88</text>"
-          "<text x='391' y='107' font-family='Arial' font-size='6.5' fill='#8fe3ff' letter-spacing='1'>KM/H</text>"
-          "<path d='M432 107l5-6 5 6M437 101v9' stroke='#8fe3ff' stroke-width='1.5' fill='none' stroke-linecap='round'/>"
-          "<text x='448' y='107' font-family='Arial' font-size='7' fill='#8fe3ff'>1.2 km</text>"
-          "<animate attributeName='opacity' values='1;.7;1' dur='4s' repeatCount='indefinite'/></g>")
-    # tavan bandı + A sütunları
-    b += "<path d='M0 0H800V8C600 18 200 18 0 8Z' fill='#08090b'/>"
-    b += "<path d='M0 0H34L16 168H0Z' fill='url(#lip)'/><path d='M800 0H766L784 168H800Z' fill='url(#lip)'/>"
-    # sağ dikiz aynası kolu (kenarda görünür)
-    b += "<rect x='772' y='36' width='26' height='52' rx='6' fill='#101114' stroke='#30343c'/><rect x='776' y='40' width='18' height='44' rx='4' fill='#273352'/><rect x='776' y='40' width='18' height='14' rx='4' fill='#fff' opacity='.08'/>"
-    # ---- torpido (alt): kalın üst kenar, dikiş, ambiyans
-    b += "<path d='M0 176C160 160 300 154 400 154C500 154 640 160 800 176V400H0Z' fill='url(#dash)'/>"
-    b += "<path d='M0 176C160 160 300 154 400 154C500 154 640 160 800 176V196C640 180 500 174 400 174C300 174 160 180 0 196Z' fill='url(#tex)' opacity='.9'/>"
-    b += "<path d='M0 176C160 160 300 154 400 154C500 154 640 160 800 176' fill='none' stroke='#5a5f69' stroke-width='1.2'/>"
-    b += "<path d='M0 186C160 170 300 164 400 164C500 164 640 170 800 186' fill='none' stroke='#6a6f79' stroke-width='.8' stroke-dasharray='3 2.4' opacity='.7'/>"
-    b += "<path d='M0 198C160 182 300 176 400 176C500 176 640 182 800 198' fill='none' stroke='url(#amb)' stroke-width='5' filter='url(#b6)' opacity='.9'><animate attributeName='opacity' values='.9;.55;.9' dur='5s' repeatCount='indefinite'/></path>"
-    b += "<path d='M0 198C160 182 300 176 400 176C500 176 640 182 800 198' fill='none' stroke='url(#amb)' stroke-width='1.2'/>"
-    # ---- gösterge kümesi: direksiyonun tam arkasında (kollar arasından görünür)
-    b += "<path d='M64 196C100 186 244 186 280 196L276 292C240 304 104 304 68 292Z' fill='#08090b' stroke='#2a2e36' stroke-width='1.6'/>"
-    b += "<path d='M74 200C110 192 234 192 270 200L268 230C232 222 112 222 76 230Z' fill='url(#shine)'/>"
-    for cx, val, col, lab in ((116, .55, '#8fd0ff', 'km/h'), (228, .32, '#7dffb4', 'rpm')):
-        b += f"<circle cx='{cx}' cy='248' r='36' fill='url(#glass)' stroke='#323a48' stroke-width='1.5'/>"
-        for i in range(13):
-            import math as _m
-            a_ = _m.radians(150 + i * 20)
-            r1, r2 = 31, (26 if i % 3 == 0 else 28.5)
-            b += f"<line x1='{cx + r1 * _m.cos(a_):.1f}' y1='{248 + r1 * _m.sin(a_):.1f}' x2='{cx + r2 * _m.cos(a_):.1f}' y2='{248 + r2 * _m.sin(a_):.1f}' stroke='#cfe0f5' stroke-width='{1.4 if i % 3 == 0 else .7}' opacity='.85'/>"
-        a1 = _m.radians(150 + 240 * val)
-        b += (f"<path d='M{cx + 33 * _m.cos(_m.radians(150)):.1f} {248 + 33 * _m.sin(_m.radians(150)):.1f}A33 33 0 0 1 {cx + 33 * _m.cos(a1):.1f} {248 + 33 * _m.sin(a1):.1f}' fill='none' stroke='{col}' stroke-width='2.4' stroke-linecap='round' filter='url(#b2)'/>"
-              f"<path d='M{cx + 33 * _m.cos(_m.radians(150)):.1f} {248 + 33 * _m.sin(_m.radians(150)):.1f}A33 33 0 0 1 {cx + 33 * _m.cos(a1):.1f} {248 + 33 * _m.sin(a1):.1f}' fill='none' stroke='{col}' stroke-width='1.6' stroke-linecap='round'/>"
-              f"<g><line x1='{cx}' y1='248' x2='{cx + 27 * _m.cos(a1):.1f}' y2='{248 + 27 * _m.sin(a1):.1f}' stroke='#ff4a4a' stroke-width='1.8' stroke-linecap='round'/>"
-              f"<animateTransform attributeName='transform' type='rotate' values='0 {cx} 248;3 {cx} 248;-2 {cx} 248;0 {cx} 248' dur='{4 + cx % 3}s' repeatCount='indefinite'/></g>"
-              f"<circle cx='{cx}' cy='248' r='3.4' fill='#2a303a'/><text x='{cx}' y='268' font-family='Arial' font-size='6' fill='#8fa3c2' text-anchor='middle' letter-spacing='1'>{lab}</text>")
-    b += "<rect x='152' y='214' width='40' height='64' rx='5' fill='url(#glass)' stroke='#2c3a4e'/><text x='172' y='240' font-family='Arial' font-weight='700' font-size='15' fill='#fff' text-anchor='middle'>D</text>"
-    b += "<rect x='158' y='250' width='28' height='3' rx='1.5' fill='#2a3446'/><rect x='158' y='250' width='19' height='3' rx='1.5' fill='#5ab0ff'/><rect x='158' y='258' width='28' height='3' rx='1.5' fill='#2a3446'/><rect x='158' y='258' width='10' height='3' rx='1.5' fill='#ffb020'/>"
-    b += "<circle cx='160' cy='270' r='2' fill='#2ee66b'/><circle cx='172' cy='270' r='2' fill='#2a3446'/><circle cx='184' cy='270' r='2' fill='#5ab0ff'/>"
-    # ---- orta: ince cam multimedya (orta tuşların arkasında kenarları görünür)
-    b += "<rect x='352' y='206' width='180' height='96' rx='10' fill='url(#glass)' stroke='#2b3340' stroke-width='1.4'/><rect x='352' y='206' width='180' height='40' rx='10' fill='url(#shine)'/>"
-    b += "<path d='M362 290C392 262 420 256 450 240C480 224 500 222 522 214' stroke='#5ab0ff' stroke-width='2.4' fill='none' stroke-linecap='round'/>"
-    # ---- sağ: kapı tarafı anahtar paneli (pedalların sağında kalan şerit) + havalandırma
-    b += "<rect x='540' y='310' width='250' height='26' rx='13' fill='#0b0c0f' stroke='#272b32'/>"
-    for k in range(9):
-        x = 556 + k * 26
-        b += f"<rect x='{x}' y='316' width='18' height='14' rx='4' fill='#16181c' stroke='#2b2f36' stroke-width='.7'/><rect x='{x + 5}' y='318' width='8' height='1.6' rx='.8' fill='{'#5ab0ff' if k in (2, 6) else '#30343c'}'/>"
-    for vx in (300, 760):
-        b += f"<rect x='{vx - 26}' y='214' width='52' height='18' rx='9' fill='#0a0b0d' stroke='#262a31'/>" + "".join(f"<rect x='{vx - 20}' y='{218 + k * 3.2:.1f}' width='40' height='1.2' rx='.6' fill='#30343c'/>" for k in range(4))
-    # alt: koltuk / zemin geçişi
-    b += "<path d='M0 352H800V400H0Z' fill='#060708'/><path d='M0 352H800' stroke='#22252b' stroke-width='1.2'/>"
+    # ---- panoramik ön cam (0..175)
+    b += "<rect width='800' height='175' fill='url(#sk)'/>"
+    for cx, cy, rx, ry, op in ((150, 52, 90, 16, .85), (230, 44, 60, 12, .7), (560, 36, 110, 18, .8), (690, 60, 70, 12, .6), (380, 70, 80, 10, .5)):
+        b += f"<ellipse cx='{cx}' cy='{cy}' rx='{rx}' ry='{ry}' fill='#ffffff' opacity='{op}' filter='url(#cl)'><animate attributeName='cx' values='{cx};{cx + 18};{cx}' dur='{40 + cx % 17}s' repeatCount='indefinite'/></ellipse>"
+    b += "<circle cx='610' cy='118' r='70' fill='url(#sun)'/><circle cx='610' cy='118' r='12' fill='#fffdf3'/>"
+    b += "<path d='M0 132C70 112 120 120 180 98C230 82 270 104 320 96C380 86 420 70 480 84C540 98 590 92 650 78C710 66 760 86 800 92V175H0Z' fill='url(#m1)'/>"
+    b += "<path d='M0 150C90 136 160 144 240 128C320 114 380 136 450 130C520 124 600 112 680 126C730 134 770 130 800 134V175H0Z' fill='url(#m2)'/>"
+    b += "<path d='M0 158H800V175H0Z' fill='url(#lake)'/><path d='M560 160H660' stroke='#fff7df' stroke-width='2' opacity='.7'/><path d='M585 166H640' stroke='#fff7df' stroke-width='1.4' opacity='.5'/>"
+    # cam yansıması ve güneş parlaması çizgileri
+    b += "<path d='M0 0H800V175H0Z' fill='url(#ref)' opacity='.35'/>"
+    b += "<path d='M560 0L470 175M600 0L520 175' stroke='#fff' stroke-opacity='.10' stroke-width='18'/>"
+    # ince ön cam çerçevesi ve iç dikiz aynası (ortada, modern çerçevesiz)
+    b += "<path d='M0 0H800V10H0Z' fill='#1d2026'/><rect x='352' y='8' width='96' height='26' rx='8' fill='#15181d' stroke='#3a3f48'/><rect x='357' y='12' width='86' height='18' rx='5' fill='#33475e'/><rect x='357' y='12' width='86' height='7' rx='4' fill='#fff' opacity='.10'/>"
+    b += "<path d='M0 0H20L8 175H0Z' fill='#1d2026'/><path d='M800 0H780L792 175H800Z' fill='#1d2026'/>"
+    # ---- torpido: güneşlik yayı
+    b += "<path d='M0 186C170 170 300 164 400 164C500 164 630 170 800 186V224C630 210 500 204 400 204C300 204 170 210 0 224Z' fill='url(#visor)'/>"
+    b += "<path d='M0 186C170 170 300 164 400 164C500 164 630 170 800 186' fill='none' stroke='#5a606a' stroke-width='1.2'/>"
+    # cama yansıyan torpido (aydınlık camlarda gerçekçi)
+    b += "<path d='M0 175C170 162 300 158 400 158C500 158 630 162 800 175' fill='none' stroke='#2a2e35' stroke-width='6' opacity='.25'/>"
+    # alüminyum şerit (tam genişlik) + turkuaz ambiyans altında
+    b += "<path d='M0 224C170 210 300 204 400 204C500 204 630 210 800 224V236C630 222 500 216 400 216C300 216 170 222 0 236Z' fill='url(#alu)'/>"
+    b += "<path d='M0 224C170 210 300 204 400 204C500 204 630 210 800 224V236C630 222 500 216 400 216C300 216 170 222 0 236Z' fill='url(#brush)'/>"
+    b += "<path d='M0 240C170 226 300 220 400 220C500 220 630 226 800 240' fill='none' stroke='url(#tl)' stroke-width='6' filter='url(#b8)'><animate attributeName='opacity' values='1;.6;1' dur='6s' repeatCount='indefinite'/></path>"
+    b += "<path d='M0 240C170 226 300 220 400 220C500 220 630 226 800 240' fill='none' stroke='url(#tl)' stroke-width='1.4'/>"
+    # alt torpido
+    b += "<path d='M0 242C170 228 300 222 400 222C500 222 630 228 800 242V400H0Z' fill='url(#low)'/>"
+    # ---- yüzen cam ekran adası (sağ, vites/pedal alanının üst kenarında görünür)
+    b += "<g><rect x='560' y='246' width='224' height='70' rx='14' fill='url(#gl)' stroke='#3a4656' stroke-width='1.2'/><rect x='560' y='246' width='224' height='26' rx='14' fill='#fff' opacity='.06'/>"
+    b += "<path d='M576 302C600 284 618 280 640 270C660 262 676 262 694 256' stroke='#2ad4c8' stroke-width='2.6' fill='none' stroke-linecap='round'/><circle cx='640' cy='270' r='3.4' fill='#fff'><animate attributeName='r' values='2.6;4.2;2.6' dur='2s' repeatCount='indefinite'/></circle>"
+    b += "<text x='712' y='268' font-family='Arial' font-weight='700' font-size='15' fill='#eafffd'>142</text><text x='746' y='268' font-family='Arial' font-size='7' fill='#8fb9b6'>km</text>"
+    b += "<text x='712' y='286' font-family='Arial' font-size='7.5' fill='#8fb9b6'>Ankara · 1 sa 34 dk</text>"
+    b += "<rect x='712' y='294' width='58' height='4' rx='2' fill='#22303a'/><rect x='712' y='294' width='38' height='4' rx='2' fill='#2ad4c8'/></g>"
+    # gösterge (direksiyonun arkasında, kollar arasından görünür)
+    b += "<rect x='86' y='244' width='172' height='72' rx='14' fill='url(#gl)' stroke='#3a4656' stroke-width='1.2'/>"
+    for cx, val, col in ((126, .58, '#2ad4c8'), (218, .3, '#9ad7ff')):
+        b += f"<circle cx='{cx}' cy='282' r='26' fill='none' stroke='#22303a' stroke-width='4'/>"
+        a1 = _m.radians(140 + 260 * val)
+        b += f"<path d='M{cx + 26 * _m.cos(_m.radians(140)):.1f} {282 + 26 * _m.sin(_m.radians(140)):.1f}A26 26 0 {1 if 260 * val > 180 else 0} 1 {cx + 26 * _m.cos(a1):.1f} {282 + 26 * _m.sin(a1):.1f}' fill='none' stroke='{col}' stroke-width='4' stroke-linecap='round'/>"
+    b += "<text x='126' y='287' font-family='Arial' font-weight='700' font-size='13' fill='#fff' text-anchor='middle'>88</text><text x='172' y='287' font-family='Arial' font-weight='800' font-size='15' fill='#2ad4c8' text-anchor='middle'>D</text>"
+    # alt kenar: kapı tarafı yumuşak panel ve zemin
+    b += "<path d='M0 360H800V400H0Z' fill='#0e0f12'/><path d='M0 360H800' stroke='#2a2e35' stroke-width='1'/>"
     return U(_svgdoc(b, "0 0 800 400", "xMidYMax slice"))
 
 
@@ -174,7 +159,7 @@ _META = json.loads((Path(__file__).resolve().parent / "wheel_art" / "meta.json")
 LOGO_SCALE = {"ferrari": .8}   # rozetin yuva içindeki boyutu (Ferrari sarı diski yuvadan küçük)
 TINT = {"bmw_m": "rgba(63,169,245,.03)", "bmw_g": "rgba(226,39,24,.03)", "maybach": "rgba(255,180,150,.03)", "porsche": "rgba(245,196,0,.02)",
         "ferrari": "rgba(220,20,30,.04)", "audi_r8": "rgba(208,16,30,.03)", "gti": "rgba(200,16,46,.03)", "rline": "rgba(10,160,255,.03)",
-        "tourismo": "rgba(80,160,255,.03)"}
+        "tourismo": "rgba(255,240,210,.03)"}
 RASTER = {}   # tema → (dosya adı, bayt): Gemini ile çizilip tools/process_wheels.py ile hazırlanan direksiyon fotoğrafları
 _ART = Path(__file__).resolve().parent / "wheel_art"
 
@@ -290,19 +275,20 @@ WT("maybach", "maybach", "maybach", "color", {
 
 # ---------------- MERCEDES TOURISMO (otobüs)
 WT("tourismo", "tourismo", "mercedes", "chrome", {
-    "--bg": "#0b0c0e",
+    "--bg": "#17191d",
     "--deco1": f"{coach_cockpit()} center bottom/cover no-repeat",
-    "--deco2": "radial-gradient(70% 40% at 50% 100%,rgba(79,163,255,.10),transparent 70%)",
-    "--deco3": "radial-gradient(ellipse at 40% 55%,transparent 55%,rgba(0,0,0,.55))",
-    "--emblem": "none", "--em-op": "0", "--acc": "#4fa3ff", "--acc2": "#1d4f8f",
+    "--deco2": "radial-gradient(60% 30% at 70% 0%,rgba(255,244,214,.25),transparent 70%)",
+    "--deco3": "radial-gradient(ellipse at 40% 55%,transparent 60%,rgba(0,0,0,.35))",
+    "--emblem": "none", "--em-op": "0", "--acc": "#2ad4c8", "--acc2": "#127a86",
     "--disp": "'Avenir Next','SF Pro Display','Segoe UI',sans-serif",
-    "--c-bg": "linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0) 50%),linear-gradient(180deg,#2a2c31,#141518)", "--c-bd": "rgba(140,160,190,.3)", "--c-fg": "#e6ebf2",
-    "--c-sh": "inset 0 1px 0 rgba(255,255,255,.1),inset 0 -2px 5px rgba(0,0,0,.6),0 8px 20px rgba(0,0,0,.6)",
-    "--c-on": "linear-gradient(180deg,#5fb0ff,#1d4f8f)", "--c-on-bd": "#cfe6ff", "--glow": "rgba(80,160,255,.55)",
-    "--tp-bg": "linear-gradient(180deg,#2a2c31,#141518)", "--tp-fg": "#fff", "--muted": "rgba(200,210,225,.7)", "--menu-bg": "rgba(14,15,18,.85)",
-    "--ped-bg": "repeating-linear-gradient(180deg,#1a1b1e 0 3px,#2a2c31 3px 8px)", "--ped-bd": "rgba(140,160,190,.3)",
+    "--c-bg": "linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 50%),linear-gradient(180deg,#2d3036,#16181c)", "--c-bd": "rgba(170,200,205,.28)", "--c-fg": "#eefcfb",
+    "--c-sh": "inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 5px rgba(0,0,0,.55),0 8px 20px rgba(0,0,0,.45)",
+    "--c-on": "linear-gradient(180deg,#46e3d7,#127a86)", "--c-on-bd": "#c8fffa", "--glow": "rgba(42,212,200,.55)",
+    "--tp-bg": "linear-gradient(180deg,#2d3036,#16181c)", "--tp-fg": "#fff", "--muted": "rgba(205,225,228,.75)", "--menu-bg": "rgba(20,23,28,.82)",
+    "--ped-bg": "linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 30%),repeating-linear-gradient(180deg,#24272c 0 4px,#34383f 4px 9px)", "--ped-bd": "rgba(170,200,205,.35)",
+    "--sh-panel": "linear-gradient(180deg,#24272d,#121417)",
 }, """
-[data-th=tourismo] #deco .a2{display:block;left:0;right:0;top:46%;height:2px;background:linear-gradient(90deg,transparent,rgba(80,160,255,.8),transparent);animation:tp-pulse 3s ease-in-out infinite}
+[data-th=tourismo] #deco .d2{animation:tp-pulse 8s ease-in-out infinite}
 """, '64%')
 
 # ---------------- BMW M (F serisi)

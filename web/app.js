@@ -14,7 +14,12 @@ const hs = new URLSearchParams(location.hash.slice(1));
 
 const SIG_URL = qs.get('sig') || 'wss://0.peerjs.com/peerjs';
 const SIG_KEY = qs.get('key') || 'peerjs';
-const ICE = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }];
+// STUN: doğrudan yol (en düşük gecikme). TURN: doğrudan yol kurulamazsa (mobil veri, modem geri dönüş desteği yok) aracı.
+// Kendi TURN sunucunuz varsa bağlantı adresine ?turn=turn:host:port&tu=kullanıcı&tp=şifre ekleyin.
+const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] },
+  { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turn:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' }];
+if (qs.get('turn')) ICE.unshift({ urls: qs.get('turn'), username: qs.get('tu') || '', credential: qs.get('tp') || '' });
+let lanFallback = '';
 const LAN = (window.PCR_LAN === true && qs.get('mode') !== 'rtc');
 const THEMES = window.TACTPAD_THEMES || [{ id: 'tactpad', name: 'TactPad Original', tag: '', color: '#05060d' }];
 
@@ -931,7 +936,7 @@ class RtcLink {
     this.peer = 'pcr-' + rnd(10); this.target = 'pcremote-' + code.toLowerCase();
     this.timer = setTimeout(() => this.fail({
       sig: 'Eşleşme sunucusuna ulaşılamadı. Telefonun internet bağlantısını kontrol edin.',
-      offer: 'Bilgisayar cevap vermedi. baslat.bat açık mı, paneldeki kod ' + code + ' mi?',
+      offer: 'Bilgisayar cevap vermedi. Bilgisayarda TactPad açık mı, paneldeki kod ' + code + ' mi?',
       ice: 'Bilgisayar bulundu ama doğrudan bağlantı kurulamadı. Telefon ve bilgisayar aynı Wi-Fi ağında mı? (Misafir ağı / VPN engelleyebilir)',
     }[this.stage]), 15000);
     const ws = this.sigWs = new WebSocket(`${SIG_URL}?key=${encodeURIComponent(SIG_KEY)}&id=${this.peer}&token=${rnd(10)}&version=1.5.4`);
@@ -946,10 +951,11 @@ class RtcLink {
       if (m.type === 'OPEN') await this.offer();
       else if (m.type === 'ANSWER' && m.payload) {
         if (m.payload.error) return this.fail(m.payload.error);
+        if (m.payload.lan) { lanFallback = m.payload.lan; store.set('lanurl', lanFallback); }
         this.stage = 'ice'; setStatus('wait', 'Kuruluyor…');
         await this.pc.setRemoteDescription({ type: 'answer', sdp: m.payload.sdp });
       }
-      else if (m.type === 'EXPIRE') this.fail('Bilgisayar çevrimdışı. baslat.bat açık mı, paneldeki kod ' + code + ' mi?');
+      else if (m.type === 'EXPIRE') this.fail('Bilgisayar çevrimdışı. Bilgisayarda TactPad açık mı, paneldeki kod ' + code + ' mi?');
       else if (m.type === 'ERROR' || m.type === 'ID-TAKEN' || m.type === 'INVALID-KEY') this.fail('Eşleşme hatası: ' + ((m.payload && m.payload.msg) || m.type));
     } catch (err) { this.fail('WebRTC hatası: ' + err.message); }
   }
@@ -975,7 +981,7 @@ class RtcLink {
     await pc.setLocalDescription(await pc.createOffer());
     await new Promise((res) => {
       if (pc.iceGatheringState === 'complete') return res();
-      const t = setTimeout(res, 1200);
+      const t = setTimeout(res, 2200);
       pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); res(); } });
     });
     this.signal('OFFER', { sdp: pc.localDescription.sdp, id: clientId, name: devName, v: VERSION });
@@ -983,7 +989,9 @@ class RtcLink {
   send(b) { if (this.dc && this.dc.readyState === 'open') { try { this.dc.send(b); } catch {} } }
   sendText(t) { if (this.ctl && this.ctl.readyState === 'open') { try { this.ctl.send(t); } catch {} } }
   fail(why) {
-    if (this.dead) return; this.dead = true; this.ready = false;
+    if (this.dead) return;
+    if (this.stage === 'ice' && !this.ready) showLanFallback();
+    this.dead = true; this.ready = false;
     clearTimeout(this.timer); clearTimeout(this.dt); clearInterval(this.hb);
     try { this.sigWs && this.sigWs.close(); } catch {}
     try { this.pc && this.pc.close(); } catch {}
@@ -992,6 +1000,18 @@ class RtcLink {
   close(manual) { this.manual = manual; if (this.ready) this.sendText('{"t":"bye"}'); this.fail('Kapatıldı'); }
 }
 
+// İnternet yolu kurulamadıysa: bilgisayarın Wi-Fi adresine tek dokunuşla geç (aynı ağdaysanız en düşük gecikme)
+function showLanFallback() {
+  if (!lanFallback || LAN) return;
+  let el = document.getElementById('lan-fb');
+  if (!el) {
+    el = document.createElement('a'); el.id = 'lan-fb';
+    el.innerHTML = '<b>İnternetten bağlanılamadı</b><span>Aynı Wi-Fi ağındaysanız buradan bağlanın ›</span>';
+    document.body.appendChild(el);
+  }
+  el.href = lanFallback; el.hidden = false;
+}
+try { lanFallback = store.get('lanurl', ''); } catch {}
 let retry = 0, retryT = null;
 function connect() {
   clearTimeout(retryT);
@@ -1000,7 +1020,7 @@ function connect() {
   setStatus('wait', 'Bağlanıyor…');
   rttAvg = null;
   const cb = {
-    open: () => { retry = 0; setStatus('ok', 'Bağlandı'); sendMode(); flush(); },
+    open: () => { retry = 0; setStatus('ok', 'Bağlandı'); sendMode(); flush(); const f = document.getElementById('lan-fb'); if (f) f.hidden = true; },
     close: (why, manual) => {
       if (link !== l) return;
       link = null; rttAvg = null; padKind = ''; Rumble.stop();

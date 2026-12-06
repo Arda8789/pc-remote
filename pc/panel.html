@@ -142,9 +142,90 @@ input:focus{outline:none;border-color:var(--acc)}
 .lbox .lv{flex:none;width:52px;font-size:11px;opacity:.85}
 .empty-log{padding:30px;text-align:center;color:var(--dim)}
 #offline{position:fixed;inset:0;background:rgba(4,5,10,.95);display:none;place-items:center;font-size:16px;z-index:20;text-align:center}
+/* ===================== v8 · NEBULA paneli ===================== */
+:root{--acc:#7c9cff;--acc2:#c084fc;--acc3:#22d3ee;--ok:#34e8a8;--warn:#ffc24d;--bad:#ff5d7a;--line:rgba(160,180,255,.10);--line2:rgba(160,180,255,.18);
+  --glass:linear-gradient(160deg,rgba(26,30,64,.62),rgba(10,12,30,.55));--glass2:linear-gradient(160deg,rgba(34,40,84,.7),rgba(12,14,34,.62))}
+body{background:#03040b}
+#bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#bg i{position:absolute;border-radius:50%;filter:blur(40px);will-change:transform;opacity:.9}
+#bg .n1{width:900px;height:900px;left:-260px;top:-420px;background:radial-gradient(closest-side,rgba(90,110,255,.38),transparent);animation:nb1 26s ease-in-out infinite alternate}
+#bg .n2{width:800px;height:800px;right:-280px;top:-200px;background:radial-gradient(closest-side,rgba(192,132,252,.30),transparent);animation:nb2 32s ease-in-out infinite alternate}
+#bg .n3{width:760px;height:760px;left:30%;bottom:-460px;background:radial-gradient(closest-side,rgba(34,211,238,.22),transparent);animation:nb1 38s ease-in-out infinite alternate-reverse}
+#bg .n4{width:520px;height:520px;left:58%;top:30%;background:radial-gradient(closest-side,rgba(255,110,190,.12),transparent);animation:nb2 44s ease-in-out infinite alternate}
+@keyframes nb1{to{transform:translate3d(160px,90px,0) scale(1.15)}}
+@keyframes nb2{to{transform:translate3d(-140px,120px,0) scale(1.1)}}
+#bg canvas{position:absolute;inset:0;width:100%;height:100%}
+#bg .grid{position:absolute;left:-50%;right:-50%;bottom:-10%;height:42%;border-radius:0;filter:none;opacity:.5;
+  background:linear-gradient(rgba(124,156,255,.14) 1px,transparent 1px) 0 0/80px 40px,linear-gradient(90deg,rgba(124,156,255,.14) 1px,transparent 1px) 0 0/80px 40px;
+  transform:perspective(420px) rotateX(64deg);transform-origin:50% 100%;-webkit-mask:linear-gradient(0deg,#000,transparent 80%);mask:linear-gradient(0deg,#000,transparent 80%);animation:gridmv 3s linear infinite}
+@keyframes gridmv{to{background-position:0 40px,0 0}}
+#fit{z-index:1}
+/* üst çubuk */
+.top{height:64px;margin:12px 20px 0;padding:0 14px 0 12px;border:1px solid var(--line2);border-radius:20px;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 12px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)}
+#fit{grid-template-rows:76px 1fr}
+.logo{width:42px;height:42px;border-radius:13px;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 8px 26px rgba(124,156,255,.55);animation:lg 6s ease-in-out infinite}
+@keyframes lg{50%{box-shadow:0 0 0 1px rgba(255,255,255,.18),0 8px 34px rgba(192,132,252,.7)}}
+.title b{font:800 19px/1.1 var(--disp);letter-spacing:.02em}
+.title b span{background:linear-gradient(90deg,#9fdcff,#c3a8ff 45%,#ffb6e6 75%,#9fdcff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite;letter-spacing:.18em}
+@keyframes shine{to{background-position:200% 0}}
+.pill{border-color:var(--line2);background:rgba(10,12,30,.5);backdrop-filter:blur(8px)}
+.pill.ok{border-color:rgba(52,232,168,.32)}.pill.bad{border-color:rgba(255,93,122,.35)}
+.btn{border-color:var(--line2);background:rgba(255,255,255,.05);border-radius:12px}
+.btn:hover{background:rgba(124,156,255,.16);border-color:rgba(124,156,255,.5);box-shadow:0 0 18px rgba(124,156,255,.25)}
+/* kartlar: cam + gradyan kenar */
+#v-main{padding:14px 20px 18px;gap:18px;grid-template-columns:380px 1fr}
+.card,.sm-box,.slot{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 18px 50px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06)}
+.card{border-radius:22px}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(140deg,rgba(124,156,255,.45),transparent 30%,transparent 70%,rgba(192,132,252,.35));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.card h2{color:#aab4e6;letter-spacing:.18em}
+.card h2 svg{color:var(--acc3);filter:drop-shadow(0 0 6px rgba(34,211,238,.6))}
+/* eşleşme: QR yörüngeli */
+.qrw{position:relative;width:180px;height:180px;border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.5),0 0 0 6px rgba(124,156,255,.14),0 0 40px rgba(124,156,255,.35)}
+.pair{position:relative}
+.pair::before{content:"";position:absolute;left:50%;top:118px;width:250px;height:250px;margin-left:-125px;border-radius:50%;border:1px dashed rgba(124,156,255,.3);animation:orbit 30s linear infinite;pointer-events:none}
+.pair::after{content:"";position:absolute;left:50%;top:118px;width:250px;height:250px;margin-left:-125px;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 0deg,transparent 0 80%,rgba(34,211,238,.7) 92%,transparent 100%);-webkit-mask:radial-gradient(closest-side,transparent 97%,#000 98%);mask:radial-gradient(closest-side,transparent 97%,#000 98%);animation:orbit 5s linear infinite}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.code span{background:linear-gradient(180deg,rgba(124,156,255,.18),rgba(10,12,30,.6));border-color:rgba(124,156,255,.35);color:#fff;text-shadow:0 0 12px rgba(124,156,255,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.seg{background:rgba(5,6,18,.55);border-color:var(--line2)}
+.seg button.on{background:linear-gradient(135deg,rgba(124,156,255,.45),rgba(192,132,252,.3));box-shadow:0 0 16px rgba(124,156,255,.3)}
+.type.on{border-color:rgba(124,156,255,.8);box-shadow:0 0 0 3px rgba(124,156,255,.15),0 0 20px rgba(124,156,255,.25)}
+input{background:rgba(5,6,18,.55)}
+/* özet kutuları */
+.sm-box{border-radius:20px;position:relative;overflow:hidden}
+.sm-box::before{content:"";position:absolute;inset:auto -20% -60% -20%;height:90%;background:radial-gradient(closest-side,rgba(124,156,255,.18),transparent);pointer-events:none}
+.sm-box .ic{background:linear-gradient(140deg,rgba(124,156,255,.3),rgba(192,132,252,.18));color:#fff;box-shadow:0 0 18px rgba(124,156,255,.35)}
+.sm-box b{font-size:24px;background:linear-gradient(180deg,#fff,#b9c4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* kol kartları */
+.slot{border-radius:22px}
+.slot::before{height:3px;filter:drop-shadow(0 0 6px var(--pc))}
+.slot::after{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 88%,color-mix(in srgb,var(--pc) 30%,transparent) 96%,transparent);animation:orbit 9s linear infinite;pointer-events:none;opacity:.6}
+.slot.empty::after,.slot.off::after{display:none}
+.slot>*{position:relative;z-index:1}
+.slot.empty{background:rgba(8,10,26,.45);border-color:rgba(124,156,255,.16)}
+.slot.empty .eic{animation:lg 4s ease-in-out infinite}
+.pn{border-radius:12px}
+.chip.live{animation:livep 2s ease-in-out infinite}
+@keyframes livep{50%{box-shadow:0 0 12px rgba(52,232,168,.45)}}
+/* günlük */
+.logcard .prev{color:#cdd4ff}
+.lbox{background:rgba(5,6,18,.6);backdrop-filter:blur(10px)}
+#offline{background:rgba(3,4,11,.96)}
+/* oyun / telemetri rozeti */
+.pill.game{border-color:rgba(34,211,238,.45);background:rgba(34,211,238,.08)}
+.pill.game i{background:var(--acc3);box-shadow:0 0 10px var(--acc3)}
+.pill.game.live i{background:var(--ok);box-shadow:0 0 10px var(--ok);animation:tp 1.2s ease-in-out infinite}
+@keyframes tp{50%{opacity:.35}}
+.qrw{width:146px;height:146px;padding:9px}
+.code{margin:10px 0}.code span{width:36px;height:42px;font-size:22px}
+.pair::before,.pair::after{top:92px;width:210px;height:210px;margin-left:-105px}
+#v-main .col{gap:12px}.card{padding:14px 16px}
+.field{margin-top:9px}.type{padding:7px 10px}
 </style>
 </head>
 <body>
+<div id="bg" aria-hidden="true"><i class="n1"></i><i class="n2"></i><i class="n3"></i><i class="n4"></i><canvas id="stars"></canvas><i class="grid"></i></div>
 <div id="fit">
   <header class="top">
     <img class="logo" src="/icon-192.png?v=6" alt="">
@@ -154,8 +235,9 @@ input:focus{outline:none;border-color:var(--acc)}
     <span class="pill" id="p-vg"><i></i><span>Sürücü</span></span>
     <span class="pill" id="p-pack"><i></i><span>Tema paketi</span></span>
     <span class="pill" id="p-vj"><i></i><span>Direksiyon</span></span>
+    <span class="pill game" id="p-game" style="display:none"><i></i><span>Oyun</span></span>
     <span class="pill info" id="p-ip"><i></i><span>IP</span></span>
-    <button class="btn danger" id="quit"><svg viewBox="0 0 24 24"><path d="M12 3v9M6.3 6.3a8 8 0 1011.4 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Kapat</button>
+    <button class="btn danger" id="quit"><svg viewBox="0 0 24 24"><path d="M12 3v9M6.3 6.3a8 8 0 1011.4 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Çıkış</button>
   </header>
 
   <!-- ANA GÖRÜNÜM -->
@@ -219,8 +301,21 @@ input:focus{outline:none;border-color:var(--acc)}
     <div class="lbox" id="lbox"></div>
   </div>
 </div>
-<div id="offline"><div><b style="font-size:20px">TactPad kapalı</b><br><span style="color:var(--muted);font-size:14px">Yeniden açmak için <b>baslat.bat</b> dosyasını çalıştırın.</span></div></div>
+<div id="offline"><div><b style="font-size:20px">TactPad kapalı</b><br><span style="color:var(--muted);font-size:14px">Yeniden açmak için masaüstündeki <b>TactPad - PC Remote</b> simgesine tıklayın.</span></div></div>
 
+<script>
+// Yıldız alanı: hafif, akıcı (60 fps, pencere boyutuna uyar)
+(() => {
+  const c = document.getElementById('stars'), g = c.getContext('2d'); let W, H, S = [];
+  const rs = () => { W = c.width = innerWidth * devicePixelRatio; H = c.height = innerHeight * devicePixelRatio;
+    S = Array.from({ length: Math.round(W * H / 9000) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.3 + .3, p: Math.random() * 6.28, s: Math.random() * .02 + .005, v: Math.random() * .15 + .03 })); };
+  rs(); addEventListener('resize', rs);
+  (function f() { g.clearRect(0, 0, W, H);
+    for (const s of S) { s.p += s.s; s.x -= s.v; if (s.x < 0) s.x = W; const a = .35 + .65 * Math.abs(Math.sin(s.p));
+      g.fillStyle = `rgba(210,220,255,${a.toFixed(2)})`; g.beginPath(); g.arc(s.x, s.y, s.r * devicePixelRatio, 0, 6.283); g.fill(); }
+    requestAnimationFrame(f); })();
+})();
+</script>
 <script src="/qrcode.js"></script>
 <script src="/assets/pad2d.js"></script>
 <script>
@@ -267,10 +362,15 @@ function render(s) {
     $('#vjst').innerHTML = '<i></i>' + esc(v.msg || (ok ? 'Hazır · bilgisayar direksiyon seti görüyor' : (v.why || 'kurulu değil') + ' · şimdilik Xbox kolu olarak çalışır'));
     $('#vj-btn').textContent = ok ? 'Yeniden kur' : v.installed ? 'Yapılandır' : 'Kur';
   }
+  if (s.tele) {
+    const pg = $('#p-game'), g = s.tele.game;
+    pg.style.display = g ? '' : 'none';
+    if (g) { pg.className = 'pill game' + (s.tele.ok ? ' live' : ''); pg.querySelector('span').innerHTML = esc(g.name) + ': <b>' + (s.tele.ok ? 'canlı veri' : (s.tele.note || 'algılandı')) + '</b>'; }
+  }
   if (s.pack) pill('#p-pack', s.pack.startsWith('hazır') ? 'ok' : '', 'Tema paketi: <b>' + esc(s.pack) + '</b>');
 
   let al = '';
-  if (!s.vg_ok) al = `<div class="alert" title="${esc(s.vg_err || '')}"><b>Sanal kol sürücüsü yüklenemedi.</b> ViGEmBus kurulu olmayabilir; uygulamayı kapatıp baslat.bat'ı yeniden çalıştırın.</div>`;
+  if (!s.vg_ok) al = `<div class="alert" title="${esc(s.vg_err || '')}"><b>Sanal kol sürücüsü yüklenemedi.</b> ViGEmBus kurulu olmayabilir; TactPad'i kapatıp yeniden açın.</div>`;
   else if (s.rtc_err) al = `<div class="alert"><b>WebRTC kullanılamıyor.</b> Wi-Fi doğrudan modunu kullanın.</div>`;
   if ($('#alerts').innerHTML !== al) { $('#alerts').innerHTML = al; $('#alerts').style.display = al ? 'block' : 'none'; }
 
