@@ -38,7 +38,7 @@ try:
 except Exception as e:  # pragma: no cover
     RTC_ERR = f"{type(e).__name__}: {e}"
 
-VERSION = "8.2.4"
+VERSION = "8.2.5"
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT.parent / "web"
 CFG_PATH = ROOT / "config.json"
@@ -1377,12 +1377,12 @@ class App:
         return web.FileResponse(f, headers={"Cache-Control": "max-age=3600"})
 
     async def h_index(self, req):
-        return web.FileResponse(WEB / "index.html", headers={"Cache-Control": "no-store"})
+        return serve_file(WEB / "index.html", "no-store")
 
     async def h_panel(self, req):
         if not _is_local(req):
             raise web.HTTPForbidden(text="Panel yalnızca bu bilgisayardan açılabilir")
-        return web.FileResponse(ROOT / "panel.html", headers={"Cache-Control": "no-store"})
+        return serve_file(ROOT / "panel.html", "no-store")
 
     async def h_ws(self, req):
         ws = web.WebSocketResponse(max_msg_size=8192, compress=False, heartbeat=10)
@@ -1496,8 +1496,8 @@ class App:
         app.router.add_get("/panel-ws", self.h_panel_ws)
         app.router.add_get("/packlogo/{key}", self.h_packlogo)
         app.router.add_get("/winshow", self.h_winshow)
-        app.router.add_static("/assets", ROOT / "assets", show_index=False)
-        app.router.add_static("/", WEB, show_index=False)
+        app.router.add_get("/assets/{path:.+}", lambda r: serve_dir(ROOT / "assets", r.match_info["path"]))
+        app.router.add_get("/{path:.+}", lambda r: serve_dir(WEB, r.match_info["path"]))
         runner = web.AppRunner(app, access_log=None)
         await runner.setup()
         await web.TCPSite(runner, "0.0.0.0", PORT).start()
@@ -1532,6 +1532,34 @@ def banner(app: App, panel: str) -> None:
     print(f"  Yönetim paneli     : {panel}")
     print(f"  Sanal kol sürücüsü : {'HAZIR' if vg else 'YOK -> ' + str(VG_ERR)}")
     print(f"{line}\n  Kapatmak için bu pencerede Ctrl+C veya paneldeki 'Kapat'.\n")
+
+
+# ---------------------------------------------------------------- dosya sunumu
+# Windows'ta aiohttp'nin dosya akıtması (sendfile yedeği) bazı dosyaları telefona BOZUK ulaştırıyordu
+# (Safari: "SyntaxError ... app.js"). Dosyalar tek parça okunur, tür ve UTF-8 kodlaması açıkça bildirilir.
+_CT = {".html": "text/html", ".js": "application/javascript", ".css": "text/css", ".json": "application/json",
+       ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".txt": "text/plain",
+       ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".ico": "image/x-icon",
+       ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".wav": "audio/wav"}
+
+
+def serve_file(f: Path, cache: str = "no-cache"):
+    try:
+        data = f.read_bytes()
+    except OSError:
+        raise web.HTTPNotFound()
+    ct = _CT.get(f.suffix.lower(), "application/octet-stream")
+    if ct.startswith("text/") or ct.endswith(("javascript", "json", "xml")):
+        ct += "; charset=utf-8"
+    return web.Response(body=data, headers={"Content-Type": ct, "Cache-Control": cache, "X-Content-Type-Options": "nosniff"})
+
+
+async def serve_dir(base: Path, rel: str):
+    base = base.resolve()
+    f = (base / rel).resolve()
+    if base not in f.parents or not f.is_file():         # klasör dışına çıkılamaz
+        raise web.HTTPNotFound()
+    return serve_file(f)
 
 
 def round_window_corners() -> None:
