@@ -13,8 +13,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg?v=6" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png?v=6">
-<link rel="stylesheet" href="style.css?v=71">
-<link rel="stylesheet" href="themes.css?v=71">
+<link rel="stylesheet" href="style.css?v=72">
+<link rel="stylesheet" href="themes.css?v=72">
 <script src="env.js"></script>
 </head>
 <body data-th="tactpad">
@@ -59,7 +59,7 @@
     </button>
     <button type="button" class="hm-hero hm-wheel" id="m-wheel">
       <span class="hm-ring" aria-hidden="true"></span><span class="hm-shine" aria-hidden="true"></span><span class="hm-speed" aria-hidden="true"></span>
-      <span class="hm-new">Yeni</span><span class="hm-last">Son kullanılan</span>
+      <span class="hm-new">Yeni · Beta</span><span class="hm-last">Son kullanılan</span>
       <span class="hm-art hm-wart" aria-hidden="true">
         <svg viewBox="-110 -110 220 220"><defs>
           <linearGradient id="hw1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset=".5" stop-color="#ff6a3d"/><stop offset="1" stop-color="#ff2a6d"/></linearGradient>
@@ -143,18 +143,13 @@
         <div class="ctl round fb" data-ctl="btn" data-bit="A" data-slide="face" id="b-A"><span data-lbl="A"></span></div>
       </div>
     </div>
-    <!-- Direksiyon seti arayüzü -->
+    <!-- Direksiyon seti arayüzü: her öğe ayrı konumlanır (düzenleyiciyle taşınır / boyutlanır) -->
     <div id="wheelui" aria-label="Direksiyon seti">
-      <div class="wh-top">
-        <button type="button" class="wh-ib wh-menu" id="wh-menu" aria-label="Ayarlar"><i class="wh-dot"></i><span id="wh-st">—</span><svg viewBox="0 0 24 24"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 000-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 00-1.7-1L15 3h-4l-.4 2.8a7.3 7.3 0 00-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 000 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 001.7 1L11 21h4l.4-2.8a7.3 7.3 0 001.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7z"/></svg></button>
-        <button type="button" class="wh-ib" id="wh-center" aria-label="Direksiyonu ortala"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Ortala</span></button>
-        <div class="wh-dash"><div class="wh-gear"><b id="wh-gear">N</b><small id="wh-gmode">MANUEL</small></div><div class="wh-meter"><i id="wh-sbar"></i><span id="wh-sdeg">0°</span></div></div>
-        <div class="wh-acts" id="wh-acts"></div>
-      </div>
-      <div class="wh-body" id="wh-body">
-        <div class="wh-ped" data-ped="clutch" id="wp-clutch"><span class="wp-grip"></span><i class="wp-fill"></i><b class="wp-pct">0</b><em>DEBRİYAJ</em></div>
-        <div class="wh-shift" id="wh-shift"></div>
-        <div class="wh-wheelbox" id="wh-wheelbox">
+      <button type="button" class="wh-ib wh-menu" id="wh-menu" aria-label="Ayarlar"><i class="wh-dot"></i><span id="wh-st">—</span><svg viewBox="0 0 24 24"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 000-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 00-1.7-1L15 3h-4l-.4 2.8a7.3 7.3 0 00-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 000 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 001.7 1L11 21h4l.4-2.8a7.3 7.3 0 001.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7z"/></svg></button>
+      <div class="wh-items" id="wh-items">
+        <div class="wi wh-dash" data-wid="dash"><div class="wh-gear"><b id="wh-gear">N</b><small id="wh-gmode">MANUEL</small></div><div class="wh-meter"><i id="wh-sbar"></i><span id="wh-sdeg">0%</span></div></div>
+        <button type="button" class="wi wh-ib wh-center" data-wid="center" id="wh-center" aria-label="Direksiyonu ortala"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Ortala</span></button>
+        <div class="wi wh-wheelbox" data-wid="wheel" id="wh-wheelbox">
           <div class="wh-wheel" id="wh-wheel">
             <div class="wh-rot" id="wh-rot">
               <svg viewBox="-110 -110 220 220" aria-hidden="true">
@@ -181,8 +176,19 @@
             <div class="wh-hint" id="wh-hint"></div>
           </div>
         </div>
-        <div class="wh-ped" data-ped="brake" id="wp-brake"><span class="wp-grip"></span><i class="wp-fill"></i><b class="wp-pct">0</b><em>FREN</em></div>
-        <div class="wh-ped wh-gas" data-ped="gas" id="wp-gas"><span class="wp-grip"></span><i class="wp-fill"></i><b class="wp-pct">0</b><em>GAZ</em></div>
+        <div class="wi wh-shift" data-wid="shift" id="wh-shift"></div>
+        <button type="button" class="wi wh-paddle" data-wid="padL" data-sq="-1" aria-label="Vites düşür">−</button>
+        <button type="button" class="wi wh-paddle" data-wid="padR" data-sq="1" aria-label="Vites yükselt">+</button>
+        <div class="wi wh-ped" data-wid="clutch" data-ped="clutch" id="wp-clutch"><span class="wp-grip"></span><i class="wp-fill"></i><b class="wp-pct">0</b><em>DEBRİYAJ</em></div>
+        <div class="wi wh-ped" data-wid="brake" data-ped="brake" id="wp-brake"><span class="wp-grip"></span><i class="wp-fill"></i><b class="wp-pct">0</b><em>FREN</em></div>
+        <div class="wi wh-ped wh-gas" data-wid="gas" data-ped="gas" id="wp-gas"><span class="wp-grip"></span><i class="wp-fill"></i><b class="wp-pct">0</b><em>GAZ</em></div>
+      </div>
+      <div class="wedit" id="wedit" hidden>
+        <span class="we-name" id="we-name">Bir öğeye dokunun, sürükleyin</span>
+        <button type="button" class="we-b" id="we-minus" aria-label="Küçült">−</button><b class="we-pct" id="we-pct">—</b><button type="button" class="we-b" id="we-plus" aria-label="Büyüt">+</button>
+        <button type="button" class="btn-ghost" id="we-hide">Gizle</button>
+        <button type="button" class="btn-ghost" id="we-reset">Varsayılan</button>
+        <button type="button" class="btn-primary" id="we-done">Bitti</button>
       </div>
     </div>
     <div id="toast" hidden></div>
@@ -333,6 +339,8 @@
       <div class="pane wonly" data-pane="wsteer">
         <header><h2>Direksiyon</h2><p>Ekrandaki direksiyonu parmağınızla çevirin; hassasiyeti buradan ayarlayın</p></header>
         <div class="group">
+          <div class="row"><div class="rl"><b>Çevirme şekli</b><small>Kaydır: parmağınızı direksiyon üstünde sağa-sola kaydırın (en kolayı) · Döndür: direksiyonu daire çizerek çevirin</small></div><div class="wseg" data-w="steer"><button data-v="slide">Kaydır</button><button data-v="touch">Döndür</button></div></div>
+          <div class="row"><div class="rl"><b>Kaydırma mesafesi <span class="val" data-wv="slideDist"></span></b><small>Tam dönüş için parmağın direksiyon genişliğinin ne kadarı kadar kayacağı. Düşük = daha hassas</small></div><input type="range" data-w="slideDist" min="20" max="90" step="5"></div>
           <div class="row"><div class="rl"><b>Dokunmatik dönüş aralığı <span class="val" data-wv="touchRange"></span></b><small>Parmakla toplam kaç derece çevirince direksiyon bir uçtan diğerine gider</small></div><input type="range" data-w="touchRange" min="180" max="900" step="30"></div>
           <div class="row"><div class="rl"><b>Merkeze dönüş</b><small>Dokunmatikte parmağınızı kaldırınca direksiyon ortalanır</small></div><div class="wseg" data-w="center"><button data-v="off">Kapalı</button><button data-v="slow">Yavaş</button><button data-v="normal">Normal</button><button data-v="fast">Hızlı</button></div></div>
           <div class="row"><div class="rl"><b>Ölü bölge <span class="val" data-wv="dz"></span></b><small>Ortadaki küçük titremeleri yok sayar</small></div><input type="range" data-w="dz" min="0" max="15" step="1"></div>
@@ -382,15 +390,14 @@
 
       <!-- Direksiyon: tuşlar ve görünüm -->
       <div class="pane wonly" data-pane="wbtn">
-        <header><h2>Tuşlar ve görünüm</h2><p>Üst çubuktaki tuşları ve boyutları seçin</p></header>
-        <div class="group"><div class="acts-pick" id="acts-pick"></div></div>
-        <div class="group">
-          <div class="row"><div class="rl"><b>Direksiyon boyutu <span class="val" data-wv="szWheel"></span></b><small></small></div><input type="range" data-w="szWheel" min="70" max="125" step="5"></div>
-          <div class="row"><div class="rl"><b>Pedal boyutu <span class="val" data-wv="szPed"></span></b><small></small></div><input type="range" data-w="szPed" min="70" max="130" step="5"></div>
-          <div class="row"><div class="rl"><b>Vites alanı boyutu <span class="val" data-wv="szShift"></span></b><small></small></div><input type="range" data-w="szShift" min="70" max="130" step="5"></div>
-          <div class="row"><div class="rl"><b>Tuş boyutu <span class="val" data-wv="szBtn"></span></b><small>Üst çubuktaki tuşlar</small></div><input type="range" data-w="szBtn" min="80" max="130" step="5"></div>
-          <div class="row"><div class="rl"><b>Pedalları sola al</b><small>Gaz ve fren solda, vites ve debriyaj sağda</small></div><input type="checkbox" class="sw" data-w="swap"></div>
+        <header><h2>Tuşlar ve düzen</h2><p>Her öğeyi tek tek açın / kapatın, boyutunu ve davranışını ayarlayın. Yerlerini değiştirmek için "Düzeni düzenle".</p></header>
+        <div class="slot-acts">
+          <button type="button" class="btn-primary" id="w-edit"><svg viewBox="0 0 24 24"><use href="#i-move"/></svg>Düzeni düzenle</button>
+          <button type="button" class="btn-ghost" id="w-mirror">Solak düzen (aynala)</button>
+          <button type="button" class="btn-ghost" id="w-reset">Varsayılana dön</button>
         </div>
+        <div class="wslots" id="wslots"></div>
+        <div class="group witems" id="witems"></div>
       </div>
       <div class="pane" data-pane="perf">
         <header><h2>Performans</h2><p>Gecikmeyi en aza indirin</p></header>
@@ -435,8 +442,8 @@
 </svg>
 
 <script src="qrcode.js"></script>
-<script src="themes.js?v=71"></script>
-<script src="app.js?v=71"></script>
-<script src="wheel.js?v=71"></script>
+<script src="themes.js?v=72"></script>
+<script src="app.js?v=72"></script>
+<script src="wheel.js?v=72"></script>
 </body>
 </html>

@@ -170,3 +170,10 @@ Uygulama artık **ana menü** ile açılır: **Gamepad** veya **Direksiyon Seti*
 **Euro Truck Simulator 2:** Seçenekler → Kontroller → *Klavye + Direksiyon* profili → giriş cihazı **vJoy Device**. Direksiyon = X, Gaz = Y, Fren = Z, Debriyaj = X Rot. H kalıbı için *Şanzıman: H-shifter* seçip 3–10 düğmelerini atayın ya da telefonda *Vites → H vitesi oyuna: Sıralı darbe* seçin. Otomatik şanzımanda *Otomatikte vites darbesi* açık kalsın.
 
 **Assetto Corsa (Content Manager):** Ayarlar → Assetto Corsa → Kontroller → *Direksiyon* → cihaz **vJoy Device**; Steering = X, Throttle = Y, Brakes = Z, Clutch = X Rot, Handbrake = Y Rot. *Shifter* bölümünde 1.–7. vites ve geri için 3–10 düğmeleri, *Gear up/down* için 1 / 2. Telefonda dönüş açısını (Direksiyon → Tam dönüş açısı) beğeninize göre ayarlayın.
+
+### v7.1 · Ergonomik ve düzenlenebilir direksiyon (gerçek cihazda henüz test edilmedi)
+- Varsayılan düzen: direksiyon solda (sol başparmak), pedallar sağ altta ve daha kısa, vites kolu pedalların üstünde (sağ başparmak), tuşlar ortada.
+- **Ayarlar → Tuşlar**: her öğe (direksiyon, pedallar, vites, kulakçıklar, gösterge, tek tek tüm tuşlar) ayrı ayrı açılır/kapanır ve boyutlanır; tuşlar *Basılı* veya *Aç-kapa* çalışabilir.
+- **Düzeni düzenle**: her öğe sürüklenip taşınır, − / + ile tek tek boyutlanır; öğeler üst üste binemez. *Solak düzen* tüm düzeni aynalar. 3 düzen kayıt yeri.
+- **Çevirme şekli**: *Kaydır* (varsayılan; parmağı direksiyon üstünde sağa-sola kaydırmak) veya *Döndür*.
+- Sıralı viteste direksiyon yanına koyulabilen **vites kulakçıkları** (− / +); otomatik P-R-N-D kolu yatay.

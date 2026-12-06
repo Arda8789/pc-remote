@@ -1,13 +1,15 @@
-/* TactPad · Direksiyon seti modu
+/* TactPad · Direksiyon seti modu (v7.1)
  *
  * Telefon bilgisayara 22 baytlık tip-4 paket gönderir (bkz. pc/pcremote.py → WHEEL):
  *   direksiyon (int16), gaz / fren / debriyaj / el freni (uint16, 0..65535), tuşlar (uint32), vites, vites modu, bayraklar.
  *
- * Direksiyon:  Eğme  → yerçekimi vektörünün ekran düzlemindeki açısı (atan2), kalibrasyon açısına göre fark.
- *                       Telefon ekran düzleminde döndükçe bu açı aynı oranda değişir; eksen işaret farkları
- *                       (iOS/Android) farkı etkilemez.
- *              Dokunmatik → parmağın direksiyon merkezine göre açısal hareketi biriktirilir; bırakınca yay ile merkeze döner.
- * Pedallar:    Seviyeli → parmağın pedal içindeki yüksekliği (alt 0 → üst 1), alt ölü bölge / üst doygunluk / eğri uygulanır.
+ * Yerleşim: her öğe (direksiyon, pedallar, vites, kulakçıklar, tek tek tuşlar) kendi kutusunda durur.
+ *   Konum = kutunun merkezi (genişlik/yüksekliğe oranla), boyut = temel boyut × ölçek (yüksekliğe oranla).
+ *   Varsayılan: direksiyon solda (sol başparmak), pedallar sağ altta, vites pedalların üstünde (sağ başparmak).
+ * Direksiyon:  Kaydır  → parmağın yatay kayması tam dönüşe oranlanır (başparmakla en kolay yöntem).
+ *              Döndür  → parmağın direksiyon merkezine göre açısal hareketi biriktirilir.
+ *              Bırakınca yayla merkeze döner (ayarlanabilir).
+ * Pedallar:    Seviyeli → parmağın pedal içindeki yüksekliği (alt 0 → üst 1), alt ölü bölge / üst doygunluk / eğri.
  *              Basılı   → dokununca hedef 1, ayarlanan sürede yumuşakça yükselir (rampa).
  */
 'use strict';
@@ -18,18 +20,17 @@ const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 const wrap = (d) => ((d + 540) % 360) - 180;
+const hap = (ms) => { if (C.cfg.hbtn) C.Hap.tap(ms); };
 
 // ------------------------------------------------------------------ ayarlar
 const DEF = {
-  steer: 'tilt', tiltLock: 30, touchRange: 360, center: 'normal', dz: 2, lin: 100, smooth: 30, inv: false, disp: 270, logo: 'theme',
+  steer: 'slide', slideDist: 45, touchRange: 360, center: 'normal', dz: 2, lin: 100, disp: 270, logo: 'theme',
   gasMode: 'analog', brakeMode: 'analog', clutchMode: 'analog', gasCurve: 'lin', brakeCurve: 'soft', clutchCurve: 'lin',
   pedIn: 'abs', pedLo: 4, pedHi: 6, pedRamp: 120,
   gearbox: 'manual', shift: 'h', gears: 6, clutch: true, hOut: 'buttons', autoPulse: true, gearHap: true,
-  acts: ['hbrake', 'horn', 'lights', 'indL', 'indR', 'cam', 'pause'],
-  szWheel: 100, szPed: 100, szShift: 100, szBtn: 100, swap: false,
 };
 const W = Object.assign({}, DEF, C.store.get('wheel', {}));
-W.steer = 'touch';   // yalnızca dokunmatik direksiyon
+if (W.steer !== 'slide' && W.steer !== 'touch') W.steer = 'slide';
 const save = () => C.store.set('wheel', W);
 
 // Sıra PC ile aynı (ACTION_NAMES): bit 2 + i
@@ -50,17 +51,52 @@ const ACTIONS = [
   { id: 'ex2', name: 'Ekstra 2', ic: I('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9.5 10a2.5 2.5 0 1 1 4.3 1.8L9.5 16h5"/>') },
 ];
 
+// ------------------------------------------------------------------ yerleşim
+const IC = {
+  wheel: I('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.6"/><path d="M3.6 11h6M14.4 11h6M12 14.6v6"/>'),
+  shift: I('<path d="M6 4v16M12 4v16M18 4v8M6 12h12"/>'),
+  ped: I('<rect x="7" y="3" width="10" height="18" rx="3"/><path d="M9.5 8h5M9.5 12h5M9.5 16h5"/>'),
+  dash: I('<rect x="3" y="6" width="18" height="12" rx="3"/><path d="M8 10v4M8 10h2.5"/>'),
+  center: I('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/>'),
+  pad: I('<path d="M8 4c-3 3-3 13 0 16M16 4c3 3 3 13 0 16"/>'),
+};
+const ITEMS = {
+  wheel: { name: 'Direksiyon', ic: IC.wheel, base: [.86, .86] },
+  gas: { name: 'Gaz pedalı', ic: IC.ped, base: [.22, .56] },
+  brake: { name: 'Fren pedalı', ic: IC.ped, base: [.2, .52] },
+  clutch: { name: 'Debriyaj pedalı', ic: IC.ped, base: [.19, .5], sub: 'Yalnızca manuel viteste' },
+  shift: { name: 'Vites kolu', ic: IC.shift, base: [.52, .42] },
+  padL: { name: 'Kulakçık: vites düşür', ic: IC.pad, base: [.16, .24], sub: 'Sıralı viteste direksiyon yanına' },
+  padR: { name: 'Kulakçık: vites yükselt', ic: IC.pad, base: [.16, .24], sub: 'Sıralı viteste direksiyon yanına' },
+  dash: { name: 'Vites göstergesi', ic: IC.dash, base: [.42, .13] },
+  center: { name: 'Ortala düğmesi', ic: IC.center, base: [.2, .12] },
+};
+ACTIONS.forEach((a, i) => { ITEMS['a:' + a.id] = { name: a.name, ic: a.ic, base: [.15, .15], act: i }; });
+const P = (x, y, on = true, s = 1, beh) => ({ x, y, s, on, ...(beh ? { beh } : {}) });
+const DEF_L = {
+  wheel: P(.215, .565), dash: P(.53, .075), center: P(.37, .075),
+  shift: P(.80, .245), padL: P(.445, .5, false), padR: P(.6, .5, false),
+  clutch: P(.69, .735), brake: P(.805, .735), gas: P(.93, .715),
+  'a:indL': P(.475, .30), 'a:indR': P(.575, .30), 'a:lights': P(.475, .48), 'a:horn': P(.575, .48),
+  'a:cam': P(.475, .66), 'a:pause': P(.575, .66), 'a:hbrake': P(.525, .85, true, 1.1, 'hold'),
+  'a:hazard': P(.5, .5, false), 'a:engine': P(.5, .5, false), 'a:wiper': P(.5, .5, false), 'a:cruise': P(.5, .5, false, 1, 'hold'),
+  'a:ex1': P(.5, .5, false), 'a:ex2': P(.5, .5, false),
+};
+const copyL = (o) => JSON.parse(JSON.stringify(o));
+let L = Object.assign(copyL(DEF_L), C.store.get('wlayout', {}));
+for (const k of Object.keys(L)) if (!ITEMS[k]) delete L[k];
+const saveL = () => C.store.set('wlayout', L);
+
 // ------------------------------------------------------------------ durum
-const S = { steer: 0, hb: 0, btns: 0, gear: 0, auto: 0 };
+const S = { steer: 0, hb: 0, btns: 0, gear: 0, auto: 0, latch: {} };
 const ped = {};
 for (const k of ['gas', 'brake', 'clutch']) ped[k] = { el: null, v: 0, target: 0, pid: null, f0: 0 };
-const tilt = { gx: 0, gy: 0, have: false, phi: 0, phi0: null, seen: 0, granted: false, listening: false };
-const touch = { deg: 0, pid: null, lastA: 0, lastTap: 0 };
-let active = false, raf = 0, lastT = 0;
+const touch = { deg: 0, pid: null, lastA: 0, x0: 0, d0: 0, lastLock: false };
+let active = false, raf = 0, lastT = 0, editing = false;
 
 const autoMode = () => W.gearbox === 'auto';
 const gmode = () => (autoMode() ? 2 : W.shift === 'h' ? 1 : 0);
-const clutchOn = () => !autoMode() && W.clutch;
+const clutchOn = () => !autoMode() && W.clutch && L.clutch.on;
 
 // ------------------------------------------------------------------ paket
 const buf = new ArrayBuffer(22), dv = new DataView(buf);
@@ -80,57 +116,15 @@ function packet(seq) {
 }
 const flush = () => C.flush();
 
-// ------------------------------------------------------------------ direksiyon: şekillendirme
+// ------------------------------------------------------------------ direksiyon
 function shape(v) {
   const s = Math.sign(v);
   let a = Math.abs(v);
   const dz = W.dz / 100;
   a = a <= dz ? 0 : (a - dz) / (1 - dz);
-  a = Math.pow(Math.min(1, a), W.lin / 100);
-  return s * a;
+  return s * Math.pow(Math.min(1, a), W.lin / 100);
 }
-
-// Eğme: devicemotion (yerçekimi dahil ivme). 60 Hz civarı gelir.
-function onMotion(e) {
-  const a = e.accelerationIncludingGravity;
-  if (!a || a.x == null || a.y == null) return;
-  const k = 1 - clamp(W.smooth, 0, 90) / 100;
-  if (!tilt.have) { tilt.gx = a.x; tilt.gy = a.y; tilt.have = true; }
-  tilt.gx += k * (a.x - tilt.gx); tilt.gy += k * (a.y - tilt.gy);
-  if (Math.hypot(tilt.gx, tilt.gy) < 2.2) return;     // telefon neredeyse düz: açı güvenilmez, son değer korunur
-  tilt.phi = Math.atan2(tilt.gy, tilt.gx) * 180 / Math.PI;
-  tilt.seen = performance.now();
-  if (tilt.phi0 === null) tilt.phi0 = tilt.phi;
-  if (W.steer === 'tilt' && active) {
-    const deg = wrap(tilt.phi - tilt.phi0) * (W.inv ? -1 : 1);
-    S.steer = shape(clamp(deg / W.tiltLock, -1, 1));
-  }
-}
-function listenMotion() {
-  if (tilt.listening) return;
-  tilt.listening = true;
-  addEventListener('devicemotion', onMotion);
-}
-function askMotion() {
-  try {
-    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
-      DeviceMotionEvent.requestPermission().then((r) => {
-        tilt.granted = r === 'granted';
-        if (tilt.granted) { listenMotion(); $('#wh-perm').hidden = true; } else if (W.steer === 'tilt') $('#wh-perm').hidden = false;
-      }).catch(() => { if (W.steer === 'tilt') $('#wh-perm').hidden = false; });
-      return;
-    }
-  } catch {}
-  tilt.granted = true; listenMotion();
-}
-function calibrate() {
-  tilt.phi0 = tilt.have ? tilt.phi : null;
-  touch.deg = 0; S.steer = 0;
-  hint('Direksiyon ortalandı');
-  if (C.cfg.hbtn) C.Hap.tap(14);
-}
-
-// Dokunmatik direksiyon
+function calibrate() { touch.deg = 0; S.steer = 0; hint('Direksiyon ortalandı'); hap(14); }
 const wheelEl = $('#wh-wheel');
 function angleAt(e) {
   const r = wheelEl.getBoundingClientRect();
@@ -138,24 +132,23 @@ function angleAt(e) {
 }
 wheelEl.addEventListener('pointerdown', (e) => {
   e.preventDefault(); e.stopPropagation();
-  const now = performance.now();
-  if (W.steer === 'tilt') {
-    if (now - touch.lastTap < 320) calibrate();      // çift dokunuş = ortala
-    touch.lastTap = now;
-    return;
-  }
   if (touch.pid !== null) return;
-  touch.pid = e.pointerId; touch.lastA = angleAt(e);
+  touch.pid = e.pointerId; touch.lastA = angleAt(e); touch.x0 = e.clientX; touch.d0 = touch.deg;
   wheelEl.classList.add('grab');
   try { wheelEl.setPointerCapture(e.pointerId); } catch {}
 }, { passive: false });
 wheelEl.addEventListener('pointermove', (e) => {
   if (e.pointerId !== touch.pid) return;
   e.preventDefault(); e.stopPropagation();
-  const a = angleAt(e), d = wrap(a - touch.lastA);
-  touch.lastA = a;
   const half = W.touchRange / 2;
-  touch.deg = clamp(touch.deg + d, -half, half);
+  if (W.steer === 'slide') {
+    const span = Math.max(40, wheelEl.getBoundingClientRect().width * W.slideDist / 100);
+    touch.deg = clamp(touch.d0 + (e.clientX - touch.x0) / span * half, -half, half);
+  } else {
+    const a = angleAt(e), d = wrap(a - touch.lastA);
+    touch.lastA = a;
+    touch.deg = clamp(touch.deg + d, -half, half);
+  }
 }, { passive: false });
 const wheelUp = (e) => { if (e.pointerId !== touch.pid) return; touch.pid = null; wheelEl.classList.remove('grab'); };
 wheelEl.addEventListener('pointerup', wheelUp);
@@ -204,22 +197,28 @@ for (const k of Object.keys(ped)) {
   p.el.addEventListener('pointercancel', up);
 }
 
-// ------------------------------------------------------------------ eylem tuşları
-function renderActs() {
-  const box = $('#wh-acts');
-  box.innerHTML = ACTIONS.map((a, i) => (W.acts.includes(a.id) ? `<button type="button" class="wh-act" data-a="${a.id}" data-i="${i}" aria-label="${a.name}">${a.ic}</button>` : '')).join('');
-  for (const b of box.querySelectorAll('.wh-act')) {
-    const bit = 1 << (2 + +b.dataset.i);
-    const down = (e) => {
+// ------------------------------------------------------------------ eylem tuşları (tek tek öğeler)
+const items = $('#wh-items');
+function buildActs() {
+  items.querySelectorAll('.wh-act').forEach((b) => b.remove());
+  ACTIONS.forEach((a, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'wi wh-act'; b.dataset.wid = 'a:' + a.id; b.dataset.a = a.id; b.setAttribute('aria-label', a.name);
+    b.innerHTML = a.ic + `<span class="act-l">${a.name}</span>`;
+    const bit = 1 << (2 + i), id = 'a:' + a.id;
+    const set = (on) => { if (on) S.btns |= bit; else S.btns &= ~bit; if (a.id === 'hbrake') S.hb = on ? 1 : 0; };
+    b.addEventListener('pointerdown', (e) => {
       e.preventDefault(); e.stopPropagation();
-      S.btns |= bit; if (b.dataset.a === 'hbrake') S.hb = 1;
-      b.classList.add('on'); if (C.cfg.hbtn) C.Hap.tap(9); flush();
+      if ((L[id].beh || 'hold') === 'toggle') {
+        S.latch[id] = !S.latch[id]; set(S.latch[id]); b.classList.toggle('latched', S.latch[id]);
+      } else { set(true); b.classList.add('on'); }
+      hap(9); flush();
       try { b.setPointerCapture(e.pointerId); } catch {}
-    };
-    const up = (e) => { e.stopPropagation(); S.btns &= ~bit; if (b.dataset.a === 'hbrake') S.hb = 0; b.classList.remove('on'); flush(); };
-    b.addEventListener('pointerdown', down, { passive: false });
+    }, { passive: false });
+    const up = (e) => { e.stopPropagation(); if ((L[id].beh || 'hold') !== 'toggle') { set(false); b.classList.remove('on'); flush(); } };
     b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
-  }
+    items.appendChild(b);
+  });
 }
 
 // ------------------------------------------------------------------ vites
@@ -230,6 +229,7 @@ function setGear(g) {
   if (W.gearHap) C.Hap.tap(22);
   updateGearUi(); flush();
 }
+function stepGear(d) { setGear(clamp(S.gear + d, -1, +W.gears)); }
 function updateGearUi() {
   const t = autoMode() ? 'PRND'[S.auto] : gearTxt(S.gear);
   $('#wh-gear').textContent = t;
@@ -243,27 +243,30 @@ function hLayout(n) {
   if (n === 7) return [[1, 2], [3, 4], [5, 6], [7, -1]];
   return [[1, 2], [3, 4], [5, 6], [-1, null]];
 }
-let H = null;   // H kalıbı geometrisi
+function shiftBase() { return autoMode() ? [.52, .2] : W.shift === 'seq' ? [.46, .24] : [.52, .42]; }
+// sıralı düğmeler ve kulakçıklar: aynı mantık (basılıyken düğme biti, vites ±1)
+function bindSeq(b) {
+  const d = +b.dataset.sq, bit = d > 0 ? 1 : 2;
+  b.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    if (autoMode() || W.shift !== 'seq') return;
+    S.btns |= bit; b.classList.add('on'); stepGear(d);
+  }, { passive: false });
+  const up = (e) => { e.stopPropagation(); S.btns &= ~bit; b.classList.remove('on'); flush(); };
+  b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+}
+$$('.wh-paddle').forEach(bindSeq);
+let H = null, A = null;
 function renderShift() {
-  shiftEl.className = 'wh-shift';
+  shiftEl.className = 'wi wh-shift' + (L.shift.on ? '' : ' off');
+  if (editing && sel === 'shift') shiftEl.classList.add('sel');
   shiftEl.innerHTML = '';
-  H = null;
+  H = null; A = null;
   if (autoMode()) return renderAuto();
   if (W.shift === 'seq') {
     shiftEl.classList.add('seq');
-    shiftEl.innerHTML = '<button type="button" class="sq-btn" data-sq="1">+</button><div class="sq-gear">N</div><button type="button" class="sq-btn" data-sq="-1">−</button>';
-    for (const b of shiftEl.querySelectorAll('.sq-btn')) {
-      const d = +b.dataset.sq, bit = d > 0 ? 1 : 2;
-      b.addEventListener('pointerdown', (e) => {
-        e.preventDefault(); e.stopPropagation();
-        S.btns |= bit; b.classList.add('on');
-        S.gear = clamp(S.gear + d, -1, W.gears);
-        if (W.gearHap) C.Hap.tap(22);
-        updateGearUi(); flush();
-      }, { passive: false });
-      const up = (e) => { e.stopPropagation(); S.btns &= ~bit; b.classList.remove('on'); flush(); };
-      b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
-    }
+    shiftEl.innerHTML = '<button type="button" class="sq-btn" data-sq="-1">−</button><div class="sq-gear">N</div><button type="button" class="sq-btn" data-sq="1">+</button>';
+    shiftEl.querySelectorAll('.sq-btn').forEach(bindSeq);
     updateGearUi();
     return;
   }
@@ -274,41 +277,37 @@ function renderH() {
   const w = shiftEl.clientWidth, h = shiftEl.clientHeight;
   if (!w || !h) return;
   const cols = hLayout(+W.gears), n = cols.length;
-  const px = Math.min(30, w * .16), py = Math.min(34, h * .14);
+  const px = Math.min(30, w * .14), py = Math.min(30, h * .17);
   const xs = cols.map((_, i) => px + i * (w - 2 * px) / (n - 1));
   const yT = py, yB = h - py, yM = h / 2;
-  H = { xs, yT, yB, yM, cols, kx: xs[1] !== undefined ? (xs[0] + xs[n - 1]) / 2 : xs[0], ky: yM, pid: null, eng: null };
+  H = { xs, yT, yB, yM, cols, kx: xs[0], ky: yM, pid: null, eng: null };
   let body = `<path class="slot" d="M${xs[0]} ${yM}H${xs[n - 1]}"/><path class="slot2" d="M${xs[0]} ${yM}H${xs[n - 1]}"/>`;
   cols.forEach((c, i) => {
     const top = c[0] !== null ? yT : yM, bot = c[1] !== null ? yB : yM;
     body += `<path class="slot" d="M${xs[i]} ${top}V${bot}"/><path class="slot2" d="M${xs[i]} ${top}V${bot}"/>`;
-    if (c[0] !== null) body += `<text x="${xs[i]}" y="${yT - 16 < 10 ? yT + 0 : yT - 16}" data-g="${c[0]}">${gearTxt(c[0])}</text>`;
-    if (c[1] !== null) body += `<text x="${xs[i]}" y="${yB + 16 > h - 8 ? yB : yB + 16}" data-g="${c[1]}">${gearTxt(c[1])}</text>`;
+    const lx = xs[i] + (i === n - 1 ? -18 : 18);
+    if (c[0] !== null) body += `<text x="${lx}" y="${yT}" data-g="${c[0]}">${gearTxt(c[0])}</text>`;
+    if (c[1] !== null) body += `<text x="${lx}" y="${yB}" data-g="${c[1]}">${gearTxt(c[1])}</text>`;
   });
   shiftEl.innerHTML = svgGate(w, h, body) + '<i class="sh-knob snap"></i>';
-  // mevcut viteste başla
   const at = findSlot(S.gear);
-  if (at) { H.kx = xs[at.i]; H.ky = at.top ? yT : yB; } else { H.kx = xs[Math.floor((n - 1) / 2)] + (n % 2 ? 0 : (xs[1] - xs[0]) / 2); H.ky = yM; S.gear = 0; }
-  placeKnob();
-  updateGearUi();
+  if (at) { H.kx = xs[at.i]; H.ky = at.top ? yT : yB; } else { H.kx = (xs[1] + xs[Math.max(1, n - 2)]) / 2; H.ky = yM; S.gear = 0; }
+  placeKnob(); updateGearUi();
 }
 function findSlot(g) {
   if (!H || g === 0) return null;
   for (let i = 0; i < H.cols.length; i++) { if (H.cols[i][0] === g) return { i, top: true }; if (H.cols[i][1] === g) return { i, top: false }; }
   return null;
 }
-function placeKnob() {
-  const k = shiftEl.querySelector('.sh-knob');
-  if (k && H) k.style.transform = `translate(${H.kx}px,${H.ky}px)`;
-}
-// Parmağı kılavuz çizgilerine (boş sıra + vites sütunları) iz düşür: topuz yalnızca kalıp içinde gezer
+function placeKnob() { const k = shiftEl.querySelector('.sh-knob'); if (k && H) k.style.transform = `translate(${H.kx}px,${H.ky}px)`; }
+// Parmağı kılavuz çizgilerine iz düşür: topuz yalnızca kalıp içinde gezer
 function projectH(lx, ly) {
   const { xs, yT, yB, yM, cols } = H;
   let best = { x: clamp(lx, xs[0], xs[xs.length - 1]), y: yM, d: Math.abs(ly - yM) + 0.0001 };
   cols.forEach((c, i) => {
     const top = c[0] !== null ? yT : yM, bot = c[1] !== null ? yB : yM;
     const y = clamp(ly, top, bot), d = Math.hypot(lx - xs[i], ly - y);
-    if (d < best.d) best = { x: xs[i], y, d, i };
+    if (d < best.d) best = { x: xs[i], y, d };
   });
   return best;
 }
@@ -321,12 +320,39 @@ function hGearAt(x, y) {
   if (br > need && cols[i][1] !== null) return cols[i][1];
   return 0;
 }
+function renderAuto() {
+  shiftEl.classList.add('auto');
+  const w = shiftEl.clientWidth || 200, h = shiftEl.clientHeight || 80;
+  const px = Math.min(34, w * .12), xs = [0, 1, 2, 3].map((i) => px + i * (w - 2 * px) / 3), y = h * .62;
+  A = { y, xs, kx: xs[S.auto], pid: null };
+  let body = `<path class="slot" d="M${xs[0]} ${y}H${xs[3]}"/><path class="slot2" d="M${xs[0]} ${y}H${xs[3]}"/>`;
+  'PRND'.split('').forEach((Lt, i) => { body += `<text x="${xs[i]}" y="${h * .2}" data-g="${i}">${Lt}</text><circle cx="${xs[i]}" cy="${y}" r="3" fill="rgba(255,255,255,.35)"/>`; });
+  shiftEl.innerHTML = svgGate(w, h, body) + '<i class="sh-knob snap"></i>';
+  placeAuto(); updateGearUi();
+}
+function placeAuto() { const k = shiftEl.querySelector('.sh-knob'); if (k && A) k.style.transform = `translate(${A.kx}px,${A.y}px)`; }
 function shiftLocal(e) { const r = shiftEl.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+function moveShift(e) {
+  const [lx, ly] = shiftLocal(e);
+  if (H) {
+    const p = projectH(lx, ly);
+    H.kx = p.x; H.ky = p.y;
+    const g = hGearAt(p.x, p.y);
+    H.eng = g || null;
+    placeKnob();
+    if (g !== S.gear) setGear(g);
+  } else if (A) {
+    A.kx = clamp(lx, A.xs[0], A.xs[3]);
+    let bi = 0; A.xs.forEach((x, i) => { if (Math.abs(x - A.kx) < Math.abs(A.xs[bi] - A.kx)) bi = i; });
+    placeAuto();
+    if (bi !== S.auto) setGear(bi);
+  }
+}
 shiftEl.addEventListener('pointerdown', (e) => {
-  if (!H && !A) return;
+  const st = H || A; if (!st) return;
   e.preventDefault(); e.stopPropagation();
   const k = shiftEl.querySelector('.sh-knob'); if (k) { k.classList.remove('snap'); k.classList.add('drag'); }
-  const st = H || A; st.pid = e.pointerId;
+  st.pid = e.pointerId;
   try { shiftEl.setPointerCapture(e.pointerId); } catch {}
   moveShift(e);
 }, { passive: false });
@@ -342,48 +368,125 @@ const shiftUp = (e) => {
     const at = findSlot(S.gear);
     if (at) { H.kx = H.xs[at.i]; H.ky = at.top ? H.yT : H.yB; } else H.ky = H.yM;
     placeKnob();
-  } else if (A) { A.ky = A.ys[S.auto]; placeAuto(); }
+  } else if (A) { A.kx = A.xs[S.auto]; placeAuto(); }
 };
 shiftEl.addEventListener('pointerup', shiftUp);
 shiftEl.addEventListener('pointercancel', shiftUp);
-function moveShift(e) {
-  const [lx, ly] = shiftLocal(e);
-  if (H) {
-    const p = projectH(lx, ly);
-    H.kx = p.x; H.ky = p.y;
-    const g = hGearAt(p.x, p.y);
-    H.eng = g || null;
-    placeKnob();
-    if (g !== S.gear) setGear(g);
-  } else if (A) {
-    A.ky = clamp(ly, A.ys[0], A.ys[3]);
-    let bi = 0; A.ys.forEach((y, i) => { if (Math.abs(y - A.ky) < Math.abs(A.ys[bi] - A.ky)) bi = i; });
-    placeAuto();
-    if (bi !== S.auto) setGear(bi);
+
+// ------------------------------------------------------------------ yerleştirme
+const ui = $('#wheelui');
+function baseOf(id) { return id === 'shift' ? shiftBase() : ITEMS[id].base; }
+function visible(id) {
+  const l = L[id]; if (!l || !l.on) return false;
+  if (id === 'clutch') return !autoMode() && W.clutch;
+  if (id === 'padL' || id === 'padR') return !autoMode() && W.shift === 'seq';
+  return true;
+}
+function rectOf(id, l = L[id]) {
+  const cw = items.clientWidth, ch = items.clientHeight, b = baseOf(id);
+  const w = b[0] * ch * l.s, h = b[1] * ch * l.s;
+  const x = clamp(l.x * cw, w / 2, cw - w / 2), y = clamp(l.y * ch, h / 2, ch - h / 2);
+  return { l: x - w / 2, t: y - h / 2, w, h, r: x + w / 2, b: y + h / 2 };
+}
+function overlaps(id, l) {
+  const a = rectOf(id, l), pad = 3;
+  for (const k of Object.keys(L)) {
+    if (k === id || !visible(k)) continue;
+    const b = rectOf(k);
+    if (a.l < b.r - pad && a.r > b.l + pad && a.t < b.b - pad && a.b > b.t + pad) return true;
+  }
+  // ayarlar düğmesi (sol üst, sabit)
+  const m = $('#wh-menu');
+  if (m) { const mr = { r: m.offsetLeft + m.offsetWidth + 4, b: m.offsetTop + m.offsetHeight + 4 }; if (a.l < mr.r && a.t < mr.b) return true; }
+  return false;
+}
+function findFree(id) {
+  const l = L[id];
+  for (let y = .12; y <= .92; y += .04) for (let x = .06; x <= .95; x += .025) { if (!overlaps(id, { ...l, x, y })) { l.x = +x.toFixed(3); l.y = +y.toFixed(3); return true; } }
+  return false;
+}
+function place() {
+  const ch = items.clientHeight;
+  if (!ch) return;
+  items.style.setProperty('--wu', (ch / 100).toFixed(2) + 'px');
+  for (const id of Object.keys(L)) {
+    const el = items.querySelector(`[data-wid="${id}"]`); if (!el) continue;
+    const vis = visible(id);
+    el.classList.toggle('off', !vis);
+    if (!vis) continue;
+    const r = rectOf(id);
+    Object.assign(el.style, { left: r.l + 'px', top: r.t + 'px', width: r.w + 'px', height: r.h + 'px' });
+    el.style.setProperty('--s', L[id].s);
   }
 }
-// Otomatik: P R N D dikey kılavuz
-let A = null;
-function renderAuto() {
-  shiftEl.classList.add('auto');
-  const w = shiftEl.clientWidth || 90, h = shiftEl.clientHeight || 260;
-  const py = Math.min(36, h * .14), ys = [0, 1, 2, 3].map((i) => py + i * (h - 2 * py) / 3), x = w * .62;
-  A = { x, ys, ky: ys[S.auto], pid: null };
-  let body = `<path class="slot" d="M${x} ${ys[0]}V${ys[3]}"/><path class="slot2" d="M${x} ${ys[0]}V${ys[3]}"/>`;
-  'PRND'.split('').forEach((L, i) => { body += `<text x="${w * .22}" y="${ys[i]}" data-g="${i}">${L}</text><circle cx="${x}" cy="${ys[i]}" r="3" fill="rgba(255,255,255,.35)"/>`; });
-  shiftEl.innerHTML = svgGate(w, h, body) + '<i class="sh-knob snap"></i>';
-  placeAuto(); updateGearUi();
+function layoutAll() { place(); renderShift(); }
+
+// ------------------------------------------------------------------ düzenleyici
+let sel = null, drag = null;
+const wedit = $('#wedit');
+function selectItem(id) {
+  sel = id;
+  items.querySelectorAll('.wi').forEach((e) => e.classList.toggle('sel', e.dataset.wid === id));
+  $('#we-name').textContent = id ? ITEMS[id].name : 'Bir öğeye dokunun, sürükleyin';
+  $('#we-pct').textContent = id ? Math.round(L[id].s * 100) + '%' : '—';
+  if (id) { const r = rectOf(id); wedit.classList.toggle('low', r.t < 56 && r.b < items.clientHeight - 70); }
 }
-function placeAuto() { const k = shiftEl.querySelector('.sh-knob'); if (k && A) k.style.transform = `translate(${A.x}px,${A.ky}px)`; }
+function startEdit() {
+  C.closeSettings(); release(); editing = true;
+  ui.classList.add('editing'); wedit.hidden = false; selectItem(null);
+}
+function endEdit() {
+  editing = false; ui.classList.remove('editing'); wedit.hidden = true;
+  items.querySelectorAll('.wi').forEach((e) => e.classList.remove('sel', 'bad'));
+  saveL(); layoutAll();
+}
+items.addEventListener('pointerdown', (e) => {
+  if (!editing) return;
+  e.preventDefault(); e.stopPropagation();
+  const el = e.target.closest('.wi'); if (!el) { selectItem(null); return; }
+  const id = el.dataset.wid; selectItem(id);
+  const r = items.getBoundingClientRect();
+  drag = { id, pid: e.pointerId, dx: e.clientX - r.left - L[id].x * items.clientWidth, dy: e.clientY - r.top - L[id].y * items.clientHeight, orig: { ...L[id] } };
+  try { items.setPointerCapture(e.pointerId); } catch {}
+}, { capture: true, passive: false });
+items.addEventListener('pointermove', (e) => {
+  if (!editing || !drag || e.pointerId !== drag.pid) return;
+  e.preventDefault(); e.stopPropagation();
+  const r = items.getBoundingClientRect(), id = drag.id;
+  L[id].x = clamp((e.clientX - r.left - drag.dx) / items.clientWidth, 0, 1);
+  L[id].y = clamp((e.clientY - r.top - drag.dy) / items.clientHeight, 0, 1);
+  // kenara taşmayı engelle (görünen konumla eşitle)
+  const rr = rectOf(id); L[id].x = (rr.l + rr.w / 2) / items.clientWidth; L[id].y = (rr.t + rr.h / 2) / items.clientHeight;
+  place();
+  items.querySelector(`[data-wid="${id}"]`).classList.toggle('bad', overlaps(id, L[id]));
+}, { capture: true, passive: false });
+const dragEnd = (e) => {
+  if (!editing || !drag || e.pointerId !== drag.pid) return;
+  e.stopPropagation();
+  const id = drag.id;
+  if (overlaps(id, L[id])) { L[id] = drag.orig; C.toastMsg('Öğeler üst üste binemez'); }
+  items.querySelector(`[data-wid="${id}"]`).classList.remove('bad');
+  drag = null; place(); if (id === 'shift') renderShift(); saveL(); selectItem(id);
+};
+items.addEventListener('pointerup', dragEnd, { capture: true });
+items.addEventListener('pointercancel', dragEnd, { capture: true });
+function resizeSel(d) {
+  if (!sel) return;
+  const l = L[sel], old = l.s;
+  l.s = +clamp(l.s + d, .5, 1.8).toFixed(2);
+  if (overlaps(sel, l)) { l.s = old; C.toastMsg('Bu boyutta başka bir öğeye çarpıyor: önce taşıyın'); }
+  place(); if (sel === 'shift' || sel === 'wheel') renderShift(); saveL(); selectItem(sel);
+}
+const tapBtn = (id, fn) => { const b = $(id); b.addEventListener('pointerdown', (e) => e.stopPropagation()); b.addEventListener('pointerup', (e) => { e.stopPropagation(); fn(); }); };
+tapBtn('#we-minus', () => resizeSel(-.1));
+tapBtn('#we-plus', () => resizeSel(.1));
+tapBtn('#we-hide', () => { if (!sel) return; L[sel].on = false; saveL(); selectItem(null); layoutAll(); C.toastMsg('Gizlendi · Ayarlar → Tuşlar’dan geri açabilirsiniz'); });
+tapBtn('#we-reset', () => { L = copyL(DEF_L); saveL(); selectItem(null); layoutAll(); });
+tapBtn('#we-done', endEdit);
+function mirror() { for (const k of Object.keys(L)) L[k].x = +(1 - L[k].x).toFixed(3); saveL(); layoutAll(); }
 
 // ------------------------------------------------------------------ görünüm
-const ui = $('#wheelui');
 function applyLook() {
-  ui.style.setProperty('--wwh', W.szWheel / 100);
-  ui.style.setProperty('--wped', W.szPed / 100);
-  ui.style.setProperty('--wsh', W.szShift / 100);
-  ui.style.setProperty('--wbtn', W.szBtn / 100);
-  document.body.classList.toggle('wh-swap', !!W.swap);
   document.body.classList.toggle('wh-auto', autoMode());
   document.body.classList.toggle('wh-noclutch', !W.clutch);
   for (const k of Object.keys(ped)) ped[k].el.classList.toggle('digital', W[k + 'Mode'] === 'digital');
@@ -401,7 +504,7 @@ function applyLogo() {
   ui.style.setProperty('--wlogo', v);
   const pv = $('#wlogo-prev'); const d = C.store.get('wlogo', null); if (pv) pv.style.setProperty('--wlogo-c', d ? `url("${d}")` : 'none');
 }
-new MutationObserver(() => applyLogo()).observe(document.body, { attributes: true, attributeFilter: ['data-th', 'class'] });
+new MutationObserver(() => applyLogo()).observe(document.body, { attributes: true, attributeFilter: ['data-th'] });
 let hintT = null;
 function hint(t) { const h = $('#wh-hint'); h.textContent = t; h.style.opacity = 1; clearTimeout(hintT); hintT = setTimeout(() => { h.style.opacity = 0; }, 2600); }
 
@@ -413,15 +516,14 @@ function loop(t) {
   raf = 0;
   if (!active || C.mode !== 'wheel') return;
   const dt = Math.min(0.05, (t - (lastT || t)) / 1000); lastT = t;
-  // dokunmatik: bırakınca merkeze dön
-  if (W.steer === 'touch') {
-    if (touch.pid === null && touch.deg !== 0) {
-      const k = CENTER[W.center] || 0;
-      if (k) { touch.deg *= Math.exp(-k * dt); if (Math.abs(touch.deg) < 0.3) touch.deg = 0; }
-    }
-    S.steer = shape(clamp(touch.deg / (W.touchRange / 2), -1, 1));
+  if (touch.pid === null && touch.deg !== 0) {
+    const k = CENTER[W.center] || 0;
+    if (k) { touch.deg *= Math.exp(-k * dt); if (Math.abs(touch.deg) < 0.3) touch.deg = 0; }
   }
-  // basılı pedallar: rampa
+  S.steer = shape(clamp(touch.deg / (W.touchRange / 2), -1, 1));
+  const lock = Math.abs(S.steer) > .985;
+  if (lock && !touch.lastLock) hap(8);                 // tam dönüşte küçük tık (Android)
+  touch.lastLock = lock;
   for (const k of Object.keys(ped)) {
     const p = ped[k];
     if (W[k + 'Mode'] === 'digital') {
@@ -433,9 +535,7 @@ function loop(t) {
     e.fill.style.transform = `scaleY(${p.v.toFixed(3)})`;
     if (q !== e.last) { e.last = q; e.pct.textContent = q; }
   }
-  // direksiyon görseli
-  const deg = S.steer * W.disp / 2;
-  rot.style.transform = `rotate(${deg.toFixed(2)}deg)`;
+  rot.style.transform = `rotate(${(S.steer * W.disp / 2).toFixed(2)}deg)`;
   const w = Math.abs(S.steer) * 50;
   sbar.style.left = S.steer < 0 ? (50 - w) + '%' : '50%'; sbar.style.width = w + '%';
   sdeg.textContent = Math.round(S.steer * 100) + '%';
@@ -446,23 +546,29 @@ function startLoop() { if (!raf) { lastT = 0; raf = requestAnimationFrame(loop);
 // ------------------------------------------------------------------ yaşam döngüsü
 function enter() {
   active = true;
-  applyLook(); renderActs();
-  requestAnimationFrame(() => { renderShift(); updateGearUi(); });
-  hint('Direksiyonu parmağınızla çevirin');
+  applyLook();
+  requestAnimationFrame(() => { layoutAll(); updateGearUi(); });
+  setTimeout(layoutAll, 350);
+  hint(W.steer === 'slide' ? 'Parmağınızı direksiyon üstünde sağa-sola kaydırın' : 'Direksiyonu parmağınızla çevirin');
   startLoop();
 }
 function release() {
   for (const k of Object.keys(ped)) { const p = ped[k]; p.pid = null; p.v = 0; p.target = 0; p.el.classList.remove('on'); }
-  S.btns = 0; S.hb = 0; touch.pid = null;
+  // aç-kapa tuşları açık kalır, basılı tutulanlar bırakılır
+  let keep = 0;
+  ACTIONS.forEach((a, i) => { if (S.latch['a:' + a.id]) keep |= 1 << (2 + i); });
+  S.btns = keep; S.hb = S.latch['a:hbrake'] ? 1 : 0; touch.pid = null;
   $$('#wheelui .on').forEach((e) => e.classList.remove('on'));
 }
-addEventListener('resize', () => { if (active && C.mode === 'wheel') setTimeout(renderShift, 120); });
+addEventListener('resize', () => { if (active && C.mode === 'wheel') setTimeout(layoutAll, 150); });
+if ('ResizeObserver' in window) new ResizeObserver(() => { if (active && C.mode === 'wheel') layoutAll(); }).observe(items);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { release(); flush(); } else if (active) startLoop(); });
 
-$('#wh-menu').addEventListener('pointerup', (e) => { e.stopPropagation(); C.openSettings('wsteer'); });
-$('#wh-menu').addEventListener('pointerdown', (e) => e.stopPropagation());
-$('#wh-center').addEventListener('pointerdown', (e) => e.stopPropagation());
-$('#wh-center').addEventListener('pointerup', (e) => { e.stopPropagation(); calibrate(); });
+// iPhone: kol ekranı dokunmaları "click"e çevirmez → pointerup kullanılır
+tapBtn('#wh-menu', () => { if (!editing) C.openSettings('wsteer'); });
+$('#wh-center').addEventListener('pointerdown', (e) => { if (!editing) { e.stopPropagation(); } });
+$('#wh-center').addEventListener('pointerup', (e) => { if (!editing) { e.stopPropagation(); calibrate(); } });
+
 // Bağlantı durumu: koldaki göstergeyi aynala
 const stTxt = $('#status-txt'), menuBtn = $('#menu');
 function status() {
@@ -485,37 +591,78 @@ function onMode(m) {
 
 // ------------------------------------------------------------------ ayarlar sayfası
 const FMT = {
-  tiltLock: (v) => '±' + v + '°', touchRange: (v) => v + '°', dz: (v) => '%' + v, lin: (v) => '%' + v, smooth: (v) => '%' + v, disp: (v) => v + '°',
-  pedLo: (v) => '%' + v, pedHi: (v) => '%' + v, pedRamp: (v) => v + ' ms', szWheel: (v) => '%' + v, szPed: (v) => '%' + v, szShift: (v) => '%' + v, szBtn: (v) => '%' + v,
+  slideDist: (v) => '%' + v, touchRange: (v) => v + '°', dz: (v) => '%' + v, lin: (v) => '%' + v, disp: (v) => v + '°',
+  pedLo: (v) => '%' + v, pedHi: (v) => '%' + v, pedRamp: (v) => v + ' ms',
 };
+const ORDER = ['wheel', 'gas', 'brake', 'clutch', 'shift', 'padL', 'padR', 'dash', 'center', ...ACTIONS.map((a) => 'a:' + a.id)];
+function renderItems() {
+  const box = $('#witems'); if (!box) return;
+  box.innerHTML = ORDER.map((id) => {
+    const it = ITEMS[id], l = L[id];
+    const beh = it.act !== undefined ? `<div class="wseg wbeh" data-beh="${id}"><button data-v="hold" class="${(l.beh || 'hold') === 'hold' ? 'on' : ''}">Basılı</button><button data-v="toggle" class="${l.beh === 'toggle' ? 'on' : ''}">Aç-kapa</button></div>` : '';
+    return `<div class="wit ${l.on ? '' : 'dim'}" data-it="${id}"><span class="wic">${it.ic}</span>
+      <div><b>${it.name}</b><small>${it.act !== undefined ? 'PC düğmesi ' + (15 + it.act) : (it.sub || '')}</small></div>
+      <div class="wctl">${beh}<input type="range" min="50" max="180" step="5" value="${Math.round(l.s * 100)}" data-sz="${id}" ${l.on ? '' : 'disabled'}><span class="wsz">%${Math.round(l.s * 100)}</span><input type="checkbox" class="sw" data-on="${id}" ${l.on ? 'checked' : ''}></div></div>`;
+  }).join('');
+}
+function renderSlots() {
+  const box = $('#wslots'); if (!box) return;
+  const sl = C.store.get('wslots', [null, null, null]);
+  box.innerHTML = [0, 1, 2].map((i) => `<div class="wslot"><span>Düzen ${i + 1} <small>${sl[i] ? 'kayıtlı' : 'boş'}</small></span><div><button type="button" data-save="${i}">Kaydet</button><button type="button" class="go" data-load="${i}" ${sl[i] ? '' : 'disabled'}>Yükle</button></div></div>`).join('');
+}
+const witems = $('#witems');
+if (witems) {
+  witems.addEventListener('input', (e) => {
+    const id = e.target.dataset.sz; if (!id) return;
+    const old = L[id].s; L[id].s = +e.target.value / 100;
+    if (visible(id) && overlaps(id, L[id]) && !findFreeKeep(id)) { L[id].s = old; e.target.value = Math.round(old * 100); }
+    e.target.nextElementSibling.textContent = '%' + Math.round(L[id].s * 100);
+    saveL(); layoutAll();
+  });
+  witems.addEventListener('change', (e) => {
+    const id = e.target.dataset.on; if (!id) return;
+    L[id].on = e.target.checked;
+    if (L[id].on && visible(id) && overlaps(id, L[id]) && !findFree(id)) { L[id].on = false; C.toastMsg('Boş yer yok: önce bir öğeyi küçültün veya gizleyin'); }
+    saveL(); layoutAll(); renderItems();
+  });
+  witems.addEventListener('click', (e) => {
+    const b = e.target.closest('.wbeh button'); if (!b) return;
+    const id = b.closest('.wbeh').dataset.beh; L[id].beh = b.dataset.v;
+    if (b.dataset.v === 'hold' && S.latch[id]) { S.latch[id] = false; const i = ITEMS[id].act; S.btns &= ~(1 << (2 + i)); if (id === 'a:hbrake') S.hb = 0; const el = items.querySelector(`[data-wid="${id}"]`); if (el) el.classList.remove('latched'); }
+    saveL(); renderItems();
+  });
+}
+function findFreeKeep(id) { const o = { ...L[id] }; if (findFree(id)) return true; L[id] = o; return false; }
+const wsl = $('#wslots');
+if (wsl) wsl.addEventListener('click', (e) => {
+  const sl = C.store.get('wslots', [null, null, null]);
+  const s = e.target.dataset.save, l = e.target.dataset.load;
+  if (s !== undefined) { sl[+s] = { L: copyL(L), W: { ...W } }; C.store.set('wslots', sl); C.toastMsg(`Düzen ${+s + 1} kaydedildi`); renderSlots(); }
+  else if (l !== undefined && sl[+l]) { L = Object.assign(copyL(DEF_L), copyL(sl[+l].L)); Object.assign(W, sl[+l].W || {}); save(); saveL(); applyLook(); layoutAll(); refresh(); C.toastMsg(`Düzen ${+l + 1} yüklendi`); }
+});
+const bind = (id, fn) => { const b = $(id); if (b) b.addEventListener('click', fn); };
+bind('#w-edit', startEdit);
+bind('#w-mirror', () => { mirror(); C.toastMsg('Düzen aynalandı'); });
+bind('#w-reset', () => { L = copyL(DEF_L); saveL(); layoutAll(); renderItems(); C.toastMsg('Varsayılan düzen'); });
+
 function refresh() {
-  $$('.wseg').forEach((sg) => { const v = String(W[sg.dataset.w]); sg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); });
+  $$('.wseg[data-w]').forEach((sg) => { const v = String(W[sg.dataset.w]); sg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); });
   $$('input[data-w]').forEach((i) => { if (i.type === 'checkbox') i.checked = !!W[i.dataset.w]; else i.value = W[i.dataset.w]; });
   $$('[data-wv]').forEach((s) => { const k = s.dataset.wv; s.textContent = FMT[k] ? FMT[k](W[k]) : W[k]; });
-  const pick = $('#acts-pick');
-  if (pick) pick.innerHTML = ACTIONS.map((a) => `<button type="button" data-act="${a.id}" class="${W.acts.includes(a.id) ? 'on' : ''}">${a.ic}<span>${a.name}</span></button>`).join('');
-  applyLogo();
+  renderItems(); renderSlots(); applyLogo();
 }
 function changed(k) {
   save(); applyLook();
-  if (['gearbox', 'shift', 'gears'].includes(k)) { S.gear = 0; S.auto = autoMode() ? 0 : S.auto; renderShift(); updateGearUi(); flush(); }
-  if (k === 'acts') renderActs();
+  if (['gearbox', 'shift', 'gears', 'clutch'].includes(k)) { S.gear = 0; if (autoMode()) S.auto = 0; layoutAll(); updateGearUi(); flush(); }
   refresh();
 }
-$$('.wseg').forEach((sg) => sg.addEventListener('click', (e) => {
+$$('.wseg[data-w]').forEach((sg) => sg.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   const k = sg.dataset.w; W[k] = k === 'gears' ? +b.dataset.v : b.dataset.v; changed(k);
 }));
 $$('input[data-w]').forEach((i) => i.addEventListener(i.type === 'checkbox' ? 'change' : 'input', () => {
   const k = i.dataset.w; W[k] = i.type === 'checkbox' ? i.checked : +i.value; changed(k);
 }));
-const pick = $('#acts-pick');
-if (pick) pick.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-act]'); if (!b) return;
-  const id = b.dataset.act;
-  W.acts = W.acts.includes(id) ? W.acts.filter((x) => x !== id) : ACTIONS.map((a) => a.id).filter((x) => x === id || W.acts.includes(x));
-  changed('acts');
-});
 const lf = $('#wlogo-file');
 if (lf) lf.addEventListener('change', () => {
   const f = lf.files && lf.files[0]; if (!f) return;
@@ -531,6 +678,7 @@ if (lf) lf.addEventListener('change', () => {
   img.src = url; lf.value = '';
 });
 
-window.TPW = { packet, enter, release, refresh, status, onMode, askMotion, calibrate, get state() { return { ...S, gas: ped.gas.v, brake: ped.brake.v, clutch: ped.clutch.v }; }, W };
+buildActs();
+window.TPW = { packet, enter, release, refresh, status, onMode, askMotion() {}, calibrate, startEdit, get state() { return { ...S, gas: ped.gas.v, brake: ped.brake.v, clutch: ped.clutch.v }; }, get L() { return L; }, W };
 applyLook();
 })();
