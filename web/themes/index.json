@@ -302,11 +302,11 @@
  "tourismo": {
   "css": "tourismo.css",
   "files": [
-   "006d8c5dee.svg",
+   "35d70446c8.svg",
    "wheel-bb0ecbe57d.webp"
   ],
-  "bytes": 59881,
-  "v": "f7cfae37e0",
+  "bytes": 65596,
+  "v": "4334822f2d",
   "pack": [
    "mercedes"
   ]

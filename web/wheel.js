@@ -262,7 +262,7 @@ function updateGearUi() {
   $('#wh-gear').textContent = t;
   $('#wh-gmode').textContent = autoMode() ? 'OTOMATİK' : W.shift === 'h' ? `MANUEL · ${W.gears} İLERİ` : 'MANUEL · SIRALI';
   const sg = shiftEl.querySelector('.sq-gear'); if (sg) sg.textContent = t;
-  shiftEl.querySelectorAll('svg.gate text').forEach((x) => x.classList.toggle('on', x.dataset.g === String(autoMode() ? S.auto : S.gear)));
+  shiftEl.querySelectorAll('svg.gate [data-g]').forEach((x) => x.classList.toggle('on', x.dataset.g === String(autoMode() ? S.auto : S.gear)));
   const kn = shiftEl.querySelector('.sh-knob'); if (kn) kn.textContent = t;
 }
 function hLayout(n) {
@@ -299,6 +299,7 @@ function renderShift() {
   }
   renderH();
 }
+function gLabel(x, y, g) { return `<g class="gl" data-g="${g}"><circle cx="${x}" cy="${y}" r="9"/><text x="${x}" y="${y}">${gearTxt(g)}</text></g>`; }
 function svgGate(w, h, body) { return `<svg class="gate" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${body}</svg>`; }
 function renderH() {
   const w = shiftEl.clientWidth, h = shiftEl.clientHeight;
@@ -308,13 +309,13 @@ function renderH() {
   const xs = cols.map((_, i) => px + i * (w - 2 * px) / (n - 1));
   const yT = py, yB = h - py, yM = h / 2;
   H = { xs, yT, yB, yM, cols, kx: xs[0], ky: yM, pid: null, eng: null };
-  let body = `<path class="slot" d="M${xs[0]} ${yM}H${xs[n - 1]}"/><path class="slot2" d="M${xs[0]} ${yM}H${xs[n - 1]}"/>`;
+  let d = `M${xs[0]} ${yM}H${xs[n - 1]}`;
+  cols.forEach((c, i) => { const top = c[0] !== null ? yT : yM, bot = c[1] !== null ? yB : yM; d += `M${xs[i]} ${top}V${bot}`; });
+  let body = `<path class="slot0" d="${d}"/><path class="slot" d="${d}"/><path class="slot2" d="${d}"/>`;
   cols.forEach((c, i) => {
-    const top = c[0] !== null ? yT : yM, bot = c[1] !== null ? yB : yM;
-    body += `<path class="slot" d="M${xs[i]} ${top}V${bot}"/><path class="slot2" d="M${xs[i]} ${top}V${bot}"/>`;
-    const lx = xs[i] + (i === n - 1 ? -18 : 18);
-    if (c[0] !== null) body += `<text x="${lx}" y="${yT}" data-g="${c[0]}">${gearTxt(c[0])}</text>`;
-    if (c[1] !== null) body += `<text x="${lx}" y="${yB}" data-g="${c[1]}">${gearTxt(c[1])}</text>`;
+    const lx = xs[i] + (i === n - 1 ? -19 : 19);
+    if (c[0] !== null) body += gLabel(lx, yT + 2, c[0]);
+    if (c[1] !== null) body += gLabel(lx, yB - 2, c[1]);
   });
   shiftEl.innerHTML = svgGate(w, h, body) + '<i class="sh-knob snap"></i>';
   const at = findSlot(S.gear);
@@ -352,24 +353,53 @@ function renderAuto() {
   const w = shiftEl.clientWidth || 200, h = shiftEl.clientHeight || 80;
   const px = Math.min(34, w * .12), xs = [0, 1, 2, 3].map((i) => px + i * (w - 2 * px) / 3), y = h * .62;
   A = { y, xs, kx: xs[S.auto], pid: null };
-  let body = `<path class="slot" d="M${xs[0]} ${y}H${xs[3]}"/><path class="slot2" d="M${xs[0]} ${y}H${xs[3]}"/>`;
-  'PRND'.split('').forEach((Lt, i) => { body += `<text x="${xs[i]}" y="${h * .2}" data-g="${i}">${Lt}</text><circle cx="${xs[i]}" cy="${y}" r="3" fill="rgba(255,255,255,.35)"/>`; });
+  const d = `M${xs[0]} ${y}H${xs[3]}`;
+  let body = `<path class="slot0" d="${d}"/><path class="slot" d="${d}"/><path class="slot2" d="${d}"/>`;
+  'PRND'.split('').forEach((Lt, i) => { body += `<g class="gl" data-g="${i}"><circle cx="${xs[i]}" cy="${h * .2}" r="9"/><text x="${xs[i]}" y="${h * .2}">${Lt}</text></g><circle cx="${xs[i]}" cy="${y}" r="2.2" fill="rgba(255,255,255,.3)"/>`; });
   shiftEl.innerHTML = svgGate(w, h, body) + '<i class="sh-knob snap"></i>';
   placeAuto(); updateGearUi();
 }
 function placeAuto() { const k = shiftEl.querySelector('.sh-knob'); if (k && A) k.style.transform = `translate(${A.kx}px,${A.y}px)`; }
 function shiftLocal(e) { const r = shiftEl.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+// Topuz parmağı göreceli izler (dokunulan yere ATLAMAZ) ve yalnızca kanal içinde kayar:
+// boş sırada yatay gezer, dikey hareket olunca en yakın sütuna mıknatıs gibi çekilip vitese girer.
+function walkH(dx, dy) {
+  const { xs, yT, yB, yM, cols } = H;
+  const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 2));
+  const sx = dx / steps, sy = dy / steps;
+  for (let k = 0; k < steps; k++) {
+    const onRail = Math.abs(H.ky - yM) < .5;
+    let ci = 0; xs.forEach((x, i) => { if (Math.abs(x - H.kx) < Math.abs(xs[ci] - H.kx)) ci = i; });
+    const col = cols[ci], top = col[0] !== null ? yT : yM, bot = col[1] !== null ? yB : yM;
+    if (onRail) {
+      const dist = xs[ci] - H.kx;
+      const vertical = Math.abs(sy) > Math.abs(sx) * .7 && ((sy < 0 && col[0] !== null) || (sy > 0 && col[1] !== null));
+      if (vertical && Math.abs(dist) < 34) {
+        if (Math.abs(dist) > .6) H.kx += Math.sign(dist) * Math.min(Math.abs(dist), Math.abs(sy) * 1.4 + .6);
+        else { H.kx = xs[ci]; H.ky = clamp(H.ky + sy, top, bot); }
+      } else {
+        H.kx = clamp(H.kx + sx, xs[0], xs[xs.length - 1]); H.ky = yM;
+      }
+    } else {
+      H.kx = xs[ci];
+      const ny = clamp(H.ky + sy, top, bot);
+      H.ky = (H.ky - yM) * (ny - yM) < 0 ? yM : ny;   // boş sırayı geçince orada durur
+    }
+  }
+}
 function moveShift(e) {
   const [lx, ly] = shiftLocal(e);
+  const st = H || A;
+  const dx = lx - (st.lx ?? lx), dy = ly - (st.ly ?? ly);
+  st.lx = lx; st.ly = ly;
   if (H) {
-    const p = projectH(lx, ly);
-    H.kx = p.x; H.ky = p.y;
-    const g = hGearAt(p.x, p.y);
+    walkH(dx, dy);
+    const g = Math.abs(H.ky - H.yM) < .5 ? 0 : hGearAt(H.kx, H.ky);
     H.eng = g || null;
     placeKnob();
     if (g !== S.gear) setGear(g);
   } else if (A) {
-    A.kx = clamp(lx, A.xs[0], A.xs[3]);
+    A.kx = clamp(A.kx + dx, A.xs[0], A.xs[3]);
     let bi = 0; A.xs.forEach((x, i) => { if (Math.abs(x - A.kx) < Math.abs(A.xs[bi] - A.kx)) bi = i; });
     placeAuto();
     if (bi !== S.auto) setGear(bi);
@@ -380,8 +410,8 @@ shiftEl.addEventListener('pointerdown', (e) => {
   e.preventDefault(); e.stopPropagation();
   const k = shiftEl.querySelector('.sh-knob'); if (k) { k.classList.remove('snap'); k.classList.add('drag'); }
   st.pid = e.pointerId;
+  const [lx, ly] = shiftLocal(e); st.lx = lx; st.ly = ly;   // başlangıç: topuz yerinde kalır
   try { shiftEl.setPointerCapture(e.pointerId); } catch {}
-  moveShift(e);
 }, { passive: false });
 shiftEl.addEventListener('pointermove', (e) => {
   const st = H || A; if (!st || e.pointerId !== st.pid) return;
