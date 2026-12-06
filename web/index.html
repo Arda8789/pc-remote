@@ -13,8 +13,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg?v=6" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png?v=6">
-<link rel="stylesheet" href="style.css?v=79">
-<link rel="stylesheet" href="themes.css?v=79">
+<link rel="stylesheet" href="style.css?v=80">
+<link rel="stylesheet" href="themes.css?v=80">
 <script src="env.js"></script>
 </head>
 <body data-th="tactpad">
@@ -38,6 +38,7 @@
     <div class="hm-brand"><span class="hm-logo"><svg viewBox="0 0 64 64"><use href="#i-pad"/></svg></span><div><b>TACTPAD</b><small>PC Remote</small></div></div>
     <button type="button" class="hm-conn" id="hm-conn"><i></i><span id="hm-conn-t">Bağlanıyor…</span></button>
   </header>
+  <button type="button" class="hm-game" id="hm-game" hidden><i class="hg-dot"></i><span><b>Oyun</b><small></small></span><em>Başlat ›</em></button>
   <main class="hm-grid">
     <button type="button" class="hm-hero hm-pad" id="m-pad">
       <span class="hm-ring" aria-hidden="true"></span><span class="hm-shine" aria-hidden="true"></span>
@@ -147,7 +148,7 @@
     <div id="wheelui" aria-label="Direksiyon seti">
       <button type="button" class="wh-ib wh-menu" id="wh-menu" aria-label="Ayarlar"><i class="wh-dot"></i><span id="wh-st">—</span><svg viewBox="0 0 24 24"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 000-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 00-1.7-1L15 3h-4l-.4 2.8a7.3 7.3 0 00-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 000 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 001.7 1L11 21h4l.4-2.8a7.3 7.3 0 001.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7z"/></svg></button>
       <div class="wh-items" id="wh-items">
-        <div class="wi wh-dash" data-wid="dash"><div class="wh-gear"><b id="wh-gear">N</b><small id="wh-gmode">MANUEL</small></div><div class="wh-meter"><i id="wh-sbar"></i><span id="wh-sdeg">0%</span></div></div>
+        <div class="wi wh-dash" data-wid="dash"><div class="wh-gear"><b id="wh-gear">N</b><small id="wh-gmode">MANUEL</small></div><div class="wh-meter"><i id="wh-sbar"></i><span id="wh-sdeg">0%</span></div><div class="wh-speed" id="wh-speed" hidden><b>0</b><small>km/h</small><i class="wh-rpmbar"><i id="wh-rpm"></i></i></div></div>
         <button type="button" class="wi wh-ib wh-center" data-wid="center" id="wh-center" aria-label="Direksiyonu ortala"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Ortala</span></button>
         <div class="wi wh-wheelbox" data-wid="wheel" id="wh-wheelbox">
           <div class="wh-wheel" id="wh-wheel">
@@ -347,6 +348,7 @@
         <header><h2>Direksiyon</h2><p>Ekrandaki direksiyonu parmağınızla çevirin; hassasiyeti buradan ayarlayın</p></header>
         <div class="group">
           <div class="crow"><div class="rl"><b>Çevirme şekli</b><small>Döndür önerilir: direksiyon parmağınızı 1:1 takip eder</small></div><div class="wseg wcards" data-w="steer"><button data-v="touch"><svg viewBox='0 0 64 40' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='32' cy='20' r='14'/><circle cx='32' cy='20' r='4'/><path d='M18 20h10M36 20h10M32 24v10'/><path d='M14 9a20 20 0 0 1 12-6' stroke='var(--acc)' stroke-width='2.6'/><path d='M25 0l2 3-3 2' stroke='var(--acc)' stroke-width='2.6'/></svg><b>Döndür</b><small>Gerçek direksiyon gibi kenarından çevirin</small></button><button data-v="slide"><svg viewBox='0 0 64 40' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='32' cy='20' r='14'/><circle cx='32' cy='20' r='4'/><path d='M18 20h10M36 20h10M32 24v10'/><path d='M14 38h36M18 35l-4 3 4 3M46 35l4 3-4 3' stroke='var(--acc)' stroke-width='2.6'/></svg><b>Kaydır</b><small>Parmağı direksiyon üstünde sağa-sola kaydırın</small></button></div></div>
+          <div class="row"><div class="rl"><b>Hız duyarlı direksiyon <span class="val" data-wv="speedSens"></span></b><small>Oyundan gelen hıza göre: hızlandıkça direksiyon sakinleşir, park ederken çevik kalır (canlı veri gerekir)</small></div><input type="range" data-w="speedSens" min="0" max="60" step="5"></div>
           <div class="row"><div class="rl"><b>Kaydırma mesafesi <span class="val" data-wv="slideDist"></span></b><small>Tam dönüş için parmağın direksiyon genişliğinin ne kadarı kadar kayacağı. Düşük = daha hassas</small></div><input type="range" data-w="slideDist" min="20" max="90" step="5"></div>
           <div class="row"><div class="rl"><b>Dokunmatik dönüş aralığı <span class="val" data-wv="touchRange"></span></b><small>Parmakla toplam kaç derece çevirince direksiyon bir uçtan diğerine gider</small></div><input type="range" data-w="touchRange" min="180" max="900" step="30"></div>
           <div class="row"><div class="rl"><b>Merkeze dönüş</b><small>Dokunmatikte parmağınızı kaldırınca direksiyon ortalanır</small></div><div class="wseg" data-w="center"><button data-v="off">Kapalı</button><button data-v="slow">Yavaş</button><button data-v="normal">Normal</button><button data-v="fast">Hızlı</button></div></div>
@@ -383,6 +385,8 @@
         <header><h2>Vites</h2><p>Şanzıman türü, vites kolu ve oyuna nasıl iletileceği</p></header>
         <div class="group">
           <div class="crow"><div class="rl"><b>Oyun</b><small>Seçince önerilen ayarlar yapılır ve oyunda neyi bağlamanız gerektiği aşağıda yazar</small></div><div class="wseg wcards" data-w="game"><button data-v="ets2"><svg viewBox='0 0 64 40' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='6' y='10' width='34' height='18' rx='2'/><path d='M40 16h10l6 6v6H40z'/><circle cx='16' cy='31' r='4'/><circle cx='48' cy='31' r='4'/></svg><b>ETS2 / ATS</b><small>Kamyon simülatörleri için hazır ayar</small></button><button data-v="ac"><svg viewBox='0 0 64 40' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 28l8-10h22l10 6h10v6H6z'/><circle cx='18' cy='30' r='4'/><circle cx='46' cy='30' r='4'/><path d='M16 18l4-6h12' stroke='var(--acc)'/></svg><b>Assetto Corsa</b><small>Yarış simülatörleri için hazır ayar</small></button><button data-v="other"><svg viewBox='0 0 64 40' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='20' cy='20' r='3'/><circle cx='32' cy='20' r='3'/><circle cx='44' cy='20' r='3'/></svg><b>Diğer</b><small>Kendi ayarlarım</small></button></div></div>
+          <div class="wlive" id="wgame-live">Oyun algılanmadı</div>
+          <div class="row"><div class="rl"><b>Oyunu otomatik algıla</b><small>Bilgisayarda açılan oyunu tanır, önerilen ayarları kendisi yapar ve oyundan canlı veri alır (vites, hız, sinyaller, farlar, el freni)</small></div><input type="checkbox" class="sw" data-w="autoGame"></div>
           <div class="wtip" id="wgame-tip"></div>
         </div>
         <div class="group">
@@ -463,8 +467,8 @@
 </svg>
 
 <script src="qrcode.js"></script>
-<script src="themes.js?v=79"></script>
-<script src="app.js?v=79"></script>
-<script src="wheel.js?v=79"></script>
+<script src="themes.js?v=80"></script>
+<script src="app.js?v=80"></script>
+<script src="wheel.js?v=80"></script>
 </body>
 </html>

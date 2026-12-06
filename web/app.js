@@ -6,7 +6,7 @@
  */
 'use strict';
 (() => {
-const VERSION = '7.4.1';
+const VERSION = '8.0.0';
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
 const qs = new URLSearchParams(location.search);
@@ -876,6 +876,8 @@ function onCtl(msg) {
   let m; try { m = JSON.parse(msg); } catch { return; }
   if (m.t === 'pack') return PK.recv(m);
   if (m.t === 'modeok') { if (window.TPW) window.TPW.onMode(m); return; }
+  if (m.t === 'tel') { if (window.TPW && MODE === 'wheel') window.TPW.onTel(m); return; }
+  if (m.t === 'game') { onGameDetected(m); if (window.TPW) window.TPW.onGame(m); return; }
   if (m.t === 'packdone') return PK.done(m.v, m.items);
   if ((m.t === 'welcome' || m.t === 'packinfo') && m.items) PK.sync(m.items);
   if (m.t === 'welcome' && m.v && m.v !== VERSION && verNum(m.v) < verNum(VERSION)) setTimeout(() => toastMsg('Bilgisayardaki TactPad eski (v' + m.v + '). PC\'de guncelle.bat çalıştırın.', 6000), 1500);
@@ -1056,6 +1058,19 @@ function toHome() {
   homeStatus();
   if (!link && (LAN || code)) connect();
 }
+// Oyun algılandı: ana menüde tek dokunuşla doğru moda geç
+let detected = null;
+function onGameDetected(m) {
+  detected = m.id ? m : null;
+  const bn = $('#hm-game');
+  if (!bn) return;
+  bn.hidden = !detected;
+  if (!detected) return;
+  bn.querySelector('b').textContent = detected.name;
+  bn.querySelector('small').textContent = detected.mode === 'wheel' ? 'Direksiyon seti hazır · dokun ve sür' : 'Gamepad hazır · dokun ve oyna';
+  bn.dataset.mode = detected.mode;
+  if (!$('#home').hidden) toastMsg(detected.name + ' algılandı', 1800);
+}
 function homeStatus() {
   const b = $('#hm-conn'); if (!b) return;
   const ready = link && link.ready;
@@ -1069,6 +1084,7 @@ $('#m-wheel').addEventListener('click', () => {
 });
 for (const c of document.querySelectorAll('.hm-card.soon')) c.addEventListener('click', () => { c.classList.remove('nudge'); void c.offsetWidth; c.classList.add('nudge'); });
 $('#hm-code').addEventListener('click', () => toSetup());
+$('#hm-game').addEventListener('click', () => { if (!detected) return; if (detected.mode === 'wheel') $('#m-wheel').click(); else $('#m-pad').click(); });
 $('#hm-conn').addEventListener('click', () => { if (!(link && link.ready)) connect(); homeStatus(); });
 $('#code-form').addEventListener('submit', (e) => {
   e.preventDefault();

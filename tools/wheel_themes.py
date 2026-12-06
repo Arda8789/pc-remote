@@ -189,11 +189,14 @@ def WT(name, wheel, logo_key, logo_mode, vars, extra, logo_size='70%'):
         RASTER[name] = (fn, data)
         v["--wh-art"] = f'url("@T/{fn}")'
         logo_size = LOGO_SIZE.get(name, logo_size)
-        h = (_META.get(wheel) or {}).get("hole")
-        if h:                                   # logo tam yuvaya oturur
-            v["--wl-x"] = f"{h['x'] * 100:.2f}%"
-            v["--wl-y"] = f"{h['y'] * 100:.2f}%"
-            v["--wl-d"] = f"{h['r'] * 200 * LOGO_SCALE.get(name, 1):.2f}%"
+        an = (_META.get(wheel) or {}).get("anchor")
+        if an:                                  # dönme merkezi = logo merkezi (görsel logo yuvasına göre ortalanmış)
+            v["--wr-x"] = f"{an['ox'] * 100:.2f}%"
+            v["--wr-y"] = f"{an['oy'] * 100:.2f}%"
+            v["--wr-k"] = f"{an['k']:.4f}"
+            v["--wl-x"] = "0%"
+            v["--wl-y"] = "0%"
+            v["--wl-d"] = f"{an['r'] * 200 * LOGO_SCALE.get(name, 1):.2f}%"
     else:
         v["--wh-art"] = U(_WH[wheel]())
     v["--wl-size"] = logo_size

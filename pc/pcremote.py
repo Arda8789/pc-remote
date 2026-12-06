@@ -37,7 +37,7 @@ try:
 except Exception as e:  # pragma: no cover
     RTC_ERR = f"{type(e).__name__}: {e}"
 
-VERSION = "7.4.1"
+VERSION = "8.0.0"
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT.parent / "web"
 CFG_PATH = ROOT / "config.json"
@@ -248,7 +248,7 @@ VJ_GEAR = {1: 3, 2: 4, 3: 5, 4: 6, 5: 7, 6: 8, 7: 9, -1: 10}
 VJ_AUTO = {0: 11, 1: 12, 2: 13, 3: 14}           # P R N D
 VJ_ACTION_BASE = 15                             # telefondaki eylem tuşları: bit2 → 15, bit3 → 16 ...
 ACTION_NAMES = ["El freni", "Korna", "Farlar", "Sol sinyal", "Sağ sinyal", "Dörtlü", "Motor", "Kamera",
-                "Silecek", "Hız sabitleyici", "Duraklat / Menü", "Ekstra 1", "Ekstra 2"]
+                "Silecek", "Hız sabitleyici", "Duraklat / Menü", "Ekstra 1", "Ekstra 2", "Uzun far"]
 ACTION_NAMES[6] = "Kontak"
 HID_X, HID_Y, HID_Z, HID_RX, HID_RY = 0x30, 0x31, 0x32, 0x33, 0x34
 VJOY_URL = "https://github.com/BrunnerInnovation/vJoy/releases/download/v2.2.2.0/vJoySetup_v2.2.2.0_Win10_Win11.exe"
@@ -711,6 +711,8 @@ class Hub:
         link.session = s
         log.info("Bağlandı: %s (oyuncu %d, %s)", name, s.slot, link.kind)
         s.send_json({"t": "welcome", "slot": s.slot, "pad": self.cfg["pad_type"], "pad_ok": bool(s.pad and s.pad.ok) or bool(s.wheel), "v": VERSION, "pack": PACK.version, "items": getattr(PACK, "hashes", {})})
+        if TELE:
+            TELE.hello(s)
         return s
 
     def detach(self, link) -> None:
@@ -1281,10 +1283,17 @@ class Signaling:
 
 # --------------------------------------------------------------------------- HTTP sunucusu
 
+sys.path.insert(0, str(ROOT))
+from telemetry import Telemetry  # noqa: E402
+TELE = None
+
+
 class App:
     def __init__(self):
         self.cfg = load_cfg()
         self.hub = Hub(self.cfg)
+        global TELE
+        TELE = Telemetry(self.hub, ROOT / "plugins" / "scs-telemetry.dll")
         self.sig = Signaling(self.hub)
         self.stop = asyncio.Event()
         self.ip = lan_ip()
@@ -1306,6 +1315,7 @@ class App:
         return {"t": "state", "v": VERSION, "ip": self.ip, "port": PORT, "code": self.cfg["code"], "pad_type": self.cfg["pad_type"],
                 "web_url": self.cfg["web_url"], "pair_url": self.web_url(), "lan_url": self.lan_url(),
                 "sig": self.sig.status, "pack": PACK.status, "mouse_ev": getattr(MOUSE, "count", 0), "vg_ok": vg is not None, "vg_err": VG_ERR, "rtc_err": RTC_ERR,
+                "tele": TELE.info() if TELE else None,
                 "vjoy": self.vjoy_state(), "wheel_backend": self.cfg.get("wheel_backend", "auto"),
                 "sessions": sorted((s.info() for s in self.hub.sessions.values()), key=lambda x: x["slot"])}
 
@@ -1457,7 +1467,7 @@ class App:
         await runner.setup()
         await web.TCPSite(runner, "0.0.0.0", PORT).start()
 
-        tasks = [asyncio.ensure_future(self.sig.run()), asyncio.ensure_future(self.hub.janitor()), asyncio.ensure_future(PACK.ensure())]
+        tasks = [asyncio.ensure_future(self.sig.run()), asyncio.ensure_future(self.hub.janitor()), asyncio.ensure_future(PACK.ensure()), asyncio.ensure_future(TELE.run())]
         panel = f"http://127.0.0.1:{PORT}/panel"
         banner(self, panel)
         if open_panel:

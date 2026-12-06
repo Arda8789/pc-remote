@@ -172,10 +172,18 @@ def main():
         sq = sq.resize((SIZE, SIZE), Image.LANCZOS)
         sq = tame(sq)
         hx, hy, hr = hub_hole(sq, HOLE_MAX.get(f.stem, .17))
+        # DÖNME MERKEZİ = LOGO MERKEZİ: görseli logo yuvası tam ortada kalacak şekilde genişlet (şeffaf pay).
+        # CSS, genişleyen kutuyu aynı oranda büyütüp kaydırır → direksiyon ekranda yerinden oynamaz, yalnızca pivot değişir.
+        k = 1 + 2 * max(abs(hx), abs(hy))
+        big = round(SIZE * k)
+        canvas = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+        canvas.paste(sq, (round(big / 2 - SIZE / 2 - hx * SIZE), round(big / 2 - SIZE / 2 - hy * SIZE)))
+        sq = canvas.resize((SIZE, SIZE), Image.LANCZOS) if big != SIZE else canvas
         out = OUT / (f.stem + ".webp")
         sq.save(out, "WEBP", quality=88, method=6)
         meta[f.stem] = {"cx": round(cx, 1), "cy": round(cy, 1), "R": round(R, 1), "bytes": out.stat().st_size,
-                        "hole": {"x": round(hx, 4), "y": round(hy, 4), "r": round(hr, 4)}}
+                        "hole": {"x": round(hx, 4), "y": round(hy, 4), "r": round(hr, 4)},
+                        "anchor": {"ox": round(hx, 4), "oy": round(hy, 4), "k": round(k, 4), "r": round(hr / k, 4)}}
         print(f"{f.stem:9s} merkez=({cx:.1f},{cy:.1f}) yarıçap={R:.1f}  logo yuvası=({hx:+.3f},{hy:+.3f}) r={hr:.3f}  → {out.stat().st_size // 1024} KB")
     (OUT / "meta.json").write_text(json.dumps(meta, indent=1))
 
