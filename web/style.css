@@ -938,3 +938,4 @@ body.mode-wheel.isl-r #wheelui{right:max(10px,calc(env(safe-area-inset-right) - 
 .wh-dash .cl-mode b{font-size:calc(var(--wu)*2.5*var(--s));letter-spacing:.08em}
 .wh-dash .cl-mode small{font-size:calc(var(--wu)*1.8*var(--s));letter-spacing:.06em}
 .wh-items .wh-dash{gap:calc(var(--wu)*2*var(--s));padding:0 calc(var(--wu)*3*var(--s))}
+#s-diag{font:500 11px/1.45 ui-monospace,Menlo,monospace;word-break:break-word;user-select:text;-webkit-user-select:text}

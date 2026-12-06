@@ -6,7 +6,7 @@
  */
 'use strict';
 (() => {
-const VERSION = '8.2.1';
+const VERSION = '8.2.2';
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
 const qs = new URLSearchParams(location.search);
@@ -1110,9 +1110,34 @@ async function cssDiag() {
     const rng = []; for (const n of miss) { const l = rng[rng.length - 1]; if (l && n - l[1] <= 6) l[1] = n; else rng.push([n, n]); }
     const ios = (navigator.userAgent.match(/OS (\d+)_(\d+)/) || []).slice(1).join('.');
     DIAG = (miss.length ? `${miss.length} kural uygulanmadı · satır ${rng.map((r) => r[0] === r[1] ? r[0] : r[0] + '–' + r[1]).join(', ')}` : 'Tüm stil kuralları yüklü ✓') + (DIAG_HEAL ? ' · ' + DIAG_HEAL : '') + ` · ${sh.cssRules.length} kural · iOS ${ios || '?'} · v${VERSION}`;
+    DIAG += ' || ' + cssWho();
   } catch (e) { DIAG = 'tanı hatası: ' + (e && e.message); }
   const el = document.getElementById('s-diag'); if (el) el.textContent = DIAG;
   sendDiag();
+}
+// Bir öğenin bir özelliğini hangi stil kuralının verdiğini bulur (son eşleşen kural + kaynağı)
+function cssWho() {
+  const out = [];
+  const sheets = [...document.styleSheets];
+  out.push('sayfalar: ' + sheets.map((x) => (x.href ? x.href.split('/').pop().split('?')[0] : (x.ownerNode && x.ownerNode.id) || 'style') + ':' + (() => { try { return x.cssRules.length; } catch { return '?'; } })()).join(' '));
+  const probe = (el, prop, tag) => {
+    if (!el) { out.push(tag + ': öğe yok'); return; }
+    const hits = [];
+    for (const sh of sheets) {
+      let rules; try { rules = sh.cssRules; } catch { continue; }
+      const src = sh.href ? sh.href.split('/').pop().split('?')[0] : (sh.ownerNode && sh.ownerNode.id) || 'style';
+      const walk = (rs) => { for (const r of rs) { if (r.cssRules && !r.selectorText) { walk(r.cssRules); continue; } if (!r.selectorText || !r.style) continue; const v = r.style.getPropertyValue(prop); if (!v) continue; try { if (el.matches(r.selectorText)) hits.push(src + ' «' + r.selectorText.slice(0, 50) + '»=' + v.slice(0, 30)); } catch {} } };
+      walk(rules);
+    }
+    out.push(`${tag} ${prop}=${getComputedStyle(el).getPropertyValue(prop).slice(0, 40)} ← ${hits.slice(-2).join(' | ') || 'kural yok'}`);
+  };
+  const b = document.querySelector('.wh-act[data-a=indL]');
+  probe(b && b.querySelector('.act-l'), 'transform', 'etiket');
+  probe(b && b.querySelector('.act-l'), 'top', 'etiket');
+  probe(b, 'background-image', 'tuş');
+  probe(b && b.querySelector('.sw-led'), 'width', 'ışık');
+  probe(document.querySelector('.wh-wheelbox .wh-logo'), 'width', 'logo');
+  return out.join(' || ');
 }
 function sendDiag() { if (DIAG && link && link.ready) link.sendText(JSON.stringify({ t: 'diag', v: DIAG, ua: navigator.userAgent.slice(0, 160) })); }
 setTimeout(cssDiag, 2500);
