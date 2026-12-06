@@ -13,8 +13,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg?v=6" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png?v=6">
-<link rel="stylesheet" href="style.css?v=78">
-<link rel="stylesheet" href="themes.css?v=78">
+<link rel="stylesheet" href="style.css?v=79">
+<link rel="stylesheet" href="themes.css?v=79">
 <script src="env.js"></script>
 </head>
 <body data-th="tactpad">
@@ -418,6 +418,11 @@
       <div class="pane" data-pane="perf">
         <header><h2>Performans</h2><p>Gecikmeyi en aza indirin</p></header>
         <div class="group">
+          <div class="row"><div class="rl"><b>Ses efektleri · sinyal</b><small>Sinyal ve dörtlü açıkken gerçek araçtaki gibi "tik-tak" röle sesi</small></div><input id="o-sfx" type="checkbox" class="sw"></div>
+          <div class="row"><div class="rl"><b>Ses seviyesi <span id="o-sfxvol-v" class="val"></span></b><small>iPhone'da sessiz moddayken de çalar</small></div><input id="o-sfxvol" type="range" min="10" max="100" step="5"></div>
+          <div class="row"><div class="rl"><b>Sesi dene</b><small>İki tik-tak çalar</small></div><button type="button" class="btn-ghost sm" id="o-sfxtest">Dinle</button></div>
+        </div>
+        <div class="group">
           <div class="row"><div class="rl"><b>Gönderim hızı</b><small>Yüksek hız Wi-Fi radyosunu uyanık tutar, gecikme düşer. Pil kullanımı biraz artar.</small></div>
             <div class="seg" data-opt="hz"><button data-v="60">60 Hz</button><button data-v="125">125 Hz</button><button data-v="250">250 Hz</button></div></div>
         </div>
@@ -458,8 +463,8 @@
 </svg>
 
 <script src="qrcode.js"></script>
-<script src="themes.js?v=78"></script>
-<script src="app.js?v=78"></script>
-<script src="wheel.js?v=78"></script>
+<script src="themes.js?v=79"></script>
+<script src="app.js?v=79"></script>
+<script src="wheel.js?v=79"></script>
 </body>
 </html>

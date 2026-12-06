@@ -236,6 +236,7 @@ function buildActs() {
         // sinyaller birbirini kapatır (oyunda da öyle)
         const other = id === 'a:indL' ? 'a:indR' : id === 'a:indR' ? 'a:indL' : null;
         if (other && S.vis[id] && S.vis[other]) { S.vis[other] = false; const o = items.querySelector(`[data-wid="${other}"]`); if (o) o.classList.remove('latched'); }
+        if (/^a:(indL|indR|hazard)$/.test(id)) Blink.update();
         set(true); b.classList.add('on'); flush();
         setTimeout(() => { set(false); b.classList.remove('on'); flush(); }, 140);
       } else { set(true); b.classList.add('on'); }
@@ -299,13 +300,13 @@ function renderShift() {
   }
   renderH();
 }
-function gLabel(x, y, g) { return `<g class="gl" data-g="${g}"><circle cx="${x}" cy="${y}" r="9"/><text x="${x}" y="${y}">${gearTxt(g)}</text></g>`; }
+function gLabel(x, y, g) { return `<g class="gl" data-g="${g}"><circle cx="${x}" cy="${y}" r="8.5"/><text x="${x}" y="${y}">${gearTxt(g)}</text></g>`; }
 function svgGate(w, h, body) { return `<svg class="gate" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${body}</svg>`; }
 function renderH() {
   const w = shiftEl.clientWidth, h = shiftEl.clientHeight;
   if (!w || !h) return;
   const cols = hLayout(+W.gears), n = cols.length;
-  const px = Math.min(30, w * .14), py = Math.min(30, h * .17);
+  const px = Math.min(30, w * .14), py = Math.max(24, Math.min(34, h * .25));   // uçlarda numara için yer
   const xs = cols.map((_, i) => px + i * (w - 2 * px) / (n - 1));
   const yT = py, yB = h - py, yM = h / 2;
   H = { xs, yT, yB, yM, cols, kx: xs[0], ky: yM, pid: null, eng: null };
@@ -313,9 +314,8 @@ function renderH() {
   cols.forEach((c, i) => { const top = c[0] !== null ? yT : yM, bot = c[1] !== null ? yB : yM; d += `M${xs[i]} ${top}V${bot}`; });
   let body = `<path class="slot0" d="${d}"/><path class="slot" d="${d}"/><path class="slot2" d="${d}"/>`;
   cols.forEach((c, i) => {
-    const lx = xs[i] + (i === n - 1 ? -19 : 19);
-    if (c[0] !== null) body += gLabel(lx, yT + 2, c[0]);
-    if (c[1] !== null) body += gLabel(lx, yB - 2, c[1]);
+    if (c[0] !== null) body += gLabel(xs[i], yT - 14, c[0]);   // kanalın üst ucunun hemen üstünde
+    if (c[1] !== null) body += gLabel(xs[i], yB + 14, c[1]);   // alt ucunun hemen altında
   });
   shiftEl.innerHTML = svgGate(w, h, body) + '<i class="sh-knob snap"></i>';
   const at = findSlot(S.gear);
@@ -627,7 +627,77 @@ function release() {
 }
 addEventListener('resize', () => { if (active && C.mode === 'wheel') setTimeout(layoutAll, 150); });
 if ('ResizeObserver' in window) new ResizeObserver(() => { if (active && C.mode === 'wheel') layoutAll(); }).observe(items);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { release(); flush(); } else if (active) startLoop(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { release(); flush(); Blink.stop(); } else if (active) { startLoop(); Blink.update(); } });
+
+// ------------------------------------------------------------------ sinyal: senkron yanıp sönme + röle sesi (tik-tak)
+// Ses Web Audio ile sentezlenir (dosya yok): gerçek sinyal rölesi gibi iki farklı tıklama: "tik" (açılış) ve "tak" (kapanış).
+const SFX = {
+  ctx: null,
+  ensure() {
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';   // iPhone: sessiz moddayken de çalsın
+      if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+    } catch {}
+    return this.ctx;
+  },
+  click(kind) {
+    if (!C.store.get('sfx', true)) return;
+    const c = this.ensure(); if (!c) return;
+    const t = c.currentTime + 0.005, vol = C.store.get('sfxVol', 70) / 100;
+    const out = c.createGain(); out.gain.value = vol * (kind === 'tick' ? .9 : .7); out.connect(c.destination);
+    // 1) metalik tık: kısa gürültü patlaması, bant geçiren filtre
+    const len = Math.floor(c.sampleRate * .03), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 6);
+    const n = c.createBufferSource(); n.buffer = buf;
+    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = kind === 'tick' ? 3200 : 2100; bp.Q.value = 2.2;
+    const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 700;
+    const ng = c.createGain(); ng.gain.setValueAtTime(1, t); ng.gain.exponentialRampToValueAtTime(.001, t + .028);
+    n.connect(bp); bp.connect(hp); hp.connect(ng); ng.connect(out); n.start(t); n.stop(t + .04);
+    // 2) rölenin gövdesi: kısa, alçak "tok"
+    const o = c.createOscillator(); o.type = 'triangle';
+    o.frequency.setValueAtTime(kind === 'tick' ? 1650 : 1180, t); o.frequency.exponentialRampToValueAtTime(kind === 'tick' ? 900 : 640, t + .02);
+    const og = c.createGain(); og.gain.setValueAtTime(.0001, t); og.gain.exponentialRampToValueAtTime(.35, t + .002); og.gain.exponentialRampToValueAtTime(.0001, t + .035);
+    o.connect(og); og.connect(out); o.start(t); o.stop(t + .05);
+    const lo = c.createOscillator(); lo.type = 'sine'; lo.frequency.value = kind === 'tick' ? 190 : 150;
+    const lg = c.createGain(); lg.gain.setValueAtTime(.0001, t); lg.gain.exponentialRampToValueAtTime(.45, t + .003); lg.gain.exponentialRampToValueAtTime(.0001, t + .05);
+    lo.connect(lg); lg.connect(out); lo.start(t); lo.stop(t + .06);
+  },
+};
+const Blink = {
+  timer: null, on: false, period: 750,
+  ids() { return ['a:indL', 'a:indR', 'a:hazard'].filter((k) => S.vis[k]); },
+  els() { return this.ids().map((k) => items.querySelector(`[data-wid="${k}"]`)).filter(Boolean); },
+  phase(on) {
+    this.on = on;
+    for (const k of ['a:indL', 'a:indR', 'a:hazard']) { const e = items.querySelector(`[data-wid="${k}"]`); if (e) e.classList.toggle('blink-on', on && !!S.vis[k]); }
+    SFX.click(on ? 'tick' : 'tock');
+  },
+  update() {
+    if (!this.ids().length || C.mode !== 'wheel') return this.stop();
+    if (this.timer) return;
+    SFX.ensure();
+    this.phase(true);
+    let on = true;
+    this.timer = setInterval(() => { if (!this.ids().length || C.mode !== 'wheel' || document.hidden) return this.stop(); on = !on; this.phase(on); }, this.period / 2);
+  },
+  stop() {
+    clearInterval(this.timer); this.timer = null; this.on = false;
+    items.querySelectorAll('.blink-on').forEach((e) => e.classList.remove('blink-on'));
+  },
+};
+window.TPW_SFX = SFX;
+// ayarlar: Performans → Ses efektleri
+(() => {
+  const sw = document.getElementById('o-sfx'), vol = document.getElementById('o-sfxvol'), v = document.getElementById('o-sfxvol-v'), tb = document.getElementById('o-sfxtest');
+  if (!sw) return;
+  const sync = () => { sw.checked = C.store.get('sfx', true); vol.value = C.store.get('sfxVol', 70); v.textContent = '%' + vol.value; vol.disabled = !sw.checked; };
+  sync();
+  sw.addEventListener('change', () => { C.store.set('sfx', sw.checked); sync(); if (sw.checked) SFX.click('tick'); });
+  vol.addEventListener('input', () => { C.store.set('sfxVol', +vol.value); sync(); });
+  vol.addEventListener('change', () => SFX.click('tick'));
+  tb.addEventListener('click', () => { SFX.click('tick'); setTimeout(() => SFX.click('tock'), 375); setTimeout(() => SFX.click('tick'), 750); setTimeout(() => SFX.click('tock'), 1125); });
+})();
 
 // iPhone: kol ekranı dokunmaları "click"e çevirmez → pointerup kullanılır
 tapBtn('#wh-menu', () => { if (!editing) C.openSettings(); });   // ayarlar en son kalınan sekmeden açılır

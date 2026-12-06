@@ -677,8 +677,11 @@ body.mode-wheel #wheelui{display:block}
 .wh-act[data-a=engine]{--sw-led:#2fe07a;--sw-ic:#7dffb4}
 .wh-act[data-a=indL],.wh-act[data-a=indR],.wh-act[data-a=hazard]{--sw-led:#ffb020;--sw-ic:#9cffb8}
 .wh-act[data-a=lights]{--sw-led:#4fc3ff}
-.wh-act[data-a=indL].latched .sw-led,.wh-act[data-a=indR].latched .sw-led,.wh-act[data-a=hazard].latched .sw-led{animation:sw-blink .75s steps(1) infinite}
-.wh-act[data-a=indL].latched svg,.wh-act[data-a=indR].latched svg{animation:sw-blink .75s steps(1) infinite;color:#3dff7a}
+.wh-act[data-a=indL].latched .sw-led,.wh-act[data-a=indR].latched .sw-led,.wh-act[data-a=hazard].latched .sw-led{opacity:.25}
+.wh-act.blink-on .sw-led{opacity:1!important}
+.wh-act[data-a=indL].latched svg,.wh-act[data-a=indR].latched svg,.wh-act[data-a=hazard].latched svg{opacity:.35;transition:opacity .06s}
+.wh-act.blink-on svg{opacity:1!important;color:#3dff7a!important;filter:drop-shadow(0 0 6px #3dff7a)!important}
+.wh-act[data-a=hazard].blink-on svg{color:#ffb020!important;filter:drop-shadow(0 0 6px #ffb020)!important}
 @keyframes sw-blink{0%{opacity:1}50%{opacity:.25}}
 .wh-items .wh-act[data-a=hbrake].latched,.wh-items .wh-act[data-a=engine].latched{background:radial-gradient(120% 90% at 50% -10%,rgba(255,255,255,.18),transparent 55%),linear-gradient(180deg,#2b2d34 0%,#15161a 55%,#0a0a0c 100%);border-color:rgba(255,255,255,.07)}
 .wh-items .wh-act[data-a=hbrake].latched{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -3px 6px rgba(0,0,0,.65),0 0 0 1.5px rgba(0,0,0,.7),0 0 0 2.6px #ff3b4e,0 0 18px rgba(255,59,78,.55);color:#ffd0d5}
@@ -707,3 +710,8 @@ body{--wl-x:0%;--wl-y:1.41%;--wl-d:27.2%;--wl-size:62%;--wh-tint:linear-gradient
   conic-gradient(from 210deg,#8a9099,#f1f3f6,#7a808a,#d9dde3,#8a9099);
   box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 80%,transparent),0 0 14px var(--glow),0 8px 16px rgba(0,0,0,.6);color:#fff;font-weight:850;text-shadow:0 0 8px var(--glow)}
 .wh-items .sh-knob.snap{transition:transform .18s cubic-bezier(.2,.9,.3,1.2)}
+
+/* v7.4.1: tuş etiketleri tuşun içinde (alttaki tuşla çakışmaz) */
+.wh-items .wh-act svg{width:42%;height:42%;margin:0 0 14%}
+.wh-items .wh-act .act-l{left:4%;right:4%;top:auto;bottom:9%;font-size:calc(var(--wu)*1.75*var(--s));letter-spacing:.08em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wh-items .wh-act .sw-led{top:8%}

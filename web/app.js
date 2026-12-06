@@ -6,7 +6,7 @@
  */
 'use strict';
 (() => {
-const VERSION = '7.4.0';
+const VERSION = '7.4.1';
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
 const qs = new URLSearchParams(location.search);
