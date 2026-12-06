@@ -43,7 +43,8 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force drivers | Out-Null
-          $vg = python -c "import vgamepad,os;print(os.path.join(os.path.dirname(vgamepad.__file__),'win','vigem','install','x64'))"
+          $vg = python -c "import importlib.util,os;print(os.path.join(os.path.dirname(importlib.util.find_spec('vgamepad').origin),'win','vigem','install','x64'))"
+          Get-ChildItem $vg
           Copy-Item (Get-ChildItem $vg -Filter *.msi | Select-Object -First 1).FullName drivers/ViGEmBus_Setup_x64.msi
           Invoke-WebRequest "https://github.com/BrunnerInnovation/vJoy/releases/download/v2.2.2.0/vJoySetup_v2.2.2.0_Win10_Win11.exe" -OutFile drivers/vJoySetup.exe
       - name: TactPad.exe (PyInstaller)
