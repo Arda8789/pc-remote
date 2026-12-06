@@ -50,6 +50,14 @@ jobs:
       - name: TactPad.exe (PyInstaller)
         shell: pwsh
         run: pyinstaller --noconfirm --distpath dist --workpath build installer/tactpad.spec
+      - name: Öz-test (paketlenmiş exe modülleri yükleyebiliyor mu?)
+        shell: pwsh
+        run: |
+          $env:TACTPAD_SELFTEST = "$PWD\selftest.txt"
+          $env:LOCALAPPDATA = "$PWD\st-appdata"
+          Start-Process -FilePath dist\TactPad\TactPad.exe -Wait -NoNewWindow
+          Get-Content selftest.txt
+          if (Select-String -Path selftest.txt -Pattern "FAIL") { throw "Öz-test başarısız" }
       - name: Kurulum dosyası (Inno Setup)
         shell: pwsh
         run: |

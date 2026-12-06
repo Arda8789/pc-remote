@@ -185,3 +185,12 @@ Uygulama artık **ana menü** ile açılır: **Gamepad** veya **Direksiyon Seti*
 - **Oyun profili** (Vites sekmesi): ETS2/ATS veya Assetto Corsa seçince önerilen ayarlar yapılır ve oyunda neyi bağlamanız gerektiği yazılır.
 - **Kontak** düğmesi (yeşil, el freninin yanında); el freni ve kontak *Aç-kapa*: her dokunuş oyuna bir basış gönderir, ışığı açık kalır.
 - Ayarlardaki seçenekler artık küçük görsel önizlemeli kartlar.
+
+## v8 · Windows uygulaması (tek dosya kurulum)
+1. **[TactPad-Setup.exe](https://github.com/Arda8789/pc-remote/releases/latest/download/TactPad-Setup.exe)** dosyasını indirip çalıştırın (Windows 10 / 11).
+2. Kurulum her şeyi kendisi yapar: uygulama, sanal kol sürücüsü (ViGEmBus), sanal direksiyon (vJoy, cihaz 1-2 yapılandırılır), güvenlik duvarı izni, ETS2/ATS telemetri eklentisi.
+3. Masaüstünde **TactPad - PC Remote** simgesi oluşur. Açınca güncellemeler kontrol edilir; yeni sürüm varsa küçük bir pencerede yüzdelik çubukla indirilip uygulanır, sonra uygulama açılır.
+4. Uygulama sistem tepsisinde (saatin yanında) çalışır: sağ tık → **Open** (pencereyi açar) / **Exit** (her şeyi kapatır).
+
+Geliştirici notu: kurulum dosyası `.github/workflows/windows-installer.yml` ile GitHub'ın Windows makinesinde derlenir (PyInstaller + Inno Setup) ve Releases'a konur.
+Yalnızca kod değişikliklerinde yeni kurulum gerekmez (uygulama kendini günceller); yeni Python paketi eklenirse `web/version.json` içindeki `runtime` artırılır ve kullanıcılar yeni kurulumu otomatik alır.

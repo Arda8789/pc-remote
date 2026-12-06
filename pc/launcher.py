@@ -292,7 +292,30 @@ def run_app():
     os._exit(0)                        # arka planda hiçbir şey kalmasın
 
 
+def selftest():
+    """CI: paketlenmiş exe'nin uygulamayı ve tüm bağımlılıkları yükleyebildiğini doğrular."""
+    out = Path(os.environ["TACTPAD_SELFTEST"])
+    res = []
+    try:
+        ensure_app()
+        sys.path.insert(0, str(APP / "pc"))
+        for m in ("pcremote", "telemetry", "aiohttp", "aiortc", "av", "PIL", "pystray", "tkinter"):
+            try:
+                __import__(m); res.append(f"OK {m}")
+            except Exception as e:
+                res.append(f"FAIL {m}: {type(e).__name__}: {e}")
+        import pcremote
+        app = pcremote.App()
+        res.append(f"OK App v{pcremote.VERSION}")
+        res.append("OK plugin" if (APP / "pc" / "plugins" / "scs-telemetry.dll").exists() else "WARN plugin yok")
+    except Exception as e:
+        res.append(f"FAIL genel: {type(e).__name__}: {e}")
+    out.write_text("\n".join(res), "utf-8")
+
+
 def main():
+    if os.environ.get("TACTPAD_SELFTEST"):
+        return selftest()
     HOME.mkdir(parents=True, exist_ok=True)
     if os.name == "nt":
         import ctypes
