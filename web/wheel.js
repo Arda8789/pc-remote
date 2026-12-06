@@ -78,14 +78,14 @@ const ITEMS = {
   dash: { name: 'Hız ve vites göstergesi', ic: IC.dash, base: [.7, .17] },
   center: { name: 'Ortala düğmesi', ic: IC.center, base: [.2, .12] },
 };
-ACTIONS.forEach((a, i) => { ITEMS['a:' + a.id] = { name: a.name, ic: a.ic, base: [.14, .14], act: i }; });
+ACTIONS.forEach((a, i) => { ITEMS['a:' + a.id] = { name: a.name, ic: a.ic, base: [.13, .13], act: i }; });
 const P = (x, y, on = true, s = 1, beh) => ({ x, y, s, on, ...(beh ? { beh } : {}) });
 const DEF_L = {
   wheel: P(.215, .565), dash: P(.5, 0), center: P(.275, .075),
   shift: P(.80, .25), padL: P(.445, .5, false), padR: P(.6, .5, false),
   clutch: P(.695, .775), brake: P(.81, .765), gas: P(.925, .755),
-  'a:indL': P(.475, .30), 'a:indR': P(.575, .30), 'a:lights': P(.475, .48), 'a:horn': P(.575, .48),
-  'a:cam': P(.475, .66), 'a:pause': P(.575, .66), 'a:engine': P(.475, .85, true, 1, 'tap'), 'a:hbrake': P(.575, .85, true, 1, 'tap'),
+  'a:indL': P(.475, .275), 'a:indR': P(.575, .275), 'a:lights': P(.475, .47), 'a:horn': P(.575, .47),
+  'a:cam': P(.475, .665), 'a:pause': P(.575, .665), 'a:engine': P(.475, .86, true, 1, 'tap'), 'a:hbrake': P(.575, .86, true, 1, 'tap'),
   'a:hazard': P(.5, .5, false), 'a:wiper': P(.5, .5, false), 'a:cruise': P(.5, .5, false, 1, 'hold'),
   'a:ex1': P(.5, .5, false), 'a:ex2': P(.5, .5, false), 'a:highbeam': P(.5, .5, false, 1, 'tap'),
   'a:range': P(.5, .5, false, 1, 'tap'), 'a:split': P(.5, .5, false, 1, 'tap'),
@@ -94,6 +94,11 @@ const copyL = (o) => JSON.parse(JSON.stringify(o));
 let L = Object.assign(copyL(DEF_L), C.store.get('wlayout', {}));
 for (const k of Object.keys(L)) if (!ITEMS[k]) delete L[k];
 for (const k of Object.keys(L)) if (L[k].beh === 'toggle') L[k].beh = 'latch';
+if (!C.store.get('wl823', false)) {       // v8.2.3: orta tuşlar arası biraz açıldı (başlıklar alttaki tuşa değmesin)
+  const OLD = { 'a:indL': .30, 'a:indR': .30, 'a:lights': .48, 'a:horn': .48, 'a:cam': .66, 'a:pause': .66, 'a:engine': .85, 'a:hbrake': .85 };
+  for (const k in OLD) if (L[k] && Math.abs(L[k].y - OLD[k]) < .005) L[k].y = DEF_L[k].y;
+  C.store.set('wl823', true); C.store.set('wlayout', L);
+}
 if (!C.store.get('wl81', false)) {        // v8.1: küçük pedallar vitesle çakışmaz, üst orta gösterge
   for (const k of ['dash', 'center', 'shift', 'clutch', 'brake', 'gas']) L[k] = { ...copyL(DEF_L[k]), on: L[k] ? L[k].on : true };
   C.store.set('wl81', true); C.store.set('wlayout', L);
@@ -638,6 +643,10 @@ function place() {
     el.classList.toggle('off', !vis);
     if (!vis) continue;
     const r = rectOf(id);
+    // gösterge üst kenardaysa ekranın en üstüne yapışır (her telefonda: üst boşluk ne olursa olsun)
+    let pt = '';
+    if (id === 'dash' && r.t < 2) { const off = Math.max(0, items.getBoundingClientRect().top); r.t -= off; r.h += off; pt = off + 'px'; }
+    if (id === 'dash') el.style.paddingTop = pt;
     Object.assign(el.style, { left: r.l + 'px', top: r.t + 'px', width: r.w + 'px', height: r.h + 'px' });
     el.style.setProperty('--s', L[id].s);
   }

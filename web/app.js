@@ -6,7 +6,7 @@
  */
 'use strict';
 (() => {
-const VERSION = '8.2.2';
+const VERSION = '8.2.3';
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
 const qs = new URLSearchParams(location.search);
@@ -1075,44 +1075,51 @@ function setMode(m) {
 let DIAG = null, DIAG_HEAL = '';
 async function cssDiag() {
   try {
-    const sh = [...document.styleSheets].find((x) => x.href && /\/style\.css/.test(x.href)); if (!sh) return (DIAG = 'stil dosyası bulunamadı');
-    const txt = await (await fetch(sh.href, { cache: 'no-store' })).text();
-    if (localStorage.getItem('pcr.diagtest')) { const i = [...sh.cssRules].findIndex((r) => r.selectorText === '.brow'); for (let k = 0; k < 60 && i >= 0; k++) sh.deleteRule(i); }   // test: hatayı taklit et
     const norm = (t) => t.replace(/["']/g, '').replace(/\s+/g, '').toLowerCase();
     const have = new Set();
     const walk = (rules) => { for (const r of rules) { if (r.selectorText) r.selectorText.split(',').forEach((x) => have.add(norm(x))); if (r.cssRules) walk(r.cssRules); } };
-    walk(sh.cssRules);
-    // kaynaktaki en üst düzey kuralların seçicileri ve satırları
-    const src = txt.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
-    let depth = 0, start = 0, line = 1, sline = 1; const miss = [];
-    for (let i = 0; i < src.length; i++) {
-      const ch = src[i];
-      if (ch === '\n') line++;
-      if (ch === '{') {
-        if (depth === 0) {
-          const pre = src.slice(start, i).trim();
-          if (pre && pre[0] !== '@' && !/^(from|to|\d)/.test(pre)) { const sels = pre.split(','); if (!sels.some((x) => have.has(norm(x)))) miss.push(sline); }
-        }
-        depth++;
-      } else if (ch === '}') { depth--; if (depth === 0) { start = i + 1; sline = line; } }
-      else if (depth === 0 && !src.slice(start, i).trim()) sline = line;
+    const files = [...document.styleSheets].filter((x) => x.href && /\/style2?\.css/.test(x.href));
+    if (!files.length) return (DIAG = 'stil dosyası bulunamadı');
+    for (const sh of files) walk(sh.cssRules);
+    const parts = [], heals = [];
+    let total = 0;
+    for (const sh of files) {
+      const name = sh.href.split('/').pop().split('?')[0];
+      const txt = await (await fetch(sh.href, { cache: 'no-store' })).text();
+      if (localStorage.getItem('pcr.diagtest') && name === 'style2.css') { const i = [...sh.cssRules].findIndex((r) => r.selectorText === '.brow'); for (let k = 0; k < 60 && i >= 0; k++) sh.deleteRule(i); have.clear(); for (const f of files) walk(f.cssRules); }   // test: hatayı taklit et
+      // kaynaktaki en üst düzey kuralların seçicileri ve satırları
+      const src = txt.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
+      let depth = 0, start = 0, line = 1, sline = 1; const miss = [];
+      for (let i = 0; i < src.length; i++) {
+        const ch = src[i];
+        if (ch === '\n') line++;
+        if (ch === '{') {
+          if (depth === 0) { const pre = src.slice(start, i).trim(); if (pre && pre[0] !== '@' && !/^(from|to|\d)/.test(pre) && !pre.split(',').some((x) => have.has(norm(x)))) miss.push(sline); }
+          depth++;
+        } else if (ch === '}') { depth--; if (depth === 0) { start = i + 1; sline = line; } }
+        else if (depth === 0 && !src.slice(start, i).trim()) sline = line;
+      }
+      total += sh.cssRules.length;
+      if (!miss.length) continue;
+      const rng = []; for (const n of miss) { const l = rng[rng.length - 1]; if (l && n - l[1] <= 6) l[1] = n; else rng.push([n, n]); }
+      parts.push(`${name}: ${miss.length} kural uygulanmadı (satır ${rng.map((r) => r[0] === r[1] ? r[0] : r[0] + '–' + r[1]).join(', ')})`);
+      // Otomatik onarım: ilk eksik kuraldan dosya sonuna kadar olan bölüm ayrı bir stil olarak hemen ardından yeniden yüklenir (sıra korunur)
+      const id = 'css-heal-' + name.replace('.', '-');
+      if (!document.getElementById(id)) {
+        const lines = txt.split('\n'); const st = document.createElement('style'); st.id = id;
+        st.textContent = lines.slice(miss[0] - 1).join('\n');
+        sh.ownerNode.parentNode.insertBefore(st, sh.ownerNode.nextSibling);
+        walk(st.sheet ? st.sheet.cssRules : []);
+        const still = miss.filter((n) => !(lines[n - 1] || '').split('{')[0].split(',').some((x) => have.has(norm(x))));
+        heals.push(still.length ? `onarım: ${still.length} kural hâlâ eksik` : 'otomatik onarıldı ✓');
+      }
     }
-    // Otomatik onarım: ilk eksik kuraldan dosya sonuna kadar olan bölüm ayrı bir stil olarak hemen ardından yeniden yüklenir
-    // (sıra korunur: sonraki sürümlerin üzerine yazan kuralları da birlikte gelir)
-    if (miss.length && !document.getElementById('css-heal')) {
-      const lines = txt.split('\n'); const st = document.createElement('style'); st.id = 'css-heal';
-      st.textContent = lines.slice(miss[0] - 1).join('\n');
-      const link = sh.ownerNode; link.parentNode.insertBefore(st, link.nextSibling);
-      walk(st.sheet ? st.sheet.cssRules : []);
-      const still = miss.filter((n) => { const pre = (lines[n - 1] || '').split('{')[0]; return !pre.split(',').some((x) => have.has(norm(x))); });
-      DIAG_HEAL = still.length ? `onarım: ${still.length} kural hâlâ eksik` : 'otomatik onarıldı ✓';
-    }
-    const rng = []; for (const n of miss) { const l = rng[rng.length - 1]; if (l && n - l[1] <= 6) l[1] = n; else rng.push([n, n]); }
     const ios = (navigator.userAgent.match(/OS (\d+)_(\d+)/) || []).slice(1).join('.');
-    DIAG = (miss.length ? `${miss.length} kural uygulanmadı · satır ${rng.map((r) => r[0] === r[1] ? r[0] : r[0] + '–' + r[1]).join(', ')}` : 'Tüm stil kuralları yüklü ✓') + (DIAG_HEAL ? ' · ' + DIAG_HEAL : '') + ` · ${sh.cssRules.length} kural · iOS ${ios || '?'} · v${VERSION}`;
+    DIAG = (parts.length ? parts.join(' · ') + (heals.length ? ' · ' + heals.join(' · ') : '') : 'Tüm stil kuralları yüklü ✓') + ` · ${total} kural · iOS ${ios || '?'} · v${VERSION}`;
     DIAG += ' || ' + cssWho();
   } catch (e) { DIAG = 'tanı hatası: ' + (e && e.message); }
-  const el = document.getElementById('s-diag'); if (el) el.textContent = DIAG;
+  const el = document.getElementById('s-diag');
+  if (el) { const short = DIAG.split(' || ')[0]; el.textContent = short + ' · ayrıntı için dokunun'; el.onclick = () => { el.textContent = el.textContent.startsWith(short + ' · ayrıntı') ? DIAG : short + ' · ayrıntı için dokunun'; }; }
   sendDiag();
 }
 // Bir öğenin bir özelliğini hangi stil kuralının verdiğini bulur (son eşleşen kural + kaynağı)
