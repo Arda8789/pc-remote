@@ -34,7 +34,7 @@ jobs:
         run: |
           git clone --depth 1 https://github.com/RenCloud/scs-sdk-plugin ext/scs
           $msb = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -find "MSBuild\**\Bin\MSBuild.exe" | Select-Object -First 1
-          & $msb ext/scs/scs-telemetry/vs2012/scs-telemetry.sln /p:Configuration=Release /p:Platform=x64 /m
+          & $msb ext/scs/scs-telemetry/vs2012/scs-telemetry.sln /p:Configuration=Release /p:Platform=Win32 /m
           $dll = Get-ChildItem ext/scs -Recurse -Filter *.dll | Where-Object { $_.FullName -match "Release" } | Select-Object -First 1
           New-Item -ItemType Directory -Force pc/plugins | Out-Null
           Copy-Item $dll.FullName pc/plugins/scs-telemetry.dll
