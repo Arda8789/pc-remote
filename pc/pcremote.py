@@ -38,7 +38,7 @@ try:
 except Exception as e:  # pragma: no cover
     RTC_ERR = f"{type(e).__name__}: {e}"
 
-VERSION = "8.2.0"
+VERSION = "8.2.1"
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT.parent / "web"
 CFG_PATH = ROOT / "config.json"
@@ -822,6 +822,9 @@ class Hub:
         elif s and t == "mode":
             s.last_seq = None
             s.enter_mode("wheel" if m.get("m") == "wheel" else "pad")
+        elif s and t == "diag":
+            log.info("Telefon görünüm tanısı (%s): %s", s.name, str(m.get("v"))[:300])
+            log.info("Telefon tarayıcısı: %s", str(m.get("ua"))[:200])
         elif s and t == "look":
             s.look = {"wt": str(m.get("wt") or "tactpad")[:32], "th": str(m.get("th") or "tactpad")[:32]}
         elif s and t in ("m", "mb", "ms"):

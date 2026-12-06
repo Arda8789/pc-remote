@@ -6,7 +6,7 @@
  */
 'use strict';
 (() => {
-const VERSION = '8.2.0';
+const VERSION = '8.2.1';
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
 const qs = new URLSearchParams(location.search);
@@ -1070,7 +1070,53 @@ function setMode(m) {
   $('#st-close span').textContent = m === 'wheel' ? 'Direksiyona dön' : 'Kola dön';
   sendMode();
 }
-function sendMode() { if (link && link.ready) { link.sendText(JSON.stringify({ t: 'mode', m: MODE })); sendLook(); } }
+// Görünüm tanısı: tarayıcının stil dosyasından gerçekten yüklediği kuralları kaynakla karşılaştırır.
+// (Bazı iPhone Safari sürümlerinde dosyanın bir bölümü uygulanmıyordu; hangi satırlar olduğunu bulur.)
+let DIAG = null, DIAG_HEAL = '';
+async function cssDiag() {
+  try {
+    const sh = [...document.styleSheets].find((x) => x.href && /\/style\.css/.test(x.href)); if (!sh) return (DIAG = 'stil dosyası bulunamadı');
+    const txt = await (await fetch(sh.href, { cache: 'no-store' })).text();
+    if (localStorage.getItem('pcr.diagtest')) { const i = [...sh.cssRules].findIndex((r) => r.selectorText === '.brow'); for (let k = 0; k < 60 && i >= 0; k++) sh.deleteRule(i); }   // test: hatayı taklit et
+    const norm = (t) => t.replace(/["']/g, '').replace(/\s+/g, '').toLowerCase();
+    const have = new Set();
+    const walk = (rules) => { for (const r of rules) { if (r.selectorText) r.selectorText.split(',').forEach((x) => have.add(norm(x))); if (r.cssRules) walk(r.cssRules); } };
+    walk(sh.cssRules);
+    // kaynaktaki en üst düzey kuralların seçicileri ve satırları
+    const src = txt.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
+    let depth = 0, start = 0, line = 1, sline = 1; const miss = [];
+    for (let i = 0; i < src.length; i++) {
+      const ch = src[i];
+      if (ch === '\n') line++;
+      if (ch === '{') {
+        if (depth === 0) {
+          const pre = src.slice(start, i).trim();
+          if (pre && pre[0] !== '@' && !/^(from|to|\d)/.test(pre)) { const sels = pre.split(','); if (!sels.some((x) => have.has(norm(x)))) miss.push(sline); }
+        }
+        depth++;
+      } else if (ch === '}') { depth--; if (depth === 0) { start = i + 1; sline = line; } }
+      else if (depth === 0 && !src.slice(start, i).trim()) sline = line;
+    }
+    // Otomatik onarım: ilk eksik kuraldan dosya sonuna kadar olan bölüm ayrı bir stil olarak hemen ardından yeniden yüklenir
+    // (sıra korunur: sonraki sürümlerin üzerine yazan kuralları da birlikte gelir)
+    if (miss.length && !document.getElementById('css-heal')) {
+      const lines = txt.split('\n'); const st = document.createElement('style'); st.id = 'css-heal';
+      st.textContent = lines.slice(miss[0] - 1).join('\n');
+      const link = sh.ownerNode; link.parentNode.insertBefore(st, link.nextSibling);
+      walk(st.sheet ? st.sheet.cssRules : []);
+      const still = miss.filter((n) => { const pre = (lines[n - 1] || '').split('{')[0]; return !pre.split(',').some((x) => have.has(norm(x))); });
+      DIAG_HEAL = still.length ? `onarım: ${still.length} kural hâlâ eksik` : 'otomatik onarıldı ✓';
+    }
+    const rng = []; for (const n of miss) { const l = rng[rng.length - 1]; if (l && n - l[1] <= 6) l[1] = n; else rng.push([n, n]); }
+    const ios = (navigator.userAgent.match(/OS (\d+)_(\d+)/) || []).slice(1).join('.');
+    DIAG = (miss.length ? `${miss.length} kural uygulanmadı · satır ${rng.map((r) => r[0] === r[1] ? r[0] : r[0] + '–' + r[1]).join(', ')}` : 'Tüm stil kuralları yüklü ✓') + (DIAG_HEAL ? ' · ' + DIAG_HEAL : '') + ` · ${sh.cssRules.length} kural · iOS ${ios || '?'} · v${VERSION}`;
+  } catch (e) { DIAG = 'tanı hatası: ' + (e && e.message); }
+  const el = document.getElementById('s-diag'); if (el) el.textContent = DIAG;
+  sendDiag();
+}
+function sendDiag() { if (DIAG && link && link.ready) link.sendText(JSON.stringify({ t: 'diag', v: DIAG, ua: navigator.userAgent.slice(0, 160) })); }
+setTimeout(cssDiag, 2500);
+function sendMode() { if (link && link.ready) { link.sendText(JSON.stringify({ t: 'mode', m: MODE })); sendLook(); sendDiag(); } }
 // PC paneli telefonun hangi direksiyonu/temayı kullandığını gösterir
 function sendLook() { if (link && link.ready) link.sendText(JSON.stringify({ t: 'look', wt: cfg.wtheme || 'tactpad', th: cfg.theme || 'tactpad' })); }
 function toPad() {
