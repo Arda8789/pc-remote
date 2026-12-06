@@ -265,10 +265,10 @@
    "32defb2721.svg",
    "6b054af4ed.svg",
    "9dfbf29c6b.svg",
-   "wheel-0a2aab000c.webp"
+   "wheel-222bf36fda.webp"
   ],
-  "bytes": 95642,
-  "v": "0c39344b78",
+  "bytes": 72697,
+  "v": "91841886e6",
   "pack": [
    "vw"
   ]
@@ -278,10 +278,10 @@
   "files": [
    "5b0f07c2e3.svg",
    "9dfbf29c6b.svg",
-   "wheel-744daaa2d5.webp"
+   "wheel-3db3e6d006.webp"
   ],
-  "bytes": 73963,
-  "v": "6ce1972d7e",
+  "bytes": 57506,
+  "v": "7bee0f706a",
   "pack": [
    "vw"
   ]
@@ -290,11 +290,11 @@
   "css": "maybach.css",
   "files": [
    "012f7154b8.svg",
-   "8fe964ecc8.svg",
-   "wheel-c1e46497e4.webp"
+   "c75e7a6379.svg",
+   "wheel-7f0b34409e.webp"
   ],
-  "bytes": 73966,
-  "v": "a9ff205615",
+  "bytes": 61558,
+  "v": "b3c81d4529",
   "pack": [
    "maybach"
   ]
@@ -302,12 +302,11 @@
  "tourismo": {
   "css": "tourismo.css",
   "files": [
-   "0b566264a7.svg",
-   "bcbb7d0775.svg",
-   "wheel-f7fd02805e.webp"
+   "7567ca0081.svg",
+   "wheel-bb0ecbe57d.webp"
   ],
-  "bytes": 73451,
-  "v": "80c481aed5",
+  "bytes": 64355,
+  "v": "950731d6d1",
   "pack": [
    "mercedes"
   ]
@@ -317,10 +316,10 @@
   "files": [
    "9dfbf29c6b.svg",
    "f480f60e3a.svg",
-   "wheel-eb90b0a978.webp"
+   "wheel-8b5f35cb08.webp"
   ],
-  "bytes": 66150,
-  "v": "0529dbd736",
+  "bytes": 53540,
+  "v": "4a1166768a",
   "pack": [
    "bmw"
   ]
@@ -330,10 +329,10 @@
   "files": [
    "9dfbf29c6b.svg",
    "f480f60e3a.svg",
-   "wheel-9d387275d9.webp"
+   "wheel-6f3cba5d58.webp"
   ],
-  "bytes": 83529,
-  "v": "3daa244835",
+  "bytes": 63733,
+  "v": "ab154e9421",
   "pack": [
    "bmw"
   ]
@@ -343,10 +342,10 @@
   "files": [
    "9dfbf29c6b.svg",
    "dd700e4bcc.svg",
-   "wheel-20878b134e.webp"
+   "wheel-d2dd961e03.webp"
   ],
-  "bytes": 80107,
-  "v": "0d516cf105",
+  "bytes": 62688,
+  "v": "51f5bc1684",
   "pack": [
    "porsche"
   ]
@@ -356,10 +355,10 @@
   "files": [
    "9dfbf29c6b.svg",
    "a00adb9247.svg",
-   "wheel-bdfce2ecc3.webp"
+   "wheel-96858f0ed1.webp"
   ],
-  "bytes": 84392,
-  "v": "28d2ce130b",
+  "bytes": 68013,
+  "v": "9c1ddbd827",
   "pack": [
    "audi"
   ]
@@ -369,10 +368,10 @@
   "files": [
    "4dfafe033e.svg",
    "9dfbf29c6b.svg",
-   "wheel-f20276b31a.webp"
+   "wheel-95cef7d743.webp"
   ],
-  "bytes": 82283,
-  "v": "4273531ae1",
+  "bytes": 65391,
+  "v": "037f352d98",
   "pack": [
    "ferrari"
   ]

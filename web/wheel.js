@@ -35,19 +35,19 @@ if ((W._v || 0) < 72) { W.steer = 'touch'; W.game = W.game || 'ets2'; if (W.game
 const save = () => C.store.set('wheel', W);
 
 // Sıra PC ile aynı (ACTION_NAMES): bit 2 + i
-const I = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ACTIONS = [
   { id: 'hbrake', name: 'El freni', ic: I('<circle cx="12" cy="12" r="6.5"/><path d="M10 15V9h2.6a1.9 1.9 0 0 1 0 3.8H10"/><path d="M4.2 6.5a9.5 9.5 0 0 0 0 11M19.8 6.5a9.5 9.5 0 0 1 0 11"/>') },
-  { id: 'horn', name: 'Korna', ic: I('<path d="M3 10v4h3l7 4V6L6 10z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/>') },
-  { id: 'lights', name: 'Farlar', ic: I('<path d="M11 6C6 6 4 9 4 12s2 6 7 6z"/><path d="M14 8h6M14 12h6M14 16h6"/>') },
-  { id: 'indL', name: 'Sol sinyal', ic: I('<path d="M11 5l-7 7 7 7v-4h8V9h-8z"/>') },
-  { id: 'indR', name: 'Sağ sinyal', ic: I('<path d="M13 5l7 7-7 7v-4H5V9h8z"/>') },
-  { id: 'hazard', name: 'Dörtlü', ic: I('<path d="M12 3.5l9 16H3z"/><path d="M12 9.5l3.6 6.5H8.4z"/>') },
+  { id: 'horn', name: 'Korna', ic: I('<path d="M4 10.5h3l6-4v11l-6-4H4z" fill="currentColor" fill-opacity=".18"/><path d="M16 9.5c1.2 1.4 1.2 3.6 0 5M18.6 7.5c2.3 2.6 2.3 6.4 0 9"/>') },
+  { id: 'lights', name: 'Farlar', ic: I('<path d="M12.5 6C8 6 6 8.7 6 12s2 6 6.5 6c1 0 1.5-.7 1.5-1.6V7.6C14 6.7 13.5 6 12.5 6z" fill="currentColor" fill-opacity=".18"/><path d="M17 8.5l3.5 1M17 12h4M17 15.5l3.5-1"/>') },
+  { id: 'indL', name: 'Sol sinyal', short: 'Sinyal ◀', ic: I('<path d="M10.5 5.5L4 12l6.5 6.5V15H20V9h-9.5z" fill="currentColor" fill-opacity=".3"/>') },
+  { id: 'indR', name: 'Sağ sinyal', short: 'Sinyal ▶', ic: I('<path d="M13.5 5.5L20 12l-6.5 6.5V15H4V9h9.5z" fill="currentColor" fill-opacity=".3"/>') },
+  { id: 'hazard', name: 'Dörtlü', ic: I('<path d="M12 3.5l9 15.5H3z" fill="currentColor" fill-opacity=".15"/><path d="M12 9l4.2 7.3H7.8z"/>') },
   { id: 'engine', name: 'Kontak', ic: I('<circle cx="8" cy="12" r="4.2"/><path d="M12.2 12H21M17.5 12v3M20 12v2.2"/><circle cx="8" cy="12" r="1.2" fill="currentColor"/>') },
   { id: 'cam', name: 'Kamera', ic: I('<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>') },
-  { id: 'wiper', name: 'Silecek', ic: I('<path d="M3 18a9 9 0 0 1 18 0"/><path d="M12 18L6.5 9.5"/>') },
+  { id: 'wiper', name: 'Silecek', ic: I('<path d="M3.5 17.5c2.2-6.4 14.8-6.4 17 0"/><path d="M12 18L8 9.5"/><circle cx="12" cy="18" r="1.2" fill="currentColor"/><path d="M15 7.5v1.5M18 9v1.5M9 7.5v1.5"/>') },
   { id: 'cruise', name: 'Hız sabitleyici', ic: I('<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><circle cx="12" cy="17" r="1.4"/>') },
-  { id: 'pause', name: 'Menü', ic: I('<path d="M5 7h14M5 12h14M5 17h14"/>') },
+  { id: 'pause', name: 'Menü', ic: I('<rect x="4.5" y="5" width="15" height="14" rx="3"/><path d="M8 9.5h8M8 12h8M8 14.5h5"/>') },
   { id: 'ex1', name: 'Ekstra 1', ic: I('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M11 9l2-1.5V16"/>') },
   { id: 'ex2', name: 'Ekstra 2', ic: I('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9.5 10a2.5 2.5 0 1 1 4.3 1.8L9.5 16h5"/>') },
 ];
@@ -87,6 +87,10 @@ const copyL = (o) => JSON.parse(JSON.stringify(o));
 let L = Object.assign(copyL(DEF_L), C.store.get('wlayout', {}));
 for (const k of Object.keys(L)) if (!ITEMS[k]) delete L[k];
 for (const k of Object.keys(L)) if (L[k].beh === 'toggle') L[k].beh = 'latch';
+if (!C.store.get('wl73', false)) {        // v7.3: sinyaller de aç-kapa (oyunda her basış aç/kapat; ışık yanıp söner)
+  for (const k of ['a:indL', 'a:indR']) if (L[k] && !L[k].beh) L[k].beh = 'tap';
+  C.store.set('wl73', true); C.store.set('wlayout', L);
+}
 if (!C.store.get('wl72', false)) {        // v7.2: kontak el freninin yanına, ikisi de "aç-kapa" (tık)
   L['a:engine'] = copyL(DEF_L['a:engine']); L['a:hbrake'] = copyL(DEF_L['a:hbrake']);
   C.store.set('wl72', true); C.store.set('wlayout', L);
@@ -218,7 +222,7 @@ function buildActs() {
   ACTIONS.forEach((a, i) => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'wi wh-act'; b.dataset.wid = 'a:' + a.id; b.dataset.a = a.id; b.setAttribute('aria-label', a.name);
-    b.innerHTML = a.ic + `<span class="act-l">${a.name}</span>`;
+    b.innerHTML = `<i class="sw-led"></i>${a.ic}<span class="act-l">${a.short || a.name}</span>`;
     const bit = 1 << (2 + i), id = 'a:' + a.id;
     const set = (on) => { if (on) S.btns |= bit; else S.btns &= ~bit; if (a.id === 'hbrake') S.hb = on ? 1 : 0; };
     b.addEventListener('pointerdown', (e) => {
@@ -229,6 +233,9 @@ function buildActs() {
       } else if (beh === 'tap') {
         // oyundaki aç-kapa işlevi (park freni, kontak): her dokunuşta kısa bir basış; ışık durumu gösterir
         S.vis[id] = !S.vis[id]; b.classList.toggle('latched', S.vis[id]);
+        // sinyaller birbirini kapatır (oyunda da öyle)
+        const other = id === 'a:indL' ? 'a:indR' : id === 'a:indR' ? 'a:indL' : null;
+        if (other && S.vis[id] && S.vis[other]) { S.vis[other] = false; const o = items.querySelector(`[data-wid="${other}"]`); if (o) o.classList.remove('latched'); }
         set(true); b.classList.add('on'); flush();
         setTimeout(() => { set(false); b.classList.remove('on'); flush(); }, 140);
       } else { set(true); b.classList.add('on'); }
@@ -533,6 +540,7 @@ let hintT = null;
 function hint(t) { const h = $('#wh-hint'); h.textContent = t; h.style.opacity = 1; clearTimeout(hintT); hintT = setTimeout(() => { h.style.opacity = 0; }, 2600); }
 
 // ------------------------------------------------------------------ çizim döngüsü
+const shadeIn = $('#wh-shade-in');
 const rot = $('#wh-rot'), sbar = $('#wh-sbar'), sdeg = $('#wh-sdeg');
 const pctEls = {}; for (const k of Object.keys(ped)) pctEls[k] = { fill: ped[k].el.querySelector('.wp-fill'), pct: ped[k].el.querySelector('.wp-pct'), last: -1 };
 const CENTER = { off: 0, slow: 2.2, normal: 5, fast: 10 };
@@ -562,6 +570,7 @@ function loop(t) {
   // Döndür: ekrandaki direksiyon parmağı birebir izler · Kaydır: ayarlanan görsel dönüş
   const vis = W.steer === 'touch' ? touch.deg : S.steer * W.disp / 2;
   rot.style.transform = `rotate(${vis.toFixed(2)}deg)`;
+  shadeIn.style.transform = `rotate(${(-vis).toFixed(2)}deg)`;   // ışık sabit kalır, direksiyon döner
   const w = Math.abs(S.steer) * 50;
   sbar.style.left = S.steer < 0 ? (50 - w) + '%' : '50%'; sbar.style.width = w + '%';
   sdeg.textContent = Math.round(S.steer * 100) + '%';
@@ -591,7 +600,7 @@ if ('ResizeObserver' in window) new ResizeObserver(() => { if (active && C.mode 
 document.addEventListener('visibilitychange', () => { if (document.hidden) { release(); flush(); } else if (active) startLoop(); });
 
 // iPhone: kol ekranı dokunmaları "click"e çevirmez → pointerup kullanılır
-tapBtn('#wh-menu', () => { if (!editing) C.openSettings('wsteer'); });
+tapBtn('#wh-menu', () => { if (!editing) C.openSettings(); });   // ayarlar en son kalınan sekmeden açılır
 $('#wh-center').addEventListener('pointerdown', (e) => { if (!editing) { e.stopPropagation(); } });
 $('#wh-center').addEventListener('pointerup', (e) => { if (!editing) { e.stopPropagation(); calibrate(); } });
 

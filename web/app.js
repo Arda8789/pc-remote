@@ -6,7 +6,7 @@
  */
 'use strict';
 (() => {
-const VERSION = '7.2.1';
+const VERSION = '7.3.0';
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
 const qs = new URLSearchParams(location.search);
@@ -1082,7 +1082,7 @@ $('#code-input').addEventListener('input', (e) => { e.target.value = normCode(e.
 
 const settings = $('#settings');
 function openSettings(tab) {
-  if (tab === 'theme' || !tab) { themeSec = null; $('#th-secs').hidden = false; $('#th-head').hidden = true; $('#themes').hidden = true; }
+  if (tab === 'theme') { themeSec = null; $('#th-secs').hidden = false; $('#th-head').hidden = true; $('#themes').hidden = true; }
   releaseAll(); if (window.TPW) window.TPW.release();
   settings.hidden = false;
   const cur = $('.st-nav [data-tab].on');

@@ -96,6 +96,60 @@ def fit_center(rgba: Image.Image):
     return cx, cy, R
 
 
+def tame(sq: Image.Image) -> Image.Image:
+    """Sert speküler parlamaları bastır (dönerken ışık da döndüğü için yapay duruyordu) + moiré'ye karşı hafif yumuşatma."""
+    arr = np.asarray(sq).astype(np.float32)
+    rgb, al = arr[..., :3], arr[..., 3:]
+    mx, mn = rgb.max(2), rgb.min(2)
+    spec = (mx > 170) & (mx - mn < 28)                      # beyazımsı parlama (renkli deri/ahşap etkilenmez)
+    k = np.where(spec, (170 + (mx - 170) * 0.42) / np.maximum(mx, 1), 1.0)[..., None]
+    rgb = rgb * k
+    # karbon örgüsü gibi çok ince desenler döndürülünce titreşir: çok hafif bulanıklaştır (önce alfa ile çarp)
+    pre = rgb * (al / 255.0)
+    pre = np.stack([ndimage.gaussian_filter(pre[..., i], 0.55) for i in range(3)], -1)
+    a2 = ndimage.gaussian_filter(al[..., 0], 0.55)[..., None]
+    rgb = np.where(a2 > 1, pre / np.maximum(a2 / 255.0, 1e-3), 0)
+    out = np.dstack([np.clip(rgb, 0, 255), np.clip(a2, 0, 255)]).astype(np.uint8)
+    return Image.fromarray(out, "RGBA")
+
+
+HOLE_MAX = {"bmw_m": .12}   # bazı göbeklerde dış kenar daha belirgin: iç yuvayı seçmek için üst sınır
+
+
+def hub_hole(sq: Image.Image, rmax=.17):
+    """Göbekteki logo yuvasını bul: merkeze yakın, kenar gradyanı en güçlü daire (yarıçap 6-17%)."""
+    g = np.asarray(sq.convert("L")).astype(np.float32)
+    g = ndimage.gaussian_filter(g, 1.0)
+    mag = np.hypot(ndimage.sobel(g, 0), ndimage.sobel(g, 1))
+    n = g.shape[0]
+    c0 = n / 2
+    t = np.linspace(0, 2 * np.pi, 160, endpoint=False)
+    ct, st = np.cos(t), np.sin(t)
+    best = (-1, c0, c0, 0)
+    for r in range(int(n * .06), int(n * rmax)):
+        for dy in range(-22, 23, 2):
+            for dx in range(-22, 23, 2):
+                xs = np.clip((c0 + dx + r * ct).astype(int), 0, n - 1)
+                ys = np.clip((c0 + dy + r * st).astype(int), 0, n - 1)
+                v = mag[ys, xs]
+                sc = v.mean() - 0.6 * v.std()               # tüm çevre boyunca tutarlı kenar
+                if sc > best[0]:
+                    best = (sc, c0 + dx, c0 + dy, r)
+    sc, cx, cy, r = best
+    # ince ayar (1 px)
+    for dy in range(-2, 3):
+        for dx in range(-2, 3):
+            for dr in range(-2, 3):
+                xs = np.clip((cx + dx + (r + dr) * ct).astype(int), 0, n - 1)
+                ys = np.clip((cy + dy + (r + dr) * st).astype(int), 0, n - 1)
+                v = mag[ys, xs]
+                s2 = v.mean() - 0.6 * v.std()
+                if s2 > sc:
+                    sc, best = s2, (s2, cx + dx, cy + dy, r + dr)
+    _, cx, cy, r = best
+    return cx / n - .5, cy / n - .5, r / n
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     meta = {}
@@ -116,10 +170,13 @@ def main():
         sq.paste(rgba.crop((max(0, box[0]), max(0, box[1]), min(rgba.width, box[2]), min(rgba.height, box[3]))),
                  (max(0, -box[0]), max(0, -box[1])))
         sq = sq.resize((SIZE, SIZE), Image.LANCZOS)
+        sq = tame(sq)
+        hx, hy, hr = hub_hole(sq, HOLE_MAX.get(f.stem, .17))
         out = OUT / (f.stem + ".webp")
         sq.save(out, "WEBP", quality=88, method=6)
-        meta[f.stem] = {"cx": round(cx, 1), "cy": round(cy, 1), "R": round(R, 1), "bytes": out.stat().st_size}
-        print(f"{f.stem:9s} merkez=({cx:.1f},{cy:.1f}) yarıçap={R:.1f}  → {out.name} {out.stat().st_size // 1024} KB")
+        meta[f.stem] = {"cx": round(cx, 1), "cy": round(cy, 1), "R": round(R, 1), "bytes": out.stat().st_size,
+                        "hole": {"x": round(hx, 4), "y": round(hy, 4), "r": round(hr, 4)}}
+        print(f"{f.stem:9s} merkez=({cx:.1f},{cy:.1f}) yarıçap={R:.1f}  logo yuvası=({hx:+.3f},{hy:+.3f}) r={hr:.3f}  → {out.stat().st_size // 1024} KB")
     (OUT / "meta.json").write_text(json.dumps(meta, indent=1))
 
 
