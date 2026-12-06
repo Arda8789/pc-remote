@@ -87,13 +87,31 @@ def tricolore(h=4):
 CHROME_LOGO = "linear-gradient(160deg,#ffffff 0%,#c9ced6 35%,#7a808a 55%,#eef1f4 70%,#8a9099 100%)"
 
 
+# göbekteki düz alana göre logo boyutu (.wh-logo kutusunun yüzdesi; kutu = direksiyonun %28'i)
+LOGO_SIZE = {"bmw_m": "60%", "bmw_g": "60%", "maybach": "56%", "porsche": "54%", "ferrari": "36%",
+             "audi_r8": "70%", "gti": "58%", "rline": "58%", "tourismo": "50%"}
+RASTER = {}   # tema → (dosya adı, bayt): Gemini ile çizilip tools/process_wheels.py ile hazırlanan direksiyon fotoğrafları
+_ART = Path(__file__).resolve().parent / "wheel_art"
+
+
 def WT(name, wheel, logo_key, logo_mode, vars, extra, logo_size='70%'):
-    """Direksiyon teması: ortak alanlar + direksiyon çizimi + göbek logosu."""
+    """Direksiyon teması: ortak alanlar + direksiyon görseli (fotoğraf varsa o, yoksa SVG çizim) + göbek logosu."""
     v = dict(vars)
-    v["--wh-art"] = U(_WH[wheel]())
+    photo = _ART / f"{wheel}.webp"
+    if photo.exists():
+        data = photo.read_bytes()
+        fn = "wheel-" + hashlib.sha1(data).hexdigest()[:10] + ".webp"
+        RASTER[name] = (fn, data)
+        v["--wh-art"] = f'url("@T/{fn}")'
+        logo_size = LOGO_SIZE.get(name, logo_size)
+    else:
+        v["--wh-art"] = U(_WH[wheel]())
     v["--wl-size"] = logo_size
     css = f"[data-th={name}] .wh-rot>svg{{display:none}}\n"
-    if logo_mode == 'chrome':
+    if logo_mode == 'mono':      # renkli logoyu krom/siyah rozete çevir (VW)
+        css += (f"body.pk-{logo_key}[data-th={name}] #wheelui.wl-theme .wh-logo{{background:var(--pk-{logo_key}) center/{logo_size} no-repeat;"
+                f"filter:grayscale(1) brightness(1.25) contrast(1.15) drop-shadow(0 1px 2px rgba(0,0,0,.7))}}\n")
+    elif logo_mode == 'chrome':
         css += (f"body.pk-{logo_key}[data-th={name}] #wheelui.wl-theme .wh-logo{{background:{CHROME_LOGO};-webkit-mask:var(--pk-{logo_key}) center/{logo_size} no-repeat;mask:var(--pk-{logo_key}) center/{logo_size} no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}}\n")
     else:
         css += f"body.pk-{logo_key}[data-th={name}] #wheelui.wl-theme .wh-logo{{background:var(--pk-{logo_key}) center/{logo_size} no-repeat;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}}\n"
@@ -200,7 +218,6 @@ WT("bmw_m", "bmw_m", "bmw", "color", {
 [data-th=bmw_m] #deco .d2{filter:drop-shadow(0 0 8px rgba(63,169,245,.6))}
 [data-th=bmw_m] #deco .a1{display:block;inset:0;background:linear-gradient(100deg,transparent 0 40%,rgba(200,230,255,.08) 46%,rgba(230,245,255,.2) 50%,rgba(200,230,255,.08) 54%,transparent 60% 100%);animation:tp-sweep 5s ease-in-out infinite}
 [data-th=bmw_m] #deco .a2{display:block;left:0;top:auto;bottom:0;height:7px;width:22%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9) 50%,transparent);opacity:.7;animation:bmw-run 3.4s cubic-bezier(.5,0,.5,1) infinite}
-body.pk-bmw[data-th=bmw_m] #deco .a3{display:block;left:auto;right:3%;top:8%;width:16vh;height:16vh;background:var(--pk-bmw) center/contain no-repeat;opacity:.16;animation:tp-breathe 6s ease-in-out infinite;--em-op:.16}
 """, '64%')
 
 # ---------------- BMW M (G serisi)
@@ -220,7 +237,6 @@ WT("bmw_g", "bmw_g", "bmw", "color", {
 [data-th=bmw_g] #deco .d1{opacity:.7}
 [data-th=bmw_g] #deco .a1{display:block;left:-20%;top:18%;width:60%;height:2px;background:linear-gradient(90deg,transparent,#ff5a48,transparent);filter:drop-shadow(0 0 6px #ff3020);animation:wt-laser 5s ease-in-out infinite}
 [data-th=bmw_g] #deco .a2{display:block;left:-20%;top:78%;width:50%;height:2px;background:linear-gradient(90deg,transparent,#ffffff,transparent);opacity:.5;animation:wt-laser 7s ease-in-out 1.5s infinite}
-body.pk-bmw[data-th=bmw_g] #deco .a3{display:block;left:auto;right:3%;top:8%;width:15vh;height:15vh;background:var(--pk-bmw) center/contain no-repeat;opacity:.14}
 """, '60%')
 
 # ---------------- PORSCHE (Panamera özel)
@@ -239,7 +255,6 @@ WT("porsche", "porsche", "porsche", "color", {
 }, """
 [data-th=porsche] #deco .d2{-webkit-mask:linear-gradient(180deg,#000 0 14%,transparent 15% 86%,#000 87%);mask:linear-gradient(180deg,#000 0 14%,transparent 15% 86%,#000 87%)}
 [data-th=porsche] #deco .a1{display:block;left:0;right:0;top:14.5%;height:2px;background:linear-gradient(90deg,transparent,#ffd84a,transparent);background-size:30% 100%;background-repeat:no-repeat;animation:wt-run 4.2s linear infinite;filter:drop-shadow(0 0 5px #f5c400)}
-body.pk-porsche[data-th=porsche] #deco .a3{display:block;left:auto;right:4%;top:22%;width:12vh;height:15vh;background:var(--pk-porsche) center/contain no-repeat;opacity:.14}
 """, '56%')
 
 # ---------------- AUDI R8
@@ -259,7 +274,6 @@ WT("audi_r8", "audi_r8", "audi", "chrome", {
 [data-th=audi_r8] #deco .d1{opacity:.7}
 [data-th=audi_r8] #deco .d2{opacity:.35}
 [data-th=audi_r8] #deco .a1{display:block;inset:0;background:linear-gradient(100deg,transparent 0 42%,rgba(255,200,200,.08) 47%,rgba(255,230,230,.18) 50%,rgba(255,200,200,.08) 53%,transparent 58%);animation:tp-sweep 5.5s ease-in-out infinite}
-body.pk-audi[data-th=audi_r8] #deco .a3{display:block;left:auto;right:3%;top:8%;width:22vh;height:9vh;background:#c9ced6;-webkit-mask:var(--pk-audi) center/contain no-repeat;mask:var(--pk-audi) center/contain no-repeat;opacity:.18}
 """, '78%')
 
 # ---------------- FERRARI
@@ -279,5 +293,4 @@ WT("ferrari", "ferrari", "ferrari", "color", {
 [data-th=ferrari] #deco .d1{opacity:.5}
 [data-th=ferrari] #deco .d2{-webkit-mask:linear-gradient(90deg,#000 0 7%,transparent 8% 92%,#000 93%);mask:linear-gradient(90deg,#000 0 7%,transparent 8% 92%,#000 93%)}
 [data-th=ferrari] #deco .a1{display:block;inset:0;background:linear-gradient(100deg,transparent 0 42%,rgba(255,230,200,.08) 47%,rgba(255,240,220,.2) 50%,rgba(255,230,200,.08) 53%,transparent 58%);animation:tp-sweep 6s ease-in-out infinite}
-body.pk-ferrari[data-th=ferrari] #deco .a3{display:block;left:auto;right:3%;top:8%;width:9vh;height:13vh;background:var(--pk-ferrari) center/contain no-repeat;opacity:.22}
 """, '44%')

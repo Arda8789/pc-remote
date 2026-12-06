@@ -20,6 +20,8 @@ import os
 import secrets
 import socket
 import struct
+import mimetypes
+mimetypes.add_type("image/webp", ".webp")
 import subprocess
 import sys
 import time
@@ -35,7 +37,7 @@ try:
 except Exception as e:  # pragma: no cover
     RTC_ERR = f"{type(e).__name__}: {e}"
 
-VERSION = "7.2.0"
+VERSION = "7.2.1"
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT.parent / "web"
 CFG_PATH = ROOT / "config.json"

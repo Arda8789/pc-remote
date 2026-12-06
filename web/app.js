@@ -6,7 +6,7 @@
  */
 'use strict';
 (() => {
-const VERSION = '7.2.0';
+const VERSION = '7.2.1';
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
 const qs = new URLSearchParams(location.search);
@@ -683,7 +683,7 @@ const TS = {
     const get = async (u, type) => { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw new Error('İndirme hatası (' + r.status + ')'); return type === 'text' ? r.text() : r.blob(); };
     const css = await get(`themes/${e.css}?v=${e.v}`, 'text'); tick();
     const files = {};
-    await Promise.all(e.files.map(async (f) => { const bl = await get(`themes/${id}/${f}`, 'blob'); files[f] = { t: bl.type || 'image/svg+xml', b: await bl.arrayBuffer() }; tick(); }));
+    await Promise.all(e.files.map(async (f) => { const bl = await get(`themes/${id}/${f}`, 'blob'); files[f] = { t: (bl.type && bl.type !== 'application/octet-stream') ? bl.type : (/\.webp$/.test(f) ? 'image/webp' : /\.png$/.test(f) ? 'image/png' : 'image/svg+xml'), b: await bl.arrayBuffer() }; tick(); }));
     if (missing.length) { tick(); await PK.request(missing); tick(); }
     const rec = { css, files, v: e.v };
     await IDB.put(id, rec, 'themes');

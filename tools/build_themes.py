@@ -1277,8 +1277,14 @@ def main() -> None:
         (tdir / name).mkdir()
         for fn, raw in files.items():
             (tdir / name / fn).write_text(raw, "utf-8")
+        extra = 0
+        if name in RASTER:                      # direksiyon fotoğrafı (ikili dosya)
+            fn, data = RASTER[name]
+            (tdir / name / fn).write_bytes(data)
+            files[fn] = ""
+            extra = len(data)
         (tdir / f"{name}.css").write_text(css, "utf-8")
-        total = len(css.encode()) + sum(len(r.encode()) for r in files.values())
+        total = len(css.encode()) + sum(len(r.encode()) for r in files.values()) + extra
         ver = hashlib.sha1((css + "".join(sorted(files))).encode()).hexdigest()[:10]
         index[name] = {"css": f"{name}.css", "files": sorted(files), "bytes": total, "v": ver, "pack": PACK_KEYS.get(name, [])}
         print(f"  {name:9s} css {len(css)/1024:5.1f} KB  doku {len(files):2d} dosya  toplam {total/1024:6.1f} KB")
