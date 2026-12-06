@@ -1,3 +1,4 @@
+; v8.2: çalışma ortamı 2 (uygulama penceresi: pywebview)
 ; TactPad · PC Remote — Windows kurulum dosyası (Inno Setup 6)
 ; Derleme: ISCC.exe /DAppVer=8.0.0 installer\tactpad.iss   (önce PyInstaller ile dist\TactPad oluşturulur)
 #ifndef AppVer
