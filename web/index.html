@@ -13,8 +13,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg?v=6" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png?v=6">
-<link rel="stylesheet" href="style.css?v=70">
-<link rel="stylesheet" href="themes.css?v=70">
+<link rel="stylesheet" href="style.css?v=71">
+<link rel="stylesheet" href="themes.css?v=71">
 <script src="env.js"></script>
 </head>
 <body data-th="tactpad">
@@ -184,7 +184,6 @@
         <div class="wh-ped" data-ped="brake" id="wp-brake"><span class="wp-grip"></span><i class="wp-fill"></i><b class="wp-pct">0</b><em>FREN</em></div>
         <div class="wh-ped wh-gas" data-ped="gas" id="wp-gas"><span class="wp-grip"></span><i class="wp-fill"></i><b class="wp-pct">0</b><em>GAZ</em></div>
       </div>
-      <div class="wh-perm" id="wh-perm" hidden><div><b>Hareket sensörü izni</b><p>Telefonu eğerek sürmek için izin gerekiyor.</p><button type="button" class="btn-primary" id="wh-perm-btn">İzin ver</button><button type="button" class="btn-ghost" id="wh-perm-touch">Dokunmatik direksiyon kullan</button></div></div>
     </div>
     <div id="toast" hidden></div>
   </section>
@@ -332,16 +331,12 @@
 
       <!-- Direksiyon: direksiyon -->
       <div class="pane wonly" data-pane="wsteer">
-        <header><h2>Direksiyon</h2><p>Direksiyonu nasıl çevireceğinizi ve hassasiyetini ayarlayın</p></header>
+        <header><h2>Direksiyon</h2><p>Ekrandaki direksiyonu parmağınızla çevirin; hassasiyeti buradan ayarlayın</p></header>
         <div class="group">
-          <div class="row"><div class="rl"><b>Kontrol yöntemi</b><small>Eğme: telefonu direksiyon gibi çevirin · Dokunmatik: ekrandaki direksiyonu parmakla çevirin</small></div><div class="wseg" data-w="steer"><button data-v="tilt">Eğme</button><button data-v="touch">Dokunmatik</button></div></div>
-          <div class="row"><div class="rl"><b>Tam dönüş açısı <span class="val" data-wv="tiltLock"></span></b><small>Telefonu bu kadar eğince direksiyon sonuna kadar döner. 45 dereceyi geçmeyin: telefon dikey moda dönebilir.</small></div><input type="range" data-w="tiltLock" min="15" max="80" step="1"></div>
           <div class="row"><div class="rl"><b>Dokunmatik dönüş aralığı <span class="val" data-wv="touchRange"></span></b><small>Parmakla toplam kaç derece çevirince direksiyon bir uçtan diğerine gider</small></div><input type="range" data-w="touchRange" min="180" max="900" step="30"></div>
           <div class="row"><div class="rl"><b>Merkeze dönüş</b><small>Dokunmatikte parmağınızı kaldırınca direksiyon ortalanır</small></div><div class="wseg" data-w="center"><button data-v="off">Kapalı</button><button data-v="slow">Yavaş</button><button data-v="normal">Normal</button><button data-v="fast">Hızlı</button></div></div>
           <div class="row"><div class="rl"><b>Ölü bölge <span class="val" data-wv="dz"></span></b><small>Ortadaki küçük titremeleri yok sayar</small></div><input type="range" data-w="dz" min="0" max="15" step="1"></div>
           <div class="row"><div class="rl"><b>Orta hassasiyeti <span class="val" data-wv="lin"></span></b><small>%100 doğrusal; yükseldikçe ortada daha hassas, uçlarda daha hızlı</small></div><input type="range" data-w="lin" min="100" max="250" step="10"></div>
-          <div class="row"><div class="rl"><b>Yumuşatma <span class="val" data-wv="smooth"></span></b><small>Eğmede el titremesini süzer. Düşük = daha çevik</small></div><input type="range" data-w="smooth" min="0" max="85" step="5"></div>
-          <div class="row"><div class="rl"><b>Yönü ters çevir</b><small>Direksiyon ters dönüyorsa açın</small></div><input type="checkbox" class="sw" data-w="inv"></div>
           <div class="row"><div class="rl"><b>Ekrandaki dönüş <span class="val" data-wv="disp"></span></b><small>Ekrandaki direksiyonun görsel dönüşü (oyuna etkisi yok)</small></div><input type="range" data-w="disp" min="90" max="900" step="30"></div>
         </div>
         <div class="group">
@@ -440,8 +435,8 @@
 </svg>
 
 <script src="qrcode.js"></script>
-<script src="themes.js?v=70"></script>
-<script src="app.js?v=70"></script>
-<script src="wheel.js?v=70"></script>
+<script src="themes.js?v=71"></script>
+<script src="app.js?v=71"></script>
+<script src="wheel.js?v=71"></script>
 </body>
 </html>

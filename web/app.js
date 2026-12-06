@@ -6,7 +6,7 @@
  */
 'use strict';
 (() => {
-const VERSION = '7.0.0';
+const VERSION = '7.0.1';
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
 const qs = new URLSearchParams(location.search);
@@ -1063,8 +1063,6 @@ function homeStatus() {
 $('#m-pad').addEventListener('click', () => { if (cfg.hbtn) Hap.tap(12); toPad(); });
 $('#m-wheel').addEventListener('click', () => {
   if (cfg.hbtn) Hap.tap(12);
-  // iPhone: hareket sensörü izni yalnızca dokunuş anında istenebilir
-  if (window.TPW) window.TPW.askMotion();
   toWheel();
 });
 for (const c of document.querySelectorAll('.hm-card.soon')) c.addEventListener('click', () => { c.classList.remove('nudge'); void c.offsetWidth; c.classList.add('nudge'); });

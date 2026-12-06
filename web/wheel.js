@@ -29,6 +29,7 @@ const DEF = {
   szWheel: 100, szPed: 100, szShift: 100, szBtn: 100, swap: false,
 };
 const W = Object.assign({}, DEF, C.store.get('wheel', {}));
+W.steer = 'touch';   // yalnızca dokunmatik direksiyon
 const save = () => C.store.set('wheel', W);
 
 // Sıra PC ile aynı (ACTION_NAMES): bit 2 + i
@@ -447,12 +448,7 @@ function enter() {
   active = true;
   applyLook(); renderActs();
   requestAnimationFrame(() => { renderShift(); updateGearUi(); });
-  if (W.steer === 'tilt') {
-    tilt.phi0 = null;   // ilk örnekte otomatik ortalanır
-    if (!tilt.listening) askMotion();
-    setTimeout(() => { if (active && W.steer === 'tilt' && !tilt.seen) { $('#wh-perm').hidden = false; } }, 2500);
-    hint('Telefonu direksiyon gibi çevirin · çift dokunuş: ortala');
-  } else hint('Direksiyonu parmağınızla çevirin');
+  hint('Direksiyonu parmağınızla çevirin');
   startLoop();
 }
 function release() {
@@ -463,14 +459,10 @@ function release() {
 addEventListener('resize', () => { if (active && C.mode === 'wheel') setTimeout(renderShift, 120); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { release(); flush(); } else if (active) startLoop(); });
 
-$('#wh-menu').addEventListener('click', (e) => { e.stopPropagation(); C.openSettings(); });
+$('#wh-menu').addEventListener('pointerup', (e) => { e.stopPropagation(); C.openSettings('wsteer'); });
 $('#wh-menu').addEventListener('pointerdown', (e) => e.stopPropagation());
 $('#wh-center').addEventListener('pointerdown', (e) => e.stopPropagation());
-$('#wh-center').addEventListener('click', (e) => { e.stopPropagation(); calibrate(); });
-$('#wh-perm-btn').addEventListener('click', () => askMotion());
-$('#wh-perm-touch').addEventListener('click', () => { W.steer = 'touch'; save(); $('#wh-perm').hidden = true; hint('Direksiyonu parmağınızla çevirin'); refresh(); });
-for (const id of ['#wh-perm']) $(id).addEventListener('pointerdown', (e) => e.stopPropagation());
-
+$('#wh-center').addEventListener('pointerup', (e) => { e.stopPropagation(); calibrate(); });
 // Bağlantı durumu: koldaki göstergeyi aynala
 const stTxt = $('#status-txt'), menuBtn = $('#menu');
 function status() {
@@ -507,7 +499,6 @@ function refresh() {
 function changed(k) {
   save(); applyLook();
   if (['gearbox', 'shift', 'gears'].includes(k)) { S.gear = 0; S.auto = autoMode() ? 0 : S.auto; renderShift(); updateGearUi(); flush(); }
-  if (k === 'steer') { if (W.steer === 'tilt') { askMotion(); tilt.phi0 = null; } touch.deg = 0; }
   if (k === 'acts') renderActs();
   refresh();
 }
